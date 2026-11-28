@@ -41,7 +41,7 @@ export function createFeedWindow(opts: Options) {
       measured.set(id, height);
       remeasured = true;
     }
-    if (remeasured) apply();
+    apply();
   });
   onCleanup(() => {
     rows.disconnect();
@@ -94,10 +94,9 @@ export function createFeedWindow(opts: Options) {
   function watch(): () => void {
     const el = opts.scroller();
     if (!el) return () => {};
-    const observer = createSizeWatch(apply);
-    observer.observe(el);
+    rows.observe(el);
     sync();
-    return () => observer.disconnect();
+    return () => rows.unobserve(el);
   }
 
   function measure(el: HTMLElement) {

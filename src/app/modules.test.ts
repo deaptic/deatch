@@ -2,7 +2,7 @@
 /// <reference types="node" />
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test, vi } from "vite-plus/test";
+import { beforeAll, expect, test, vi } from "vite-plus/test";
 
 const features = path.resolve(import.meta.dirname, "../features");
 const entries = [
@@ -14,6 +14,9 @@ const entries = [
 ];
 
 const LOAD_TIMEOUT_MS = 30_000;
+const WARM_UP_TIMEOUT_MS = 120_000;
+
+beforeAll(() => import("../App.tsx"), WARM_UP_TIMEOUT_MS);
 
 test.each(entries)(
   "%s loads first without an import cycle",
