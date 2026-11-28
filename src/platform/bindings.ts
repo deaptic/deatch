@@ -107,8 +107,6 @@ export const commands = {
 	getSchedules: (params: GetSchedulesParams) => __TAURI_INVOKE<ScheduledStream[]>("get_schedules", { params }),
 	getLastStream: (params: BroadcasterParams) => __TAURI_INVOKE<{
 	startedAt: string,
-	seconds: number,
-	title: string,
 } | null>("get_last_stream", { params }),
 	getHypeTrain: (params: BroadcasterParams) => __TAURI_INVOKE<{
 	id: string,
@@ -728,8 +726,6 @@ export type HypeTrain = {
 
 export type LastStream = {
 	startedAt: string,
-	seconds: number,
-	title: string,
 };
 
 export type LinkAnswer = {

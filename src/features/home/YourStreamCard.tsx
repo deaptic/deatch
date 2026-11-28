@@ -9,7 +9,6 @@ import Sparkline from "../../kit/Sparkline.tsx";
 import { t } from "../../shared/i18n/index.ts";
 import * as clock from "../../shared/clock.ts";
 import {
-  formatClock,
   formatCount,
   formatUptime,
   streamGame,
@@ -75,11 +74,6 @@ export default function YourStreamCard(props: Props) {
         value: previous
           ? new Time(previous.startedAt, "n").toString()
           : t("HOME_NO_STREAMS_VALUE"),
-        tip:
-          previous &&
-          t("HOME_STREAM_LASTED_VALUE", {
-            length: formatClock(previous.seconds * 1000),
-          }),
       },
       {
         label: t("HOME_NEXT_STREAM_LABEL"),

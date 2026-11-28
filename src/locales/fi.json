@@ -614,7 +614,6 @@
   "HOME_SENT_LABEL": "Lähetetyt viestit",
   "HOME_SHOW_MORE_LABEL": "Näytä lisää ({count})",
   "HOME_SLICE_VALUE": "{channel} · {count}",
-  "HOME_STREAM_LASTED_VALUE": "Kesti {length}",
   "HOME_THIS_WEEK_LABEL": "Tämä viikko",
   "HOME_TITLE": "Koti",
   "HOME_TODAY_LABEL": "Tänään",
