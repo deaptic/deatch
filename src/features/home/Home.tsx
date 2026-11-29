@@ -14,7 +14,6 @@ import { getSchedules } from "../../platform/twitch/schedule.ts";
 import { pinnedChannels } from "../preferences/index.ts";
 import ComingUpCard from "./ComingUpCard.tsx";
 import LiveNowCard from "./LiveNowCard.tsx";
-import EmotesCard from "./EmotesCard.tsx";
 import {
   chattedThisWeek,
   liveStreams,
@@ -106,32 +105,25 @@ export default function Home(props: Props) {
         <div class="w-full px-5 pt-5 pb-12 flex flex-col gap-card-gap">
           <PromoSlot place="home" />
           <div class="home-cards">
-            <div class="home-pair">
-              <Show when={user()}>
-                {(me) => (
-                  <div class="home-tile min-h-home-panel">
-                    <YourStreamCard
-                      channel={me()}
-                      onSelect={props.onSelectChannel}
-                    />
-                  </div>
-                )}
-              </Show>
-              <div class="home-tile min-h-home-panel">
-                <EmotesCard />
-              </div>
+            <Show when={user()}>
+              {(me) => (
+                <div class="home-tile min-h-home-panel">
+                  <YourStreamCard
+                    channel={me()}
+                    onSelect={props.onSelectChannel}
+                  />
+                </div>
+              )}
+            </Show>
+            <div class="home-tile min-h-home-panel">
+              <JustWentLiveCard onSelect={props.onSelectChannel} />
             </div>
-            <div class="home-pair">
-              <div class="home-tile min-h-home-panel">
-                <JustWentLiveCard onSelect={props.onSelectChannel} />
-              </div>
-              <div class="home-tile min-h-home-panel">
-                <ComingUpCard
-                  streams={upcoming()}
-                  hasChannels={channelIds().length > 0}
-                  onSelect={props.onSelectChannel}
-                />
-              </div>
+            <div class="home-tile min-h-home-panel">
+              <ComingUpCard
+                streams={upcoming()}
+                hasChannels={channelIds().length > 0}
+                onSelect={props.onSelectChannel}
+              />
             </div>
           </div>
           <LiveNowCard onSelect={props.onSelectChannel} />

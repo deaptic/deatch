@@ -50,12 +50,3 @@ export function homeChannels(
 ): string[] {
   return [...new Set(groups.flat())].slice(0, HOME_CHANNELS);
 }
-
-const ROW_TILES = 3;
-
-export function tileRows(count: number): number[] {
-  if (count <= 0) return [];
-  if (count <= ROW_TILES) return [count];
-  const first = Math.ceil(count / 2);
-  return [first, count - first];
-}

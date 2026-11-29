@@ -64,14 +64,6 @@
   gap: var(--spacing-card-gap);
 }
 
-@utility home-pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-card-gap);
-  flex: 1 1 calc(var(--spacing-home-tile) * 2 + var(--spacing-card-gap));
-  min-width: 0;
-}
-
 @utility home-tile {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -1,11 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import {
-  topByViews,
-  tileRows,
-  homeChannels,
-  comingUp,
-  latestLive,
-} from "./model.ts";
+import { topByViews, homeChannels, comingUp, latestLive } from "./model.ts";
 
 test("coming up keeps the next 7 days, soonest first", () => {
   const now = Date.parse("2026-11-27T12:00:00Z");
@@ -48,18 +42,6 @@ test("home channels keep the group order, drop repeats and stop at 40", () => {
   ]);
   const many = Array.from({ length: 60 }, (_, i) => String(i));
   expect(homeChannels(many)).toHaveLength(40);
-});
-
-test("small emote tiles split into at most two full rows", () => {
-  expect([0, 1, 2, 3, 4, 5, 6].map(tileRows)).toEqual([
-    [],
-    [1],
-    [2],
-    [3],
-    [2, 2],
-    [3, 2],
-    [3, 3],
-  ]);
 });
 
 test("top clips go by views, two per channel once three channels have clips", () => {
