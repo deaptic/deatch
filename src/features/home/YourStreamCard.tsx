@@ -78,7 +78,7 @@ export default function YourStreamCard(props: Props) {
       {
         label: t("HOME_NEXT_STREAM_LABEL"),
         value: upcoming
-          ? new Time(upcoming.start, "n").toString()
+          ? new Time(upcoming.start, "u").toString()
           : t("HOME_NOT_SCHEDULED_VALUE"),
         tip: upcoming && new Time(upcoming.start, "F").toString(),
       },

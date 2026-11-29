@@ -57,7 +57,7 @@ export default function ComingUpCard(props: Props) {
                       {channel.displayName}
                     </Text>
                     <Text size="xs" tone="faint" class="shrink-0">
-                      <Timestamp ts={stream.start} format="n" />
+                      <Timestamp ts={stream.start} format="u" />
                     </Text>
                   </div>
                   <Text size="sm" tone="soft" truncate>

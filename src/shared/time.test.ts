@@ -79,3 +79,12 @@ test("day format shows the time today and days otherwise", () => {
   expect(new Time(at(12, 10, 49), "n").toString()).toBe("12 days ago");
   expect(new Time(at(-2, 10, 49), "n").toString()).toBe("in 2 days");
 });
+
+test("upcoming format always says when, with the time", () => {
+  expect(new Time(at(0, 17, 0), "u").toString()).toBe("17:00");
+  expect(new Time(at(-1, 17, 0), "u").toString()).toBe("tomorrow 17:00");
+  expect(new Time(at(-3, 17, 0), "u").toString()).toMatch(/^\w{3} 17:00$/);
+  expect(new Time(at(-10, 17, 0), "u").toString()).toMatch(
+    /^\d{1,2} \w{3} 17:00$/,
+  );
+});

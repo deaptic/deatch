@@ -1314,5 +1314,6 @@
   "LINK_OFFLINE_TABS_CLOSED_STATUS": "{count, plural, one {Suljettiin # offline-välilehti} other {Suljettiin # offline-välilehteä}}",
   "LINK_TAB_OPENED_STATUS": "{name} avattiin selaimessa",
   "LINK_TAB_CLOSED_STATUS": "{name}-välilehti suljettiin",
-  "WINDOW_ALWAYS_ON_TOP_STATUS": "{on, select, true {Aina päällimmäisenä} other {Aina päällimmäisenä pois}}"
+  "WINDOW_ALWAYS_ON_TOP_STATUS": "{on, select, true {Aina päällimmäisenä} other {Aina päällimmäisenä pois}}",
+  "TIME_DAY_AT_VALUE": "{day} klo {time}"
 }

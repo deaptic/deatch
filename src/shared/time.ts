@@ -34,6 +34,7 @@ export type TimeFormat =
   | "d"
   | "D"
   | "n"
+  | "u"
   | "f"
   | "F"
   | "r"
@@ -97,6 +98,24 @@ export class Time {
       days,
       "day",
     );
+  }
+
+  private upcoming(date: Date): string {
+    const days = daysBetween(new Date(), date);
+    if (days === 0) return this.timeShort(date);
+    const day =
+      days === 1
+        ? new Intl.RelativeTimeFormat(this.locale, { numeric: "auto" }).format(
+            1,
+            "day",
+          )
+        : dateFormat(
+            this.locale,
+            days > 1 && days < 7
+              ? { weekday: "short" }
+              : { day: "numeric", month: "short" },
+          ).format(date);
+    return t("TIME_DAY_AT_VALUE", { day, time: this.timeShort(date) });
   }
 
   private dateTimeShort(date: Date): string {
@@ -168,6 +187,7 @@ export class Time {
       d: (d) => this.dateShort(d),
       D: (d) => this.dateLong(d),
       n: (d) => this.dayOrTime(d),
+      u: (d) => this.upcoming(d),
       f: (d) => this.dateTimeShort(d),
       F: (d) => this.dateTimeLong(d),
       r: (d) => this.relativeShort(d),
