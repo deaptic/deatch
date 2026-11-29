@@ -6,10 +6,11 @@ export const systemAlwaysOnTop = () => prefs.system.alwaysOnTop;
 export const systemDiscordRichPresence = () => prefs.system.discordRichPresence;
 export const systemHardwareAcceleration = () =>
   prefs.system.hardwareAcceleration;
-export const systemFollowedChannels = () => prefs.system.followedChannels;
+export const systemJoinFollowedChats = () => prefs.system.followedChannels;
 
-export function setSystemFollowedChannels(value: boolean) {
+export function setSystemJoinFollowedChats(value: boolean) {
   setPrefs("system", "followedChannels", value);
+  setPrefs("promos", "joinChats", true);
 }
 
 export function setSystemAutostart(value: boolean) {

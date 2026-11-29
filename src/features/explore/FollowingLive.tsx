@@ -1,9 +1,14 @@
 import { For, Show } from "solid-js";
 import type { User } from "../../shared/types/index.ts";
-import { liveStreams, resolveUser } from "../channels/index.ts";
+import {
+  liveInOrder,
+  liveStreams,
+  LiveOrderSwitch,
+  resolveUser,
+} from "../channels/index.ts";
 import { filters } from "./store.ts";
 import { exploreLanguage } from "../preferences/index.ts";
-import { byViewers, matchingStreams } from "./model.ts";
+import { matchingStreams } from "./model.ts";
 import ChannelTile from "./ChannelTile.tsx";
 import { moveGridFocus } from "../../kit/gridKeys.ts";
 import { t } from "../../shared/i18n/index.ts";
@@ -16,15 +21,19 @@ type Props = {
 
 export default function FollowingLive(props: Props) {
   const streams = () =>
-    byViewers(
+    liveInOrder(
       matchingStreams(liveStreams(), exploreLanguage(), filters.category),
+      "explore",
     );
 
   return (
     <section>
-      <SectionTitle class="mb-3" count={streams().length}>
-        {t("EXPLORE_FOLLOWING_TITLE")}
-      </SectionTitle>
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <SectionTitle count={streams().length}>
+          {t("EXPLORE_FOLLOWING_TITLE")}
+        </SectionTitle>
+        <LiveOrderSwitch place="explore" />
+      </div>
       <Show
         when={streams().length}
         fallback={

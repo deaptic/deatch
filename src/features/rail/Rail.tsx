@@ -1,10 +1,8 @@
 import { createEffect, createMemo, For, on, Show } from "solid-js";
 import {
-  EyeOff,
   House,
   Inbox as InboxIcon,
   Plus,
-  Radio,
   Search,
   Settings,
 } from "lucide-solid";
@@ -13,10 +11,6 @@ import {
   appearanceRailExpanded,
   linkEnabled,
   pinnedChannels,
-  systemFollowedChannels,
-  appearanceFollowedPrompt,
-  setAppearanceFollowedPrompt,
-  setSystemFollowedChannels,
 } from "../preferences/index.ts";
 import { hasUnread } from "../feed/index.ts";
 import * as inbox from "../inbox/index.ts";
@@ -50,8 +44,6 @@ import PinChannelPopover from "./PinChannelPopover.tsx";
 import { SIDE_GAP } from "../../kit/Popover.tsx";
 import { ChannelContextMenu } from "../menus/index.ts";
 import { createPopover } from "../../kit/createPopover.ts";
-import Menu from "../../kit/Menu.tsx";
-import MenuItem from "../../kit/MenuItem.tsx";
 import * as session from "../login/index.ts";
 import type { User } from "../../shared/types/index.ts";
 import { t } from "../../shared/i18n/index.ts";
@@ -97,7 +89,6 @@ export default function Rail(props: Props) {
   const openMenu = (x: number, y: number, ch: User) =>
     chMenu.open(x, y, { ch });
   const addPop = createPopover();
-  const promptMenu = createPopover();
   let addBtn: HTMLButtonElement | undefined;
 
   createEffect(
@@ -214,53 +205,30 @@ export default function Rail(props: Props) {
             </RailRow>
           </div>
 
-          <Show
-            when={systemFollowedChannels()}
-            fallback={
-              <Show when={appearanceFollowedPrompt()}>
-                <Divider class="mx-4" />
-                <div class="flex flex-col py-2">
-                  <RailRow
-                    label={t("RAIL_SHOW_FOLLOWED_LABEL")}
-                    sub={t("RAIL_SHOW_FOLLOWED_DESCRIPTION", {
-                      count: channels.followedLiveCount(),
-                    })}
-                    onClick={() => setSystemFollowedChannels(true)}
-                    onContextMenu={(x, y) => promptMenu.open(x, y, {})}
-                  >
-                    <IconTile>
-                      <Radio />
-                    </IconTile>
-                  </RailRow>
-                </div>
-              </Show>
-            }
-          >
-            <Divider class="mx-4" />
+          <Divider class="mx-4" />
 
-            <div class={`flex flex-col py-2 gap-row-gap`}>
-              <Show
-                when={!channels.loadingLive()}
-                fallback={
-                  <For each={Array.from({ length: PLACEHOLDER_ROWS })}>
-                    {() => <RailRowSkeleton />}
-                  </For>
-                }
-              >
-                <For each={channels.onlineList()}>
-                  {(ch) => (
-                    <div data-channel-id={ch.id}>
-                      <ChannelRow
-                        ch={ch}
-                        onSelect={props.onSelect}
-                        onContextMenu={openMenu}
-                      />
-                    </div>
-                  )}
+          <div class={`flex flex-col py-2 gap-row-gap`}>
+            <Show
+              when={!channels.loadingLive()}
+              fallback={
+                <For each={Array.from({ length: PLACEHOLDER_ROWS })}>
+                  {() => <RailRowSkeleton />}
                 </For>
-              </Show>
-            </div>
-          </Show>
+              }
+            >
+              <For each={channels.onlineList()}>
+                {(ch) => (
+                  <div data-channel-id={ch.id}>
+                    <ChannelRow
+                      ch={ch}
+                      onSelect={props.onSelect}
+                      onContextMenu={openMenu}
+                    />
+                  </div>
+                )}
+              </For>
+            </Show>
+          </div>
         </div>
       </div>
 
@@ -421,18 +389,6 @@ export default function Rail(props: Props) {
               isOwnChannel(m.ch.id) ? () => session.logout() : undefined
             }
           />
-        )}
-      </Show>
-
-      <Show when={promptMenu.state()}>
-        {(m) => (
-          <Menu x={m().x} y={m().y} onClose={promptMenu.close}>
-            <MenuItem
-              label={t("RAIL_SHOW_FOLLOWED_HIDE_LABEL")}
-              icon={<EyeOff />}
-              onClick={() => setAppearanceFollowedPrompt(false)}
-            />
-          </Menu>
         )}
       </Show>
 

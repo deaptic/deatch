@@ -5,7 +5,6 @@ import {
   homeChannels,
   comingUp,
   latestLive,
-  weekStart,
 } from "./model.ts";
 
 test("coming up keeps the next 7 days, soonest first", () => {
@@ -22,11 +21,6 @@ test("coming up keeps the next 7 days, soonest first", () => {
       now,
     ),
   ).toEqual([at("2026-11-27T15:00:00Z"), at("2026-11-30T20:00:00Z")]);
-});
-
-test("the week covers today and the 6 days before it", () => {
-  const now = new Date(2026, 10, 27, 15, 30).getTime();
-  expect(weekStart(now)).toBe(new Date(2026, 10, 21).getTime());
 });
 
 test("the three latest streams to start, newest first", () => {

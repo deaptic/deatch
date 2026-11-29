@@ -203,6 +203,12 @@ export function startOfDay(input: number | Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 }
 
+const DAY_MS = 86_400_000;
+const WEEK_DAYS = 7;
+
+export const weekStart = (now: number): number =>
+  startOfDay(now) - (WEEK_DAYS - 1) * DAY_MS;
+
 export function daysBetween(from: number | Date, to: number | Date): number {
-  return Math.round((startOfDay(to) - startOfDay(from)) / 86_400_000);
+  return Math.round((startOfDay(to) - startOfDay(from)) / DAY_MS);
 }

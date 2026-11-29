@@ -164,13 +164,20 @@ pub struct ChattedParams {
     pub since: u64,
 }
 
+#[derive(Debug, PartialEq, Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ChattedChannel {
+    pub broadcaster_id: String,
+    pub messages: u32,
+}
+
 pub fn chatted_channels(
     db: &Connection,
     viewer: &UserId,
     params: ChattedParams,
-) -> Result<Vec<String>> {
+) -> Result<Vec<ChattedChannel>> {
     let mut statement = db.prepare_cached(
-        "SELECT channel FROM feed_entries
+        "SELECT channel, COUNT(*) FROM feed_entries
          WHERE (CASE WHEN json_valid(entry) THEN json_extract(entry, '$.chatter_user_id') END) = ?1
            AND timestamp >= ?2
            AND json_extract(entry, '$.kind') = 'message'
@@ -178,7 +185,12 @@ pub fn chatted_channels(
          ORDER BY COUNT(*) DESC",
     )?;
     let rows = statement
-        .query_map(params![viewer.as_str(), params.since], |row| row.get(0))?
+        .query_map(params![viewer.as_str(), params.since], |row| {
+            Ok(ChattedChannel {
+                broadcaster_id: row.get(0)?,
+                messages: row.get(1)?,
+            })
+        })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
 }
@@ -383,7 +395,13 @@ mod tests {
             mine("f", 5),
         ]);
         let chatted = |since| chatted_channels(&db, &"me".into(), ChattedParams { since }).unwrap();
-        assert_eq!(chatted(10), vec!["c".to_string()]);
+        assert_eq!(
+            chatted(10),
+            vec![ChattedChannel {
+                broadcaster_id: "c".into(),
+                messages: 1,
+            }]
+        );
         assert!(chatted(100).is_empty());
     }
 

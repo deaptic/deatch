@@ -2,6 +2,7 @@ import { commands } from "./bindings.ts";
 import type {
   AppendParams,
   AroundParams,
+  ChattedChannel,
   ChattedParams,
   FeedlogHit,
   FeedlogSearchParams,
@@ -19,7 +20,7 @@ export function feedlogPage(params: PageParams): Promise<string[]> {
 
 export function feedlogChattedChannels(
   params: ChattedParams,
-): Promise<string[]> {
+): Promise<ChattedChannel[]> {
   return invokeCommand(commands.feedlogChattedChannels, [params]);
 }
 

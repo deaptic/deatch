@@ -1,11 +1,4 @@
-import {
-  createMemo,
-  createResource,
-  createSignal,
-  onCleanup,
-  Show,
-} from "solid-js";
-import { onWindowFocusChanged } from "../../platform/window.ts";
+import { createMemo, createResource, createSignal, Show } from "solid-js";
 import { type Period } from "./PeriodSwitch.tsx";
 import { t } from "../../shared/i18n/index.ts";
 import Surface from "../../kit/Surface.tsx";
@@ -15,15 +8,18 @@ import * as inbox from "../inbox/index.ts";
 import * as link from "../link/index.ts";
 import { user } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
-import { comingUp, homeChannels, weekStart } from "./model.ts";
-import { startOfDay } from "../../shared/time.ts";
-import { feedlogChattedChannels } from "../../platform/feedLog.ts";
+import { comingUp, homeChannels } from "./model.ts";
+import { startOfDay, weekStart } from "../../shared/time.ts";
 import { getSchedules } from "../../platform/twitch/schedule.ts";
 import { pinnedChannels } from "../preferences/index.ts";
 import ComingUpCard from "./ComingUpCard.tsx";
 import LiveNowCard from "./LiveNowCard.tsx";
 import EmotesCard from "./EmotesCard.tsx";
-import { liveStreams, streamForUserId } from "../channels/index.ts";
+import {
+  chattedThisWeek,
+  liveStreams,
+  streamForUserId,
+} from "../channels/index.ts";
 import { formatUptime } from "../../shared/format/stream.ts";
 import * as clock from "../../shared/clock.ts";
 import JustWentLiveCard from "./JustWentLiveCard.tsx";
@@ -31,6 +27,7 @@ import TopClipsCard from "./TopClipsCard.tsx";
 import { getTopClips } from "../../platform/twitch/clips.ts";
 import { cached } from "./cache.ts";
 import YourStreamCard from "./YourStreamCard.tsx";
+import { PromoSlot } from "../promos/index.ts";
 
 type Props = {
   onSelectChannel: (channel: User) => void;
@@ -38,15 +35,6 @@ type Props = {
 
 export default function Home(props: Props) {
   const today = createMemo(() => startOfDay(clock.now()));
-  const [chatted, { refetch }] = createResource(today, (day) =>
-    feedlogChattedChannels({ since: weekStart(day) }).catch(() => []),
-  );
-  const stopFocus = onWindowFocusChanged((focused) => {
-    if (focused) void refetch();
-  });
-  onCleanup(() => {
-    stopFocus.then((stop) => stop()).catch(() => {});
-  });
 
   const [clipsPeriod, setClipsPeriod] = createSignal<Period>("day");
   const sinceOf = (period: Period) =>
@@ -56,7 +44,7 @@ export default function Home(props: Props) {
       pinnedChannels(),
       link.tabs().map((tab) => tab.id),
       liveStreams().map((stream) => stream.user.id),
-      chatted() ?? [],
+      chattedThisWeek(),
     ),
   );
   const channelKey = () => [...channelIds()].sort().join(",") || undefined;
@@ -116,6 +104,7 @@ export default function Home(props: Props) {
       </Surface>
       <div class="flex-1 min-h-0 overflow-y-auto">
         <div class="w-full px-5 pt-5 pb-12 flex flex-col gap-card-gap">
+          <PromoSlot place="home" />
           <div class="home-cards">
             <div class="home-pair">
               <Show when={user()}>

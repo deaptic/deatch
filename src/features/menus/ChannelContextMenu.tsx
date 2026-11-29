@@ -7,6 +7,7 @@ import {
   LogOut,
   Megaphone,
   MessageSquare,
+  MessagesSquare,
   Pin,
   PinOff,
   Radio,
@@ -22,7 +23,12 @@ import MenuDivider from "../../kit/MenuDivider.tsx";
 import MenuItem from "../../kit/MenuItem.tsx";
 import CopyPayloadItem from "./CopyPayloadItem.tsx";
 import { TabVolume } from "../link/index.ts";
-import { developerMode, pinnedChannels } from "../preferences/index.ts";
+import {
+  developerMode,
+  pinnedChannels,
+  setSystemJoinFollowedChats,
+  systemJoinFollowedChats,
+} from "../preferences/index.ts";
 import * as link from "../link/index.ts";
 import { pins } from "../rail/index.ts";
 import { hasUnread, noticeOnFailure } from "../feed/index.ts";
@@ -138,11 +144,23 @@ export default function ChannelContextMenu(props: Props) {
         <Show
           when={pinned()}
           fallback={
-            <MenuItem
-              label={t("MENU_PIN_LABEL")}
-              icon={<Pin />}
-              onClick={() => pins.add(props.ch)}
-            />
+            <>
+              <MenuItem
+                label={t("MENU_PIN_LABEL")}
+                icon={<Pin />}
+                onClick={() => pins.add(props.ch)}
+              />
+              <Show when={props.place === "rail"}>
+                <MenuItem
+                  label={t("MENU_JOIN_FOLLOWED_CHATS_LABEL")}
+                  icon={<MessagesSquare />}
+                  checked={systemJoinFollowedChats()}
+                  onClick={() =>
+                    setSystemJoinFollowedChats(!systemJoinFollowedChats())
+                  }
+                />
+              </Show>
+            </>
           }
         >
           <MenuItem

@@ -1,5 +1,6 @@
 use super::{
-    AppendParams, AroundParams, ChattedParams, FeedlogHit, FeedlogSearchParams, PageParams,
+    AppendParams, AroundParams, ChattedChannel, ChattedParams, FeedlogHit, FeedlogSearchParams,
+    PageParams,
 };
 use crate::platform::db;
 use crate::platform::error::Result;
@@ -52,7 +53,7 @@ pub async fn feedlog_chatted_channels(
     app: tauri::AppHandle,
     twitch: State<'_, Twitch>,
     params: ChattedParams,
-) -> Result<Vec<String>> {
+) -> Result<Vec<ChattedChannel>> {
     let viewer = twitch.viewer().await?;
     let me = viewer.clone();
     db::run(app, viewer, move |db| {

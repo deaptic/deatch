@@ -1,12 +1,13 @@
 import { createEffect, createRoot } from "solid-js";
+import * as chatted from "./chatted.ts";
+import * as liveOrder from "./liveOrder.ts";
 import type { Focus } from "../../shared/types/index.ts";
 import { setEventsubChannels } from "../../platform/twitch/eventsub.ts";
 import { lastChannel, selectedChannel } from "../navigation/index.ts";
 import {
   pinnedChannels,
-  setAppearanceFollowedPrompt,
-  setSystemFollowedChannels,
-  systemFollowedChannels,
+  setSystemJoinFollowedChats,
+  systemJoinFollowedChats,
 } from "../preferences/index.ts";
 import { listenApp, unlistenAll } from "../../platform/listen.ts";
 import { user } from "../users/index.ts";
@@ -42,6 +43,8 @@ export function start(): () => void {
   const stopPolling = livePolling.start();
   const stopFollowers = followers.start();
   const stopOwnStream = ownStream.start();
+  const stopChatted = chatted.start();
+  const stopLiveOrder = liveOrder.start();
   const stopInfo = onChannel({ leave: info.forget });
   const stopJoining = createRoot((dispose) => {
     createEffect(() => {
@@ -54,7 +57,7 @@ export function start(): () => void {
         pinnedIds: pinnedChannels(),
         tabIds: link.tabs().map((ch) => ch.id),
         selectedId: (selectedChannel() ?? lastChannel())?.id,
-        liveIds: systemFollowedChannels() ? live.map((ch) => ch.id) : [],
+        liveIds: systemJoinFollowedChats() ? live.map((ch) => ch.id) : [],
       });
       const diff = diffFocus(joined, next);
       joined = next;
@@ -67,9 +70,8 @@ export function start(): () => void {
   });
   const stopCapWatch = unlistenAll([
     listenApp("chatStatus", ({ state }) => {
-      if (state.type !== "capped" || !systemFollowedChannels()) return;
-      setSystemFollowedChannels(false);
-      setAppearanceFollowedPrompt(true);
+      if (state.type !== "capped" || !systemJoinFollowedChats()) return;
+      setSystemJoinFollowedChats(false);
     }),
   ]);
   return () => {
@@ -79,6 +81,8 @@ export function start(): () => void {
     stopPolling();
     stopFollowers();
     stopOwnStream();
+    stopChatted();
+    stopLiveOrder();
   };
 }
 

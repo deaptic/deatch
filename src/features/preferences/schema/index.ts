@@ -16,6 +16,9 @@ import {
   type Value,
 } from "./fields.ts";
 import { MENTION_KINDS } from "../../../shared/mentions.ts";
+import { LIVE_ORDER_PLACES, LIVE_ORDERS } from "../../../shared/liveOrder.ts";
+import { PROMOS } from "../../../shared/promos.ts";
+import { fromKeys } from "../../../shared/fromKeys.ts";
 import { CLOCKS } from "../../../shared/time.ts";
 import { LANGUAGES, systemLanguage } from "../../../shared/i18n/index.ts";
 
@@ -98,6 +101,10 @@ const SECTIONS = {
   triggers: TRIGGERS,
   timers: TIMERS,
   widgets: WIDGETS,
+  liveOrder: object(
+    fromKeys(LIVE_ORDER_PLACES, () => oneOf(LIVE_ORDERS, "recommended")),
+  ),
+  promos: flags(PROMOS, () => false),
   nicknames: textMap(MAX_NICKNAME_LENGTH),
   notes: textMap(MAX_NOTE_LENGTH),
 };

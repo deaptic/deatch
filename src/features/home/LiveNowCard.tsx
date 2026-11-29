@@ -5,8 +5,11 @@ import CardTitle from "./CardTitle.tsx";
 import Button from "../../kit/Button.tsx";
 import CardEmpty from "./CardEmpty.tsx";
 import { moveGridFocus } from "../../kit/gridKeys.ts";
-import { liveStreams } from "../channels/index.ts";
-import { byViewers } from "../explore/index.ts";
+import {
+  liveInOrder,
+  liveStreams,
+  LiveOrderSwitch,
+} from "../channels/index.ts";
 import { showExplore } from "../navigation/index.ts";
 import { user } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
@@ -25,12 +28,17 @@ export default function LiveNowCard(props: Props) {
   const grid = createGridColumns();
   const shown = () => grid.columns() * rows();
   const live = () =>
-    byViewers(liveStreams().filter((s) => s.user.id !== user()?.id));
+    liveInOrder(
+      liveStreams().filter((s) => s.user.id !== user()?.id),
+      "home",
+    );
   const visible = () => live().slice(0, shown());
 
   return (
     <Card>
-      <CardTitle>{t("HOME_LIVE_NOW_TITLE")}</CardTitle>
+      <CardTitle action={<LiveOrderSwitch place="home" />}>
+        {t("HOME_LIVE_NOW_TITLE")}
+      </CardTitle>
       <div class="flex flex-col gap-2 px-2 pb-3">
         <Show
           when={live().length > 0}

@@ -7,10 +7,11 @@ import FormRow from "../../../kit/FormRow.tsx";
 import Toggle from "../../../kit/Toggle.tsx";
 import { BlockedUsersCard } from "../../blocks/index.ts";
 import { NotesCard } from "../../user-card/index.ts";
+import { LiveOrderSwitch } from "../../channels/index.ts";
 import { user } from "../../users/index.ts";
 import {
-  setSystemFollowedChannels,
-  systemFollowedChannels,
+  setSystemJoinFollowedChats,
+  systemJoinFollowedChats,
 } from "../../preferences/index.ts";
 
 export default function AccountSettings() {
@@ -27,13 +28,19 @@ export default function AccountSettings() {
       <Card>
         <CardLabel>{t("SETTINGS_ACCOUNT_CHANNELS_TITLE")}</CardLabel>
         <FormRow
-          label={t("SETTINGS_ACCOUNT_FOLLOWED_CHANNELS_LABEL")}
-          description={t("SETTINGS_ACCOUNT_FOLLOWED_CHANNELS_DESCRIPTION")}
+          label={t("SETTINGS_ACCOUNT_LIVE_ORDER_LABEL")}
+          description={t("SETTINGS_ACCOUNT_LIVE_ORDER_DESCRIPTION")}
+        >
+          <LiveOrderSwitch place="rail" />
+        </FormRow>
+        <FormRow
+          label={t("SETTINGS_ACCOUNT_JOIN_CHATS_LABEL")}
+          description={t("SETTINGS_ACCOUNT_JOIN_CHATS_DESCRIPTION")}
         >
           <Toggle
-            label={t("SETTINGS_ACCOUNT_FOLLOWED_CHANNELS_LABEL")}
-            checked={systemFollowedChannels()}
-            onChange={setSystemFollowedChannels}
+            label={t("SETTINGS_ACCOUNT_JOIN_CHATS_LABEL")}
+            checked={systemJoinFollowedChats()}
+            onChange={setSystemJoinFollowedChats}
           />
         </FormRow>
       </Card>

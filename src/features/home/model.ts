@@ -1,5 +1,3 @@
-import { startOfDay } from "../../shared/time.ts";
-
 const COMING_UP_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function comingUp<T extends { start: string }>(
@@ -14,12 +12,6 @@ export function comingUp<T extends { start: string }>(
     })
     .sort((a, b) => startOf(a) - startOf(b));
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const WEEK_DAYS = 7;
-
-export const weekStart = (now: number) =>
-  startOfDay(now) - (WEEK_DAYS - 1) * DAY_MS;
 
 const LATEST_LIVE = 3;
 

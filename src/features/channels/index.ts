@@ -18,3 +18,6 @@ export { ownLive, ownViewers } from "./ownStream.ts";
 export { peakViewers, type ViewerSeries } from "./viewerSeries.ts";
 export { default as LiveBadge } from "./ui/LiveBadge.tsx";
 export { default as LivePill } from "./ui/LivePill.tsx";
+export { inOrder as liveInOrder } from "./liveOrder.ts";
+export { chattedThisWeek } from "./chatted.ts";
+export { default as LiveOrderSwitch } from "./LiveOrderSwitch.tsx";

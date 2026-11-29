@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { daysBetween, setClock, Time } from "./time.ts";
+import { daysBetween, setClock, Time, weekStart } from "./time.ts";
 
 const at = (daysAgo: number, h: number, m: number) => {
   const d = new Date();
@@ -87,4 +87,9 @@ test("upcoming format always says when, with the time", () => {
   expect(new Time(at(-10, 17, 0), "u").toString()).toMatch(
     /^\d{1,2} \w{3} 17:00$/,
   );
+});
+
+test("the week covers today and the 6 days before it", () => {
+  const now = new Date(2026, 10, 27, 15, 30).getTime();
+  expect(weekStart(now)).toBe(new Date(2026, 10, 21).getTime());
 });
