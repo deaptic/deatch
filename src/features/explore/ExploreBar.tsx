@@ -38,11 +38,11 @@ export default function ExploreBar(props: Props) {
 
   return (
     <div class="sticky top-0 z-10 bg-canvas">
-      <div class="mx-auto max-w-260 px-6 py-4 flex items-center gap-2">
+      <div class="px-6 py-4 flex items-center gap-2">
         <Field
           size="lg"
           {...combobox}
-          class="flex-1 min-w-0"
+          class="flex-1 min-w-0 max-w-160"
           icon={<Search />}
           ref={autofocus}
           value={props.query}
@@ -61,11 +61,13 @@ export default function ExploreBar(props: Props) {
             </Show>
           }
         />
-        <LanguageSelect
-          value={exploreLanguage()}
-          options={languageOptions()}
-          onChange={setExploreLanguage}
-        />
+        <span class="ml-auto shrink-0 flex">
+          <LanguageSelect
+            value={exploreLanguage()}
+            options={languageOptions()}
+            onChange={setExploreLanguage}
+          />
+        </span>
       </div>
     </div>
   );

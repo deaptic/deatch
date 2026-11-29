@@ -20,7 +20,7 @@ export default function Explore(props: Props) {
   return (
     <div class="flex-1 min-h-0 min-w-0 overflow-y-auto">
       <ExploreBar query={query()} onQuery={setQuery} listbox={results()} />
-      <div class="mx-auto max-w-260 px-6 pt-4 pb-12">
+      <div class="px-6 pt-4 pb-12">
         <Show
           when={query().trim()}
           fallback={
