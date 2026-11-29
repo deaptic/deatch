@@ -102,12 +102,12 @@ export default function Home(props: Props) {
         </div>
       </Surface>
       <div class="flex-1 min-h-0 overflow-y-auto">
-        <div class="w-full px-5 pt-5 pb-12 flex flex-col gap-card-gap">
+        <div class="@container w-full px-5 pt-5 pb-12 flex flex-col gap-card-gap">
           <PromoSlot place="home" />
           <div class="home-cards">
             <Show when={user()}>
               {(me) => (
-                <div class="home-tile min-h-home-panel">
+                <div class="home-tile home-lead min-h-home-panel">
                   <YourStreamCard
                     channel={me()}
                     onSelect={props.onSelectChannel}
