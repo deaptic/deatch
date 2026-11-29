@@ -52,3 +52,24 @@ GitHub Release text and an entry on the app's "What's new" page; its summary and
 - Plain text only: no bold, code marks or links. The app shows lines as written.
 - No line over about 20 words. One sentence per line, two at most.
 - A release with only invisible changes still gets a section: just the summary.
+
+## Write for someone who has never seen the code
+
+Readers are users, not developers. Use simple words, but never so simple that
+the line stops saying anything. Every line answers two questions: what changed,
+and where the user finds it or what they do.
+
+- Name things the way the screen names them: page titles, menu items and
+  button labels exactly as shown.
+- Say how to reach a new feature when it isn't obvious, in one short step.
+- Add a short example when it makes the change clear, introduced with "like".
+- No internal or technical words: component names, code terms, protocols,
+  architecture, or the team's own nicknames for things. Describe what the user
+  sees instead.
+- Removed features name what went away, in the words users knew it by.
+
+Each line sits between two failures:
+
+- Too technical: it explains how the change works inside.
+- Too vague: it drops the detail that tells the user what actually changed.
+- Right: one concrete change, where to find it, and an example if needed.
