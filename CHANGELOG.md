@@ -2,6 +2,35 @@
 
 What's new in each version of Deatch, newest first.
 
+## v0.5.1 — 30 November 2026
+
+Nicknames and notes for people, and no more pop-ups in the corner.
+
+### New
+
+- Give someone a nickname or a note only you can see. Right-click their name or open their user card.
+- Sort live channels by Recommended to see the ones you chat in most first.
+- The list on the left now always shows the live channels you follow.
+- When you copy something, "Copied" shows for a moment at the top of the window.
+
+### Improved
+
+- Errors now show where you were working, like inside the form you filled in, not in a pop-up.
+- Settings has a new Channels page for the order of your channels and keeping their chats open.
+- Home is simpler, and its cards fit both small and large windows.
+- Upcoming streams on Home show when they start, like "tomorrow 18:00".
+- Explore now uses the whole width of the window.
+
+### Fixed
+
+- Upcoming streams no longer go missing when a streamer's schedule has no end time.
+- Resizing the window no longer shows error messages.
+
+### Removed
+
+- The pop-up messages in the corner of the window.
+- The chat stats and emote stats cards on Home.
+
 ## v0.5.0 — 28 November 2026
 
 A new Home page to start your day, and Deatch can now live in the system tray.
