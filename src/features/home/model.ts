@@ -21,33 +21,6 @@ const WEEK_DAYS = 7;
 export const weekStart = (now: number) =>
   startOfDay(now) - (WEEK_DAYS - 1) * DAY_MS;
 
-export type Ranked = { key: string; count: number };
-
-export function ranked(counts: Readonly<Record<string, number>>): Ranked[] {
-  return Object.entries(counts)
-    .filter(([, count]) => count > 0)
-    .map(([key, count]) => ({ key, count }))
-    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
-}
-
-export const total = (rows: readonly Ranked[]) =>
-  rows.reduce((sum, row) => sum + row.count, 0);
-
-const SLICES = 4;
-
-export type Slice = { name: string | null; count: number };
-
-export function slices(
-  entries: readonly { name: string; count: number }[],
-  total: number,
-): Slice[] {
-  const top = entries
-    .slice(0, SLICES)
-    .map((entry) => ({ name: entry.name, count: entry.count }));
-  const rest = total - top.reduce((sum, slice) => sum + slice.count, 0);
-  return rest > 0 ? [...top, { name: null, count: rest }] : top;
-}
-
 const LATEST_LIVE = 3;
 
 export function latestLive<T extends { startedAt: string }>(
@@ -57,6 +30,25 @@ export function latestLive<T extends { startedAt: string }>(
   return [...streams]
     .sort((x, y) => startOf(y) - startOf(x))
     .slice(0, LATEST_LIVE);
+}
+
+type Viewed = { broadcasterId: string; views: number };
+
+const byViews = (a: Viewed, b: Viewed) => b.views - a.views;
+
+const PER_CHANNEL = 2;
+const CAPPED_FROM_CHANNELS = 3;
+
+export function topByViews<T extends Viewed>(items: readonly T[]): T[] {
+  const sorted = [...items].sort(byViews);
+  const channels = new Set(items.map((item) => item.broadcasterId)).size;
+  if (channels < CAPPED_FROM_CHANNELS) return sorted;
+  const taken = new Map<string, number>();
+  return sorted.filter((item) => {
+    const count = taken.get(item.broadcasterId) ?? 0;
+    taken.set(item.broadcasterId, count + 1);
+    return count < PER_CHANNEL;
+  });
 }
 
 const HOME_CHANNELS = 40;

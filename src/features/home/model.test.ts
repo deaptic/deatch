@@ -1,9 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import {
-  ranked,
-  slices,
+  topByViews,
   tileRows,
-  total,
   homeChannels,
   comingUp,
   latestLive,
@@ -29,32 +27,6 @@ test("coming up keeps the next 7 days, soonest first", () => {
 test("the week covers today and the 6 days before it", () => {
   const now = new Date(2026, 10, 27, 15, 30).getTime();
   expect(weekStart(now)).toBe(new Date(2026, 10, 21).getTime());
-});
-
-test("counts rank from most to least, dropping zeros", () => {
-  const rows = ranked({ b: 3, a: 3, c: 9, d: 0 });
-  expect(rows).toEqual([
-    { key: "c", count: 9 },
-    { key: "a", count: 3 },
-    { key: "b", count: 3 },
-  ]);
-  expect(total(rows)).toBe(15);
-});
-
-test("the top four channels get a slice and the rest share one", () => {
-  const entries = ["a", "b", "c", "d", "e"].map((name, i) => ({
-    name,
-    count: 10 - i,
-  }));
-  const result = slices(entries, 50);
-  expect(result.map((s) => s.name)).toEqual(["a", "b", "c", "d", null]);
-  expect(result.at(-1)).toEqual({ name: null, count: 16 });
-});
-
-test("no extra slice when the top channels cover everything", () => {
-  expect(slices([{ name: "a", count: 3 }], 3)).toEqual([
-    { name: "a", count: 3 },
-  ]);
 });
 
 test("the three latest streams to start, newest first", () => {
@@ -94,4 +66,26 @@ test("small emote tiles split into at most two full rows", () => {
     [3, 2],
     [3, 3],
   ]);
+});
+
+test("top clips go by views, two per channel once three channels have clips", () => {
+  const clip = (id: string, broadcasterId: string, views: number) => ({
+    id,
+    broadcasterId,
+    views,
+  });
+  const ids = (clips: ReturnType<typeof clip>[]) =>
+    topByViews(clips).map((c) => c.id);
+  expect(
+    ids([
+      clip("a1", "a", 900),
+      clip("a2", "a", 800),
+      clip("b1", "b", 100),
+      clip("a3", "a", 700),
+      clip("c1", "c", 300),
+    ]),
+  ).toEqual(["a1", "a2", "c1", "b1"]);
+  expect(
+    ids([clip("a1", "a", 900), clip("a3", "a", 700), clip("a2", "a", 800)]),
+  ).toEqual(["a1", "a2", "a3"]);
 });

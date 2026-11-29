@@ -11,7 +11,7 @@ export default function CardTitle(props: Props) {
   return (
     <div
       class={`flex items-center justify-between gap-3 h-11 ${
-        props.inset === false ? "" : "pl-4 pr-3"
+        props.inset === false ? "" : "px-4"
       }`}
     >
       <SectionLabel tight>{props.children}</SectionLabel>

@@ -12,6 +12,7 @@ import CardEmpty from "./CardEmpty.tsx";
 import PreviewTile from "./PreviewTile.tsx";
 import PeriodSwitch, { type Period } from "./PeriodSwitch.tsx";
 import { knownUser } from "../users/index.ts";
+import { topByViews } from "./model.ts";
 import type { Clip } from "../../shared/types/index.ts";
 
 type Props = {
@@ -27,6 +28,7 @@ export default function TopClipsCard(props: Props) {
   const [rows, setRows] = createSignal(ROWS_PER_PAGE);
   const grid = createGridColumns();
   const shown = () => grid.columns() * rows();
+  const ranked = () => topByViews(props.clips);
   return (
     <Card>
       <CardTitle
@@ -38,7 +40,7 @@ export default function TopClipsCard(props: Props) {
       </CardTitle>
       <div class="flex flex-col gap-2 px-2 pb-3">
         <Show
-          when={props.clips.length > 0}
+          when={ranked().length > 0}
           fallback={
             <CardEmpty
               body={t(
@@ -54,7 +56,7 @@ export default function TopClipsCard(props: Props) {
             onKeyDown={moveGridFocus}
             class="grid home-streams"
           >
-            <For each={props.clips.slice(0, shown())}>
+            <For each={ranked().slice(0, shown())}>
               {(clip) => (
                 <PreviewTile
                   onClick={() => void openUrl(clip.url).catch(() => {})}
@@ -68,7 +70,7 @@ export default function TopClipsCard(props: Props) {
               )}
             </For>
           </div>
-          <Show when={props.clips.length > shown()}>
+          <Show when={ranked().length > shown()}>
             <div class="px-2">
               <Button
                 variant="ghost"
@@ -76,7 +78,7 @@ export default function TopClipsCard(props: Props) {
                 onClick={() => setRows(rows() + ROWS_PER_PAGE)}
               >
                 {t("HOME_SHOW_MORE_LABEL", {
-                  count: props.clips.length - shown(),
+                  count: ranked().length - shown(),
                 })}
               </Button>
             </div>

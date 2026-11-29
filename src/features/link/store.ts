@@ -30,7 +30,6 @@ import type {
 } from "../../shared/types/index.ts";
 import { createBackoff } from "../../shared/backoff.ts";
 import { planState } from "./model.ts";
-import * as points from "./points.ts";
 
 const [hostConnected, setConnected] = createSignal(false);
 const [hostHasAudio, setHasAudio] = createSignal(false);
@@ -330,7 +329,6 @@ export async function applyState(state: LinkState) {
   setHasAudio(state.audio === true);
   setGains(numbersOf(state.gains));
   const nextBalances = numbersOf(state.balances);
-  points.record(hostBalances(), nextBalances);
   setBalances(nextBalances);
   setBonusReady(state.bonusReady ?? []);
   setRewards(state.rewards ?? {});

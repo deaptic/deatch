@@ -6,27 +6,18 @@ import {
   Show,
 } from "solid-js";
 import { onWindowFocusChanged } from "../../platform/window.ts";
-import CardTitle from "./CardTitle.tsx";
-import PeriodSwitch, { type Period } from "./PeriodSwitch.tsx";
+import { type Period } from "./PeriodSwitch.tsx";
 import { t } from "../../shared/i18n/index.ts";
 import Surface from "../../kit/Surface.tsx";
 import SectionTitle from "../../kit/SectionTitle.tsx";
 import Text from "../../kit/Text.tsx";
 import * as inbox from "../inbox/index.ts";
 import * as link from "../link/index.ts";
-import { knownUser, knownUserByLogin, user } from "../users/index.ts";
+import { user } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
-import {
-  comingUp,
-  ranked,
-  homeChannels,
-  total,
-  type Ranked,
-  weekStart,
-} from "./model.ts";
+import { comingUp, homeChannels, weekStart } from "./model.ts";
 import { startOfDay } from "../../shared/time.ts";
-import { feedlogActivity } from "../../platform/feedLog.ts";
-import TodayStrip, { type Stat, type StatKey } from "./TodayStrip.tsx";
+import { feedlogChattedChannels } from "../../platform/feedLog.ts";
 import { getSchedules } from "../../platform/twitch/schedule.ts";
 import { pinnedChannels } from "../preferences/index.ts";
 import ComingUpCard from "./ComingUpCard.tsx";
@@ -47,10 +38,8 @@ type Props = {
 
 export default function Home(props: Props) {
   const today = createMemo(() => startOfDay(clock.now()));
-  const [report, { refetch }] = createResource(today, (day) =>
-    feedlogActivity({ todayStart: day, weekStart: weekStart(day) }).catch(
-      () => ({ mine: [], busiestToday: [], busiestWeek: [] }),
-    ),
+  const [chatted, { refetch }] = createResource(today, (day) =>
+    feedlogChattedChannels({ since: weekStart(day) }).catch(() => []),
   );
   const stopFocus = onWindowFocusChanged((focused) => {
     if (focused) void refetch();
@@ -58,33 +47,16 @@ export default function Home(props: Props) {
   onCleanup(() => {
     stopFocus.then((stop) => stop()).catch(() => {});
   });
-  const activityRows = () => report()?.mine ?? [];
 
-  const [statsPeriod, setStatsPeriod] = createSignal<Period>("day");
   const [clipsPeriod, setClipsPeriod] = createSignal<Period>("day");
   const sinceOf = (period: Period) =>
     period === "day" ? today() : weekStart(today());
-  const since = () => sinceOf(statsPeriod());
-  const counts = (rows: { broadcasterId: string; count: number }[]) =>
-    ranked(Object.fromEntries(rows.map((r) => [r.broadcasterId, r.count])));
-  const stat = (
-    rows: Ranked[],
-    find: (key: string) => User | undefined,
-  ): Stat => ({
-    value: total(rows),
-    entries: rows.flatMap((row) => {
-      const channel = find(row.key);
-      return channel ? [{ channel, count: row.count }] : [];
-    }),
-  });
   const channelIds = createMemo(() =>
     homeChannels(
       pinnedChannels(),
       link.tabs().map((tab) => tab.id),
       liveStreams().map((stream) => stream.user.id),
-      activityRows()
-        .filter((row) => row.week > 0)
-        .map((row) => row.broadcasterId),
+      chatted() ?? [],
     ),
   );
   const channelKey = () => [...channelIds()].sort().join(",") || undefined;
@@ -111,29 +83,6 @@ export default function Home(props: Props) {
       [],
     ),
   );
-
-  const byLogin = (login: string) =>
-    link.tabs().find((tab) => tab.login === login) ?? knownUserByLogin(login);
-  const stats = createMemo((): Record<StatKey, Stat> => {
-    const day = statsPeriod() === "day";
-    return {
-      sent: stat(
-        counts(
-          activityRows().map((row) => ({
-            broadcasterId: row.broadcasterId,
-            count: day ? row.today : row.week,
-          })),
-        ),
-        knownUser,
-      ),
-      mentions: stat(ranked(inbox.mentionsSince(since())), knownUser),
-      points: stat(ranked(link.earnedSince(since())), byLogin),
-      activity: stat(
-        counts((day ? report()?.busiestToday : report()?.busiestWeek) ?? []),
-        knownUser,
-      ),
-    };
-  });
 
   const ownStream = () => {
     const id = user()?.id;
@@ -167,17 +116,6 @@ export default function Home(props: Props) {
       </Surface>
       <div class="flex-1 min-h-0 overflow-y-auto">
         <div class="w-full px-5 pt-5 pb-12 flex flex-col gap-card-gap">
-          <div class="flex flex-col gap-2">
-            <CardTitle
-              inset={false}
-              action={
-                <PeriodSwitch value={statsPeriod()} onChange={setStatsPeriod} />
-              }
-            >
-              {t("HOME_ACTIVITY_TITLE")}
-            </CardTitle>
-            <TodayStrip stats={stats()} />
-          </div>
           <div class="home-cards">
             <div class="home-pair">
               <Show when={user()}>

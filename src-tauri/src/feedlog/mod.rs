@@ -160,87 +160,25 @@ pub fn search(db: &Connection, params: FeedlogSearchParams) -> Result<Vec<Feedlo
 
 #[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
-pub struct ActivityParams {
-    pub today_start: u64,
-    pub week_start: u64,
+pub struct ChattedParams {
+    pub since: u64,
 }
 
-#[derive(Debug, PartialEq, Serialize, specta::Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ChannelActivity {
-    pub broadcaster_id: String,
-    pub today: u32,
-    pub week: u32,
-}
-
-#[derive(Debug, PartialEq, Serialize, specta::Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ChannelCount {
-    pub broadcaster_id: String,
-    pub count: u32,
-}
-
-#[derive(Debug, PartialEq, Serialize, specta::Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ActivityReport {
-    pub mine: Vec<ChannelActivity>,
-    pub busiest_today: Vec<ChannelCount>,
-    pub busiest_week: Vec<ChannelCount>,
-}
-
-pub fn activity(
+pub fn chatted_channels(
     db: &Connection,
     viewer: &UserId,
-    params: ActivityParams,
-) -> Result<ActivityReport> {
-    Ok(ActivityReport {
-        busiest_today: busiest(db, params.today_start)?,
-        busiest_week: busiest(db, params.week_start)?,
-        mine: mine(db, viewer, &params)?,
-    })
-}
-
-fn busiest(db: &Connection, since: u64) -> Result<Vec<ChannelCount>> {
+    params: ChattedParams,
+) -> Result<Vec<String>> {
     let mut statement = db.prepare_cached(
-        "SELECT channel, COUNT(*) FROM feed_entries
-         WHERE timestamp >= ?1
-         GROUP BY channel
-         ORDER BY COUNT(*) DESC",
-    )?;
-    let rows = statement
-        .query_map(params![since], |row| {
-            Ok(ChannelCount {
-                broadcaster_id: row.get(0)?,
-                count: row.get(1)?,
-            })
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(rows)
-}
-
-fn mine(db: &Connection, viewer: &UserId, params: &ActivityParams) -> Result<Vec<ChannelActivity>> {
-    let mut statement = db.prepare_cached(
-        "SELECT channel,
-                SUM(timestamp >= ?2),
-                COUNT(*)
-         FROM feed_entries
+        "SELECT channel FROM feed_entries
          WHERE (CASE WHEN json_valid(entry) THEN json_extract(entry, '$.chatter_user_id') END) = ?1
-           AND timestamp >= ?3
+           AND timestamp >= ?2
            AND json_extract(entry, '$.kind') = 'message'
          GROUP BY channel
          ORDER BY COUNT(*) DESC",
     )?;
     let rows = statement
-        .query_map(
-            params![viewer.as_str(), params.today_start, params.week_start],
-            |row| {
-                Ok(ChannelActivity {
-                    broadcaster_id: row.get(0)?,
-                    today: row.get(1)?,
-                    week: row.get(2)?,
-                })
-            },
-        )?
+        .query_map(params![viewer.as_str(), params.since], |row| row.get(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
 }
@@ -426,7 +364,7 @@ mod tests {
     }
 
     #[test]
-    fn activity_counts_only_my_messages_per_channel_today_and_this_week() {
+    fn chatted_channels_counts_only_my_messages_since_the_start() {
         let mine = |id: &str, ts: u64| {
             entry(
                 id,
@@ -436,8 +374,6 @@ mod tests {
         };
         let db = log(vec![
             mine("a", 50),
-            mine("b", 150),
-            mine("c", 160),
             entry(
                 "d",
                 170,
@@ -446,28 +382,13 @@ mod tests {
             entry("e", 180, r#"{"kind":"event","notice_type":"raid"}"#),
             mine("f", 5),
         ]);
-        let rows = activity(
-            &db,
-            &"me".into(),
-            ActivityParams {
-                today_start: 100,
-                week_start: 10,
-            },
-        )
-        .unwrap()
-        .mine;
-        assert_eq!(
-            rows,
-            vec![ChannelActivity {
-                broadcaster_id: "c".into(),
-                today: 2,
-                week: 3,
-            }]
-        );
+        let chatted = |since| chatted_channels(&db, &"me".into(), ChattedParams { since }).unwrap();
+        assert_eq!(chatted(10), vec!["c".to_string()]);
+        assert!(chatted(100).is_empty());
     }
 
     #[test]
-    fn activity_reads_only_my_lines_through_the_author_index() {
+    fn chatted_channels_read_only_my_lines_through_the_author_index() {
         let db = log(Vec::new());
         let plan: String = db
             .query_row(
@@ -484,43 +405,8 @@ mod tests {
     #[test]
     fn a_damaged_line_does_not_break_the_author_index() {
         let db = log(vec![entry("x", 1, "not json")]);
-        let rows = activity(
-            &db,
-            &"me".into(),
-            ActivityParams {
-                today_start: 0,
-                week_start: 0,
-            },
-        )
-        .unwrap()
-        .mine;
+        let rows = chatted_channels(&db, &"me".into(), ChattedParams { since: 0 }).unwrap();
         assert!(rows.is_empty());
-    }
-
-    #[test]
-    fn busiest_counts_every_line_per_channel_since_the_start_of_today() {
-        let mut db = log(vec![entry("a", 50, "{}"), entry("b", 150, "{}")]);
-        append(
-            &mut db,
-            AppendParams {
-                broadcaster_id: "d".into(),
-                entries: vec![entry("x", 120, "{}"), entry("y", 130, "{}")],
-            },
-        )
-        .unwrap();
-        assert_eq!(
-            busiest(&db, 100).unwrap(),
-            vec![
-                ChannelCount {
-                    broadcaster_id: "d".into(),
-                    count: 2,
-                },
-                ChannelCount {
-                    broadcaster_id: "c".into(),
-                    count: 1,
-                },
-            ]
-        );
     }
 
     #[test]

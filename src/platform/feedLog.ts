@@ -1,9 +1,8 @@
 import { commands } from "./bindings.ts";
 import type {
-  ActivityParams,
-  ActivityReport,
   AppendParams,
   AroundParams,
+  ChattedParams,
   FeedlogHit,
   FeedlogSearchParams,
   PageParams,
@@ -18,10 +17,10 @@ export function feedlogPage(params: PageParams): Promise<string[]> {
   return invokeCommand(commands.feedlogPage, [params]);
 }
 
-export function feedlogActivity(
-  params: ActivityParams,
-): Promise<ActivityReport> {
-  return invokeCommand(commands.feedlogActivity, [params]);
+export function feedlogChattedChannels(
+  params: ChattedParams,
+): Promise<string[]> {
+  return invokeCommand(commands.feedlogChattedChannels, [params]);
 }
 
 export function feedlogSearch(
