@@ -47,8 +47,12 @@ export default function JustWentLiveCard(props: Props) {
                         <Timestamp ts={stream.startedAt} format="R" />
                       </Text>
                     </div>
-                    <Text size="sm" tone="soft" truncate>
-                      {stream.game.name}
+                    <Text
+                      size="sm"
+                      tone={stream.game.name ? "soft" : "faint"}
+                      truncate
+                    >
+                      {stream.game.name || t("HOME_NO_DETAILS_VALUE")}
                     </Text>
                   </div>
                 </ListRow>

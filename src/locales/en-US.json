@@ -1307,5 +1307,6 @@
   "LINK_TAB_OPENED_STATUS": "Opened {name} in your browser",
   "LINK_TAB_CLOSED_STATUS": "Closed the {name} tab",
   "WINDOW_ALWAYS_ON_TOP_STATUS": "{on, select, true {Always on top} other {Always on top off}}",
-  "TIME_DAY_AT_VALUE": "{day} {time}"
+  "TIME_DAY_AT_VALUE": "{day} {time}",
+  "HOME_NO_DETAILS_VALUE": "No details"
 }

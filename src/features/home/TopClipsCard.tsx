@@ -11,7 +11,7 @@ import { moveGridFocus } from "../../kit/gridKeys.ts";
 import CardEmpty from "./CardEmpty.tsx";
 import PreviewTile from "./PreviewTile.tsx";
 import PeriodSwitch, { type Period } from "./PeriodSwitch.tsx";
-import { knownUser } from "../users/index.ts";
+import { knownUser, users } from "../users/index.ts";
 import { topByViews } from "./model.ts";
 import type { Clip } from "../../shared/types/index.ts";
 
@@ -29,6 +29,7 @@ export default function TopClipsCard(props: Props) {
   const grid = createGridColumns();
   const shown = () => grid.columns() * rows();
   const ranked = () => topByViews(props.clips);
+  users.ensure(() => props.clips.map((clip) => clip.broadcasterId));
   return (
     <Card>
       <CardTitle

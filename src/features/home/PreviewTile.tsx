@@ -4,6 +4,8 @@ import CardButton from "../../kit/CardButton.tsx";
 import Stat from "../../kit/Stat.tsx";
 import Text from "../../kit/Text.tsx";
 
+const EMPTY_LINE = String.fromCharCode(0xa0);
+
 type Props = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   src: string;
   icon: JSX.Element;
@@ -36,10 +38,10 @@ export default function PreviewTile(props: Props) {
       </Thumbnail>
       <div class="w-full min-w-0 flex flex-col" data-tip={local.tip}>
         <Text size="sm" bold tone="primary" align="left" truncate>
-          {local.title}
+          {local.title || EMPTY_LINE}
         </Text>
         <Text size="xs" tone="soft" align="left" truncate>
-          {local.subtitle}
+          {local.subtitle || EMPTY_LINE}
         </Text>
       </div>
       {local.children}

@@ -60,8 +60,14 @@ export default function ComingUpCard(props: Props) {
                       <Timestamp ts={stream.start} format="u" />
                     </Text>
                   </div>
-                  <Text size="sm" tone="soft" truncate>
-                    {stream.title || stream.category || ""}
+                  <Text
+                    size="sm"
+                    tone={stream.title || stream.category ? "soft" : "faint"}
+                    truncate
+                  >
+                    {stream.title ||
+                      stream.category ||
+                      t("HOME_NO_DETAILS_VALUE")}
                   </Text>
                 </div>
               </ListRow>

@@ -1307,5 +1307,6 @@
   "LINK_TAB_OPENED_STATUS": "{name} avattiin selaimessa",
   "LINK_TAB_CLOSED_STATUS": "{name}-välilehti suljettiin",
   "WINDOW_ALWAYS_ON_TOP_STATUS": "{on, select, true {Aina päällimmäisenä} other {Aina päällimmäisenä pois}}",
-  "TIME_DAY_AT_VALUE": "{day} klo {time}"
+  "TIME_DAY_AT_VALUE": "{day} klo {time}",
+  "HOME_NO_DETAILS_VALUE": "Ei tietoja"
 }
