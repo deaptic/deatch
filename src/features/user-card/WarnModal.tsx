@@ -1,9 +1,9 @@
 import { createSignal } from "solid-js";
 import { warnUser } from "../../platform/twitch/moderation.ts";
-import Button from "../../kit/Button.tsx";
-import Dialog from "../../kit/Dialog.tsx";
+import FormDialog from "../../kit/FormDialog.tsx";
 import Textarea from "../../kit/Textarea.tsx";
 import { autofocus } from "../../shared/solid/focus.ts";
+import { submitOnEnter } from "../../kit/submitOnEnter.ts";
 import { t } from "../../shared/i18n/index.ts";
 
 type Props = {
@@ -15,57 +15,30 @@ type Props = {
 
 export default function WarnModal(props: Props) {
   const [reason, setReason] = createSignal("");
-  const [pending, setPending] = createSignal(false);
-
-  async function warn() {
-    if (pending() || !reason().trim()) return;
-    setPending(true);
-    try {
-      await warnUser({
-        broadcasterId: props.broadcasterId,
-        userId: props.userId,
-        reason: reason().trim(),
-      });
-      props.onClose();
-    } catch {
-    } finally {
-      setPending(false);
-    }
-  }
 
   return (
-    <Dialog
+    <FormDialog
       title={t("WARN_TITLE", { name: props.userName })}
       description={t("WARN_DESCRIPTION")}
-      onClose={props.onClose}
-      actions={
-        <>
-          <Button variant="neutral" onClick={props.onClose}>
-            {t("WARN_CANCEL_LABEL")}
-          </Button>
-          <Button
-            variant="negative"
-            onClick={warn}
-            loading={pending()}
-            disabled={!reason().trim()}
-          >
-            {t("WARN_SUBMIT_LABEL")}
-          </Button>
-        </>
+      submitLabel={t("WARN_SUBMIT_LABEL")}
+      submitVariant="negative"
+      canSubmit={reason().trim().length > 0}
+      onSubmit={() =>
+        warnUser({
+          broadcasterId: props.broadcasterId,
+          userId: props.userId,
+          reason: reason().trim(),
+        })
       }
+      onClose={props.onClose}
     >
       <Textarea
         placeholder={t("WARN_REASON_PLACEHOLDER")}
         value={reason()}
         onInput={(e) => setReason(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            void warn();
-          }
-        }}
+        onKeyDown={submitOnEnter}
         ref={autofocus}
       />
-    </Dialog>
+    </FormDialog>
   );
 }

@@ -13,7 +13,7 @@ export function start(): () => void {
   const stopWatching = watchSignIn();
   const stopPoints = points.start();
   Promise.all(listeners)
-    .then(() => linkRequestState({ silent: true }))
+    .then(() => linkRequestState())
     .catch(() => {});
   return () => {
     stopListening();

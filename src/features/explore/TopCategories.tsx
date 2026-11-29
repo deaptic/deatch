@@ -9,7 +9,7 @@ const TOP_CATEGORY_COUNT = 20;
 
 export default function TopCategories() {
   const [categories] = createResource(() =>
-    getTopCategories(TOP_CATEGORY_COUNT, { silent: true }).catch(() => []),
+    getTopCategories(TOP_CATEGORY_COUNT).catch(() => []),
   );
 
   return (

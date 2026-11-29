@@ -10,10 +10,9 @@ same in every language.
 
 Keys read `WHERE_WHAT_KIND`. `WHERE` is the surface the text shows on (`FEED`,
 `COMPOSER`, `HEADER`, `RAIL`, `MENU`, `SETTINGS_<SECTION>`, `TRIGGER`, `UI` for
-shared controls, `ERROR` for generic failures, ...); toasts take the `WHERE` of
-their feature. `KIND` ends every key, one of `_LABEL`, `_TITLE`,
+shared controls, `ERROR` for generic failures, ...). `KIND` ends every key, one of `_LABEL`, `_TITLE`,
 `_DESCRIPTION`, `_PLACEHOLDER`, `_HINT`, `_EMPTY`, `_LINE` (feed sentence),
-`_REPLY` (posted to Twitch chat), `_TOAST`, `_ERROR`, `_VALUE` (fragment
+`_REPLY` (posted to Twitch chat), `_ERROR`, `_VALUE` (fragment
 inserted into other text), `_STATUS`. Completed events are past tense
 (`FEED_RAID_CANCELED_LINE`).
 
@@ -24,10 +23,15 @@ types come from `shared/types/`; a type one feature owns lives in its
 (EventSub) live in `platform/`.
 
 Every Tauri call, commands and plugins alike, goes through `invokeCommand`,
-which logs each failure and toasts it unless `silent`; callers never report it
-again. Toasts are for what the user did: background work (polling, preloading,
-startup sync) calls silently. Await the call when the outcome matters, otherwise end it with
-`.catch(() => {})`. `void` marks only promises that cannot reject.
+which logs each failure and passes it on; it never shows anything. There are no
+toasts. The caller decides what the user sees, in this order: prevent the
+action when it cannot work; let the result be the feedback (it appears, or the
+state snaps back); speak only when silence would mislead. Forms and dialogs go
+through `FormDialog` (or `createSubmission`), which shows the failure as a
+banner inside the dialog. Chat actions whose failure looks the same as success
+end with `.catch(noticeOnFailure(broadcasterId))`, a grey line only you see.
+Background work ends with `.catch(() => {})`. `void` marks only promises
+that cannot reject.
 
 ## Stores
 

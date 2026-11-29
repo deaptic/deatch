@@ -54,7 +54,7 @@ export default function Header(props: Props) {
   createEffect(
     on(
       () => props.chatterId,
-      (id) => users.fetchFresh({ ids: [id] }, { silent: true }).catch(() => {}),
+      (id) => users.fetchFresh({ ids: [id] }).catch(() => {}),
     ),
   );
 
@@ -72,7 +72,7 @@ export default function Header(props: Props) {
         broadcasterId: props.broadcasterId,
         userId: props.chatterId,
       },
-    (params) => getSubscription(params, { silent: true }).catch(() => null),
+    (params) => getSubscription(params).catch(() => null),
   );
 
   const [chatColor] = createResource(() => props.chatterId, users.chatColor);

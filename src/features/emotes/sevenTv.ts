@@ -25,12 +25,9 @@ export async function subscribe(broadcasterId: string): Promise<void> {
   if (requests.has(broadcasterId)) return;
   const request = Symbol(broadcasterId);
   requests.set(broadcasterId, request);
-  const channel = await seventvGetChannelEmotes(
-    { broadcasterId },
-    {
-      silent: true,
-    },
-  ).catch(() => undefined);
+  const channel = await seventvGetChannelEmotes({ broadcasterId }).catch(
+    () => undefined,
+  );
   if (requests.get(broadcasterId) !== request) return;
   if (channel === undefined) {
     requests.delete(broadcasterId);
@@ -53,9 +50,7 @@ export async function subscribe(broadcasterId: string): Promise<void> {
   byBroadcaster.set(broadcasterId, entry);
   changed(entry);
   if (shared) return;
-  seventvSubscribeEmoteSet({ emoteSetId: entry.setId }, { silent: true }).catch(
-    () => {},
-  );
+  seventvSubscribeEmoteSet({ emoteSetId: entry.setId }).catch(() => {});
 }
 
 export function unsubscribe(broadcasterId: string): void {
@@ -68,12 +63,7 @@ export function unsubscribe(broadcasterId: string): void {
   setChanges((n) => n + 1);
   if (broadcasterId === activeBroadcasterId) setSevenTvChannel([]);
   if (usingSet(entry.setId).length > 0) return;
-  seventvUnsubscribeEmoteSet(
-    { emoteSetId: entry.setId },
-    {
-      silent: true,
-    },
-  ).catch(() => {});
+  seventvUnsubscribeEmoteSet({ emoteSetId: entry.setId }).catch(() => {});
 }
 
 export function emotesOf(broadcasterId: string): EmoteEntry[] {
@@ -97,10 +87,7 @@ export function applyUpdate(update: EmoteSetUpdated): void {
 
 export function refresh(): void {
   for (const entry of byBroadcaster.values()) {
-    seventvGetChannelEmotes(
-      { broadcasterId: entry.broadcasterId },
-      { silent: true },
-    )
+    seventvGetChannelEmotes({ broadcasterId: entry.broadcasterId })
       .then((channel) => {
         if (byBroadcaster.get(entry.broadcasterId) !== entry) return;
         if (channel.emoteSetId !== entry.setId) return;

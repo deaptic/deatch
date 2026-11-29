@@ -55,10 +55,11 @@ export function fillGap(
   broadcasterLogin: string,
   sinceMs: number,
 ): Promise<void> {
-  return getRecentMessages(
-    { broadcasterLogin, limit: GAP_LIMIT, after: sinceMs - GAP_MARGIN_MS },
-    { silent: true },
-  ).then(
+  return getRecentMessages({
+    broadcasterLogin,
+    limit: GAP_LIMIT,
+    after: sinceMs - GAP_MARGIN_MS,
+  }).then(
     (history) => {
       const items = entriesOf(history);
       noteChatters(broadcasterId, insertEntries(broadcasterId, items));
@@ -78,7 +79,7 @@ export function fillGap(
 
 export function load(broadcasterId: string, broadcasterLogin: string) {
   if (feeds[broadcasterId]?.backfilled) return;
-  getRecentMessages({ broadcasterLogin, limit: FEED_CAP }, { silent: true })
+  getRecentMessages({ broadcasterLogin, limit: FEED_CAP })
     .then((history) => {
       const added = prependEntries(broadcasterId, entriesOf(history));
       noteChatters(broadcasterId, added);
@@ -117,10 +118,10 @@ function deepPage(broadcasterLogin: string): Promise<RecentHistory> {
   }
   const cached = deepPages.get(broadcasterLogin);
   if (cached) return cached.page;
-  const page = getRecentMessages(
-    { broadcasterLogin, limit: CHATTER_LIMIT },
-    { silent: true },
-  ).catch((e) => {
+  const page = getRecentMessages({
+    broadcasterLogin,
+    limit: CHATTER_LIMIT,
+  }).catch((e) => {
     deepPages.delete(broadcasterLogin);
     throw e;
   });

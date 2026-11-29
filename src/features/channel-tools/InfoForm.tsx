@@ -48,7 +48,7 @@ export default function InfoForm(props: Props) {
   const [loaded, setLoaded] = createSignal(false);
 
   onMount(() => {
-    getChannelDetails({ broadcasterId: props.broadcasterId }, { silent: true })
+    getChannelDetails({ broadcasterId: props.broadcasterId })
       .then((details) => {
         if (!details) return;
         setTags(details.tags);
@@ -57,7 +57,7 @@ export default function InfoForm(props: Props) {
         setLoaded(true);
       })
       .catch(() => {});
-    getContentLabels({ locale: TWITCH_LOCALES[locale()] }, { silent: true })
+    getContentLabels({ locale: TWITCH_LOCALES[locale()] })
       .then((all) => setLabels(all.filter((l) => l.id !== AUTOMATIC_LABEL)))
       .catch(() => {});
   });
@@ -79,24 +79,19 @@ export default function InfoForm(props: Props) {
   }
 
   function submit() {
-    modifyChannelInformation(
-      {
-        broadcasterId: props.broadcasterId,
-        title: title().trim(),
-        gameId: category()?.id,
-        ...(loaded() && {
-          tags: tags() ?? [],
-          contentLabels: labels().map((l) => ({
-            id: l.id,
-            enabled: enabled().has(l.id),
-          })),
-          brandedContent: branded(),
-        }),
-      },
-      { successMessage: t("HEADER_INFO_UPDATED_TOAST") },
-    )
-      .then(props.onDone)
-      .catch(() => {});
+    return modifyChannelInformation({
+      broadcasterId: props.broadcasterId,
+      title: title().trim(),
+      gameId: category()?.id,
+      ...(loaded() && {
+        tags: tags() ?? [],
+        contentLabels: labels().map((l) => ({
+          id: l.id,
+          enabled: enabled().has(l.id),
+        })),
+        brandedContent: branded(),
+      }),
+    });
   }
 
   return (
@@ -122,9 +117,7 @@ export default function InfoForm(props: Props) {
             label={t("HEADER_CATEGORY_LABEL")}
             placeholder={t("HEADER_CATEGORY_PLACEHOLDER")}
             initial={info?.game.name}
-            search={(query) =>
-              searchCategories({ query, first: 8 }, { silent: true })
-            }
+            search={(query) => searchCategories({ query, first: 8 })}
             name={(c) => c.name}
             picture={(c) => (
               <Thumbnail src={c.boxArtUrl} shape="portrait" fit="inline" />

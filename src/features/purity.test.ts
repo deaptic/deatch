@@ -6,9 +6,8 @@ import { expect, test } from "vite-plus/test";
 const features = path.resolve(import.meta.dirname);
 const src = path.dirname(features);
 const STATEFUL = [
-  "kit/toasts.ts",
-  "kit/flash.ts",
   "kit/clipboard.ts",
+  "kit/status.ts",
   "shared/clock.ts",
   "shared/keyboard/shortcuts.ts",
 ];

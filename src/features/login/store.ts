@@ -6,8 +6,9 @@ import {
   setDeviceCode,
   setRestoreFailure,
   setWaiting,
+  setAuthError,
 } from "./auth.ts";
-import { isAppError } from "../../shared/error.ts";
+import { errorMessage, isAppError } from "../../shared/error.ts";
 import { createBackoff } from "../../shared/backoff.ts";
 import {
   cancelLogin,
@@ -29,19 +30,21 @@ export function start(): () => void {
 export async function login(): Promise<void> {
   restoreRetry.reset();
   setRestoreFailure(null);
+  setAuthError(null);
   setDeviceCode(null);
   setWaiting(true);
   try {
     setDeviceCode(await getDeviceCode());
-  } catch {
+  } catch (e) {
     setWaiting(false);
+    setAuthError(errorMessage(e));
   }
 }
 
 export function abort(): void {
   setWaiting(false);
   setDeviceCode(null);
-  cancelLogin({ silent: true }).catch(() => {});
+  cancelLogin().catch(() => {});
 }
 
 export async function logout(): Promise<void> {
@@ -53,7 +56,7 @@ export async function logout(): Promise<void> {
 async function restore(): Promise<void> {
   if (signedIn()) return;
   try {
-    const user = await restoreSession({ silent: true });
+    const user = await restoreSession();
     setRestoreFailure(null);
     if (user) {
       setUser(user);

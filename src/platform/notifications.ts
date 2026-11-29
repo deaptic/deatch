@@ -1,17 +1,16 @@
 import notificationSound from "../assets/notification.mp3";
 import { commands } from "./bindings.ts";
 import type { SetTaskbarBadgeParams } from "../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "./invoke.ts";
+import { invokeCommand } from "./invoke.ts";
 
 export async function setTaskbarBadge(
   params: SetTaskbarBadgeParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.setTaskbarBadge, [params], options);
+  await invokeCommand(commands.setTaskbarBadge, [params]);
 }
 
-export async function flashTaskbar(options?: InvokeOptions): Promise<void> {
-  await invokeCommand(commands.flashTaskbar, [], options);
+export async function flashTaskbar(): Promise<void> {
+  await invokeCommand(commands.flashTaskbar, []);
 }
 
 let sound: HTMLAudioElement | null = null;

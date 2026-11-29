@@ -48,17 +48,13 @@ type Props = {
 export default function Home(props: Props) {
   const today = createMemo(() => startOfDay(clock.now()));
   const [report, { refetch }] = createResource(today, (day) =>
-    feedlogActivity(
-      { todayStart: day, weekStart: weekStart(day) },
-      { silent: true },
-    ).catch(() => ({ mine: [], busiestToday: [], busiestWeek: [] })),
+    feedlogActivity({ todayStart: day, weekStart: weekStart(day) }).catch(
+      () => ({ mine: [], busiestToday: [], busiestWeek: [] }),
+    ),
   );
-  const stopFocus = onWindowFocusChanged(
-    (focused) => {
-      if (focused) void refetch();
-    },
-    { silent: true },
-  );
+  const stopFocus = onWindowFocusChanged((focused) => {
+    if (focused) void refetch();
+  });
   onCleanup(() => {
     stopFocus.then((stop) => stop()).catch(() => {});
   });
@@ -95,7 +91,7 @@ export default function Home(props: Props) {
   const [schedules] = createResource(channelKey, (key) =>
     cached(
       `schedules|${key}`,
-      () => getSchedules({ broadcasterIds: key.split(",") }, { silent: true }),
+      () => getSchedules({ broadcasterIds: key.split(",") }),
       [],
     ),
   );
@@ -108,13 +104,10 @@ export default function Home(props: Props) {
     cached(
       `clips|${query.since}|${query.key}`,
       () =>
-        getTopClips(
-          {
-            broadcasterIds: query.key.split(","),
-            startedAt: new Date(query.since).toISOString(),
-          },
-          { silent: true },
-        ),
+        getTopClips({
+          broadcasterIds: query.key.split(","),
+          startedAt: new Date(query.since).toISOString(),
+        }),
       [],
     ),
   );

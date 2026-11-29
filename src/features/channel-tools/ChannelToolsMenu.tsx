@@ -16,6 +16,7 @@ import { startCommercial } from "../../platform/twitch/channels.ts";
 import { createStreamMarker } from "../../platform/twitch/streams.ts";
 import { AD_LENGTHS } from "../../shared/twitch.ts";
 import { streamForUserId } from "../channels/index.ts";
+import { appendLocalNotice, noticeOnFailure } from "../feed/index.ts";
 import { knownUser } from "../users/index.ts";
 import { showsControls } from "../permissions/index.ts";
 import * as browser from "../../platform/browser.ts";
@@ -109,7 +110,7 @@ export function ChannelToolItems(props: ItemsProps) {
                   startCommercial({
                     broadcasterId: props.broadcasterId,
                     length,
-                  }).catch(() => {})
+                  }).catch(noticeOnFailure(props.broadcasterId))
                 }
               />
             )}
@@ -119,7 +120,16 @@ export function ChannelToolItems(props: ItemsProps) {
           label={t("HEADER_ADD_MARKER_LABEL")}
           icon={<Bookmark />}
           disabled={!live()}
-          onClick={() => createStreamMarker().catch(() => {})}
+          onClick={() =>
+            createStreamMarker().then(
+              () =>
+                appendLocalNotice(
+                  props.broadcasterId,
+                  t("FEED_MARKER_ADDED_LINE"),
+                ),
+              noticeOnFailure(props.broadcasterId),
+            )
+          }
         />
       </Show>
     </>

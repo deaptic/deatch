@@ -14,7 +14,7 @@ let running: Promise<void> | null = null;
 async function checkOnce(): Promise<void> {
   setState({ kind: "checking" });
   try {
-    const update = await checkForUpdate({ silent: true });
+    const update = await checkForUpdate();
     setState(update ? { kind: "ready", update } : { kind: "current" });
   } catch {
     setState({ kind: "unreachable" });
@@ -38,12 +38,9 @@ export function start(): () => void {
   }
 
   void maybeCheck();
-  const unlisten = onWindowFocusChanged(
-    (focused) => {
-      if (focused) void maybeCheck();
-    },
-    { silent: true },
-  );
+  const unlisten = onWindowFocusChanged((focused) => {
+    if (focused) void maybeCheck();
+  });
 
   return () => {
     unlisten.then((u) => u()).catch(() => {});
@@ -64,7 +61,7 @@ export async function install(): Promise<void> {
   try {
     await exit.flush();
     await update.install();
-    await relaunchApp({ silent: true });
+    await relaunchApp();
   } catch (e) {
     setState({ kind: "failed", update, error: errorMessage(e) });
   }

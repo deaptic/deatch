@@ -21,6 +21,7 @@ export {
   trimToLatest,
   appendItem,
   appendLocalNotice,
+  noticeOnFailure,
   hasUnread,
   channelEntries,
   ensureFeed,

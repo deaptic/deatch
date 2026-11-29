@@ -16,6 +16,7 @@ import { fieldFrom } from "../../shared/solid/createListbox.ts";
 import { chat } from "../chat/index.ts";
 import { type Command, CommandComposer } from "../commands/index.ts";
 import type { FeedMessage as Message } from "../feed/index.ts";
+import { noticeOnFailure } from "../feed/index.ts";
 import * as emotes from "../emotes/index.ts";
 import { pushSentMessage, sentMessages } from "./sentMessages.ts";
 import { clearDraft, getDraft, setDraft } from "./drafts.ts";
@@ -143,7 +144,7 @@ export default function Composer(props: Props) {
         broadcasterId: props.broadcasterId,
         openUserCard: props.openUserCard,
       })
-      .catch(() => {});
+      .catch(noticeOnFailure(props.broadcasterId));
     queueMicrotask(focus);
   }
 

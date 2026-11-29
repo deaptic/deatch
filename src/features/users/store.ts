@@ -6,7 +6,6 @@ import { produce, reconcile, unwrap } from "solid-js/store";
 import { getUsers } from "../../platform/twitch/users.ts";
 import { getFollowedAt } from "../../platform/twitch/channels.ts";
 import { getUserChatColor } from "../../platform/twitch/chat.ts";
-import { type InvokeOptions, reportFailure } from "../../platform/invoke.ts";
 import { pinnedChannels } from "../preferences/index.ts";
 import { knownUser, knownUsers, setKnownUsers } from "./known.ts";
 import { user as self } from "./account.ts";
@@ -18,7 +17,6 @@ import type {
   UserRef,
 } from "../../shared/types/index.ts";
 import * as storage from "../../platform/storage.ts";
-import { addToast } from "../../kit/toasts.ts";
 import {
   changedEntries,
   freshEntries,
@@ -86,11 +84,8 @@ function apply(users: User[], fetchedAt: number | null) {
   scheduleSave();
 }
 
-export async function fetchFresh(
-  params: GetUsersParams,
-  options?: InvokeOptions,
-): Promise<User[]> {
-  const users = await getUsers(params, options);
+export async function fetchFresh(params: GetUsersParams): Promise<User[]> {
+  const users = await getUsers(params);
   set(users);
   return users;
 }
@@ -100,25 +95,13 @@ export type Lookup =
   | { status: "missing" }
   | { status: "failed" };
 
-export async function lookUp(
-  login: string,
-  notFoundMessage: string,
-): Promise<User | null> {
-  const lookup = await findByLogin(login);
-  if (lookup.status === "missing") addToast(notFoundMessage, "error");
-  return lookup.status === "found" ? lookup.user : null;
-}
-
 export async function resolve(
   identity: Partial<UserRef>,
 ): Promise<UserRef | null> {
   const { id, login, displayName } = identity;
   if (id && login && displayName) return { id, login, displayName };
   if (id) {
-    const [user] = await get([id]).catch((e: unknown) => {
-      reportFailure(e);
-      return [];
-    });
+    const [user] = await get([id]).catch(() => []);
     return user ? userRefOf(user) : null;
   }
   if (!login) return null;
@@ -136,7 +119,7 @@ export async function chatColor(userId: string): Promise<string | null> {
   const known = chatColors.get(userId);
   if (known !== undefined) return known;
   try {
-    const color = await getUserChatColor({ userId }, { silent: true });
+    const color = await getUserChatColor({ userId });
     chatColors.set(userId, color);
     return color;
   } catch {
@@ -151,20 +134,16 @@ export async function followStatus(
   if (self()?.id !== chatterId && !hasPermission(broadcasterId, "moderate")) {
     return { kind: "hidden" };
   }
-  const at = await getFollowedAt(
-    { broadcasterId, userId: chatterId },
-    { silent: true },
-  ).catch(() => undefined);
+  const at = await getFollowedAt({ broadcasterId, userId: chatterId }).catch(
+    () => undefined,
+  );
   if (at === undefined) return { kind: "unknown" };
   return at ? { kind: "since", at } : { kind: "none" };
 }
 
-export async function findByLogin(
-  login: string,
-  options?: InvokeOptions,
-): Promise<Lookup> {
+export async function findByLogin(login: string): Promise<Lookup> {
   try {
-    const [user] = await fetchFresh({ logins: [login] }, options);
+    const [user] = await fetchFresh({ logins: [login] });
     return user ? { status: "found", user } : { status: "missing" };
   } catch {
     return { status: "failed" };
@@ -226,9 +205,7 @@ async function sendBatch() {
   queued.clear();
   if (ids.length === 0) return;
   try {
-    const found = new Set(
-      (await fetchFresh({ ids }, { silent: true })).map((u) => u.id),
-    );
+    const found = new Set((await fetchFresh({ ids })).map((u) => u.id));
     const now = Date.now();
     pruneNotFound(now);
     for (const id of ids) {

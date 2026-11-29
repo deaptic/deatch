@@ -1,15 +1,6 @@
 import { writeLog } from "../../platform/log.ts";
 import type { LogLevel } from "../../platform/logLevel.ts";
 import { formatLog } from "./formatLog.ts";
-import { createErrorThrottle } from "./errorThrottle.ts";
-import { addToast } from "../../kit/toasts.ts";
-import { t } from "../../shared/i18n/index.ts";
-
-const SAME_ERROR_QUIET_MS = 60_000;
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 export function start(): () => void {
   const original = { warn: console.warn, error: console.error };
@@ -19,21 +10,11 @@ export function start(): () => void {
       original.error("log forwarding failed", e),
     );
 
-  const shouldShow = createErrorThrottle(SAME_ERROR_QUIET_MS);
-  const notify = (error: unknown) => {
-    const message = messageOf(error);
-    if (shouldShow(message, Date.now())) {
-      addToast(t("ERROR_UNEXPECTED_TOAST"), "error", message);
-    }
-  };
-
   const onError = (event: ErrorEvent) => {
     void forward("error", ["uncaught", event.error ?? event.message]);
-    notify(event.error ?? event.message);
   };
   const onRejection = (event: PromiseRejectionEvent) => {
     void forward("error", ["unhandled rejection", event.reason]);
-    notify(event.reason);
   };
 
   console.warn = (...args: unknown[]) => {

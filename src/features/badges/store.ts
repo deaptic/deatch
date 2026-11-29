@@ -32,13 +32,13 @@ function loadGlobalBadges(): Promise<BadgeSet[]> {
     GLOBAL_BADGES_TTL,
   );
   if (cached) {
-    getGlobalChatBadges({ silent: true })
+    getGlobalChatBadges()
       .then((fetched) => saveCache(STORAGE_KEYS.globalBadges, fetched))
       .catch(() => {});
     globalBadgesPromise = Promise.resolve(cached);
     return globalBadgesPromise;
   }
-  globalBadgesPromise = getGlobalChatBadges({ silent: true })
+  globalBadgesPromise = getGlobalChatBadges()
     .then((fetched) => {
       saveCache(STORAGE_KEYS.globalBadges, fetched);
       return fetched;
@@ -66,7 +66,7 @@ const channelBadges = channelResource(
   (c) =>
     Promise.all([
       loadGlobalBadges(),
-      getChannelChatBadges({ broadcasterId: c.id }, { silent: true }),
+      getChannelChatBadges({ broadcasterId: c.id }),
     ]).then(([global, channel]) => toBadgeMap([...global, ...channel])),
   isSelected,
 );

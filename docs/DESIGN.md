@@ -58,7 +58,7 @@ A floating layer is solid: an `overlay` fill and its elevation, never
 translucent or blurred. Bigger layers cast deeper shadows:
 
 - `floating-sm`: tooltips, hover toolbars, transient readouts.
-- `floating-md`: menus, popovers, dropdown lists, toasts.
+- `floating-md`: menus, popovers, dropdown lists.
 - `floating-lg`: command palettes.
 
 Never stack one floating layer on another.
@@ -95,7 +95,7 @@ Icon-only controls are square, with a hit target of at least 32px.
 ### Motion
 
 Durations are `snap` (colour changes, press feedback), `quick` (small moves,
-floating layers arriving) and `settle` (panes, toasts). Curves are `ease-out`
+floating layers arriving) and `settle` (panes, a failed submit shaking). Curves are `ease-out`
 for anything arriving or answering a press, and `ease-drawer` for panes sliding
 across the window. Never use `ease-in`.
 
@@ -174,8 +174,11 @@ already carries meaning, mark selection with an `accent` outline.
 its own control. Pressed filled buttons dip to 90%, and interactive images
 fade to 80% on hover.
 
-**Feedback happens where the action happened.** Use a toast only when the
-result is out of view. Errors sit next to what failed.
+**Feedback happens where the action happened.** There are no toasts. A result
+that shows up is its own confirmation, and a failed toggle snaps back. Forms
+keep their input and show the failure as a banner inside, with a short shake
+on the button. Chat actions that look the same either way post a grey line
+only you see. Background failures are only logged.
 
 ## Keyboard and focus
 

@@ -40,7 +40,7 @@ export function clear(broadcasterId: string) {
 
 export function load(broadcasterId: string): Promise<void> {
   const version = versions.get(broadcasterId);
-  return getChatSettings({ broadcasterId }, { silent: true }).then(
+  return getChatSettings({ broadcasterId }).then(
     (settings) => {
       if (versions.get(broadcasterId) === version) set(broadcasterId, settings);
     },
@@ -49,8 +49,5 @@ export function load(broadcasterId: string): Promise<void> {
 }
 
 export function update(broadcasterId: string, change: ChatSettingsChange) {
-  updateChatSettings(
-    { broadcasterId, ...change },
-    { successMessage: false },
-  ).catch(() => {});
+  updateChatSettings({ broadcasterId, ...change }).catch(() => {});
 }

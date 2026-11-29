@@ -15,16 +15,13 @@ function bestMatch(query: string, found: Category[]): Category | undefined {
 }
 
 async function change(ctx: BuiltInContext): Promise<string> {
-  const found = await searchCategories(
-    { query: ctx.args, first: CANDIDATES },
-    { silent: true },
-  );
+  const found = await searchCategories({ query: ctx.args, first: CANDIDATES });
   const category = bestMatch(ctx.args, found);
   if (!category) return t("TRIGGER_GAME_NOT_FOUND_REPLY", { query: ctx.args });
-  await modifyChannelInformation(
-    { broadcasterId: ctx.broadcasterId, gameId: category.id },
-    { silent: true },
-  );
+  await modifyChannelInformation({
+    broadcasterId: ctx.broadcasterId,
+    gameId: category.id,
+  });
   return t("TRIGGER_GAME_UPDATED_REPLY", { game: category.name });
 }
 

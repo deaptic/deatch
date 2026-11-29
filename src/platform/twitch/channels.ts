@@ -12,97 +12,70 @@ import type {
   ModifyChannelInformationParams,
   StartCommercialParams,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
-import { t } from "../../shared/i18n/index.ts";
+import { invokeCommand } from "../invoke.ts";
 
 export function getChannelInformation(
   params: GetChannelInformationParams,
-  options?: InvokeOptions,
 ): Promise<ChannelInfo[]> {
-  return invokeCommand(commands.getChannelInformation, [params], options);
+  return invokeCommand(commands.getChannelInformation, [params]);
 }
 
 export function getFollowedAt(
   params: BroadcasterUserParams,
-  options?: InvokeOptions,
 ): Promise<string | null> {
-  return invokeCommand(commands.getFollowedAt, [params], options);
+  return invokeCommand(commands.getFollowedAt, [params]);
 }
 
 export function getFollowers(
   params: GetFollowersParams,
-  options?: InvokeOptions,
 ): Promise<FollowersPage> {
-  return invokeCommand(commands.getFollowers, [params], options);
+  return invokeCommand(commands.getFollowers, [params]);
 }
 
 export async function modifyChannelInformation(
   params: ModifyChannelInformationParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.modifyChannelInformation, [params], options);
+  await invokeCommand(commands.modifyChannelInformation, [params]);
 }
 
 export async function startCommercial(
   params: StartCommercialParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.startCommercial, [params], {
-    successMessage: t("HEADER_AD_STARTED_TOAST"),
-    ...options,
-  });
+  await invokeCommand(commands.startCommercial, [params]);
 }
 
 export async function addChannelModerator(
   params: BroadcasterUserParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.addChannelModerator, [params], {
-    successMessage: t("COMMAND_MOD_ADDED_TOAST"),
-    ...options,
-  });
+  await invokeCommand(commands.addChannelModerator, [params]);
 }
 
 export async function removeChannelModerator(
   params: BroadcasterUserParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.removeChannelModerator, [params], {
-    successMessage: t("COMMAND_MOD_REMOVED_TOAST"),
-    ...options,
-  });
+  await invokeCommand(commands.removeChannelModerator, [params]);
 }
 
 export async function addChannelVip(
   params: BroadcasterUserParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.addChannelVip, [params], {
-    successMessage: t("COMMAND_VIP_ADDED_TOAST"),
-    ...options,
-  });
+  await invokeCommand(commands.addChannelVip, [params]);
 }
 
 export async function removeChannelVip(
   params: BroadcasterUserParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.removeChannelVip, [params], {
-    successMessage: t("COMMAND_VIP_REMOVED_TOAST"),
-    ...options,
-  });
+  await invokeCommand(commands.removeChannelVip, [params]);
 }
 
 export function getChannelDetails(
   params: BroadcasterParams,
-  options?: InvokeOptions,
 ): Promise<ChannelDetails | null> {
-  return invokeCommand(commands.getChannelDetails, [params], options);
+  return invokeCommand(commands.getChannelDetails, [params]);
 }
 
 export function getContentLabels(
   params: GetContentLabelsParams,
-  options?: InvokeOptions,
 ): Promise<ContentLabel[]> {
-  return invokeCommand(commands.getContentLabels, [params], options);
+  return invokeCommand(commands.getContentLabels, [params]);
 }

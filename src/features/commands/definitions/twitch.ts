@@ -665,10 +665,7 @@ export const twitchCommands: Command[] = [
         required: true,
         hint: "COMMAND_GAME_CATEGORY_HINT",
         search: async (query) => {
-          const results = await searchCategories(
-            { query, first: 8 },
-            { silent: true },
-          );
+          const results = await searchCategories({ query, first: 8 });
           return results.map((c) => ({
             id: c.id,
             label: c.name,

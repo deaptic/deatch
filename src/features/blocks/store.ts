@@ -30,7 +30,7 @@ export function start(): () => void {
         (id) => {
           setBlocked([]);
           if (!id) return;
-          getBlockedUsers({ silent: true })
+          getBlockedUsers()
             .then((list) => {
               if (user()?.id === id) setBlocked(list);
             })

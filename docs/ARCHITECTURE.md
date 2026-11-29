@@ -10,7 +10,7 @@ shared kit.
 src/
   app/         boot, shell, navigation, error boundaries
   platform/    the only code that imports @tauri-apps
-  kit/         design system, toasts, clipboard; imports only kit and shared
+  kit/         design system, clipboard; imports only kit and shared
   shared/      pure helpers used everywhere: i18n, format, keyboard, time
   features/    one folder per feature
   widget/      the OBS widget page, a second entry served by the widget server

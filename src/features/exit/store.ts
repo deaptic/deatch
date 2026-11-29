@@ -1,5 +1,4 @@
 import { relaunchApp } from "../../platform/app.ts";
-import type { InvokeOptions } from "../../platform/invoke.ts";
 import {
   type CloseAction,
   destroyWindow,
@@ -13,7 +12,7 @@ import { users } from "../users/index.ts";
 export function start(): () => void {
   const flushNow = () => void flush();
   globalThis.addEventListener("pagehide", flushNow);
-  const unlisten = onWindowCloseRequested(closeAction, { silent: true });
+  const unlisten = onWindowCloseRequested(closeAction);
   return () => {
     globalThis.removeEventListener("pagehide", flushNow);
     unlisten.then((u) => u()).catch(() => {});
@@ -37,7 +36,7 @@ export async function flush(): Promise<void> {
   await feedLog.flush();
 }
 
-export async function relaunch(options?: InvokeOptions): Promise<void> {
+export async function relaunch(): Promise<void> {
   await flush();
-  await relaunchApp(options);
+  await relaunchApp();
 }

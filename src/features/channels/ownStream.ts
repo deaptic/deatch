@@ -44,7 +44,7 @@ export function start(): () => void {
         (id) => {
           setOwnLive(false);
           if (!id) return;
-          getStreamsFromIds({ userIds: [id] }, { silent: true })
+          getStreamsFromIds({ userIds: [id] })
             .then((streams) => {
               if (user()?.id === id) setOwnLive(streams.length > 0);
             })

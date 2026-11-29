@@ -6,11 +6,9 @@ import {
 } from "../../../platform/listen.ts";
 import type { RawWhisper } from "../../../platform/twitch/eventsubPayloads.ts";
 import { flashTaskbar } from "../../../platform/notifications.ts";
-import { addToast } from "../../../kit/toasts.ts";
 import { playNotificationSound } from "../../../platform/notifications.ts";
-import { t } from "../../../shared/i18n/index.ts";
 import { user } from "../../users/index.ts";
-import { activeView, showInbox } from "../../navigation/index.ts";
+import { activeView } from "../../navigation/index.ts";
 import {
   notificationsWhisperSound,
   streamerMode,
@@ -32,19 +30,8 @@ function arrive(raw: RawWhisper, timestamp: number): void {
   const whisper = whisperFrom(raw, timestamp, !seen);
   whispers.receive(whisper);
   if ((seen && document.hasFocus()) || streamerMode()) return;
-  if (!seen) {
-    addToast(
-      t("WHISPERS_RECEIVED_TOAST", { name: whisper.peer.displayName }),
-      "info",
-      whisper.text,
-      () => {
-        whispers.open(whisper.peer);
-        showInbox();
-      },
-    );
-  }
   if (notificationsWhisperSound()) playNotificationSound();
-  flashTaskbar({ silent: true }).catch(() => {});
+  flashTaskbar().catch(() => {});
 }
 
 export function start(): () => void {

@@ -29,6 +29,7 @@ import * as inbox from "../inbox/index.ts";
 import { showInbox } from "../navigation/index.ts";
 import { user as currentUser } from "../users/index.ts";
 import { note } from "../preferences/index.ts";
+import { appendLocalNotice, noticeOnFailure } from "../feed/index.ts";
 import MenuDivider from "../../kit/MenuDivider.tsx";
 import MenuItem from "../../kit/MenuItem.tsx";
 import SubMenu from "../../kit/SubMenu.tsx";
@@ -73,12 +74,15 @@ export default function UserContextMenu(props: Props) {
   const editCard = (edit: CardEdit) => () =>
     props.onShowProfile(props.x, props.y, props.userId, edit);
 
+  const failed = (error: unknown) =>
+    noticeOnFailure(props.broadcasterId)(error);
+
   const suspicious = (status: SuspiciousStatus) => () =>
     setSuspiciousStatus({
       broadcasterId: props.broadcasterId,
       userId: props.userId,
       status,
-    }).catch(() => {});
+    }).catch(failed);
 
   return (
     <Menu x={props.x} y={props.y} onClose={props.onClose}>
@@ -142,7 +146,7 @@ export default function UserContextMenu(props: Props) {
             sendShoutout({
               fromBroadcasterId: props.broadcasterId,
               toBroadcasterId: props.userId,
-            }).catch(() => {})
+            }).catch(failed)
           }
         />
         <SubMenu label={t("SUSPICIOUS_MENU_LABEL")} icon={<ShieldAlert />}>
@@ -189,7 +193,16 @@ export default function UserContextMenu(props: Props) {
                 login: props.userLogin,
                 displayName: props.userDisplayName,
               })
-              .catch(() => {})
+              .then(
+                () =>
+                  appendLocalNotice(
+                    props.broadcasterId,
+                    t("FEED_USER_BLOCKED_LINE", {
+                      name: props.userDisplayName,
+                    }),
+                  ),
+                failed,
+              )
           }
         />
       </Show>

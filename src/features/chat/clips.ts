@@ -9,10 +9,7 @@ export async function create(
   options: ClipOptions = {},
 ): Promise<void> {
   try {
-    const clip = await createClip(
-      { broadcasterId, ...options },
-      { silent: true },
-    );
+    const clip = await createClip({ broadcasterId, ...options });
     appendItem(
       broadcasterId,
       feedEvent("clip_created", t("COMMAND_CLIP_CREATED_LINE"), Date.now(), {

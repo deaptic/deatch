@@ -3,7 +3,7 @@ import { EVENTSUB_EVENT_NAMES, events } from "./bindings.ts";
 import type { EventEnvelope } from "./twitch/eventsubPayloads.ts";
 import type { EventKind } from "../shared/types/index.ts";
 import type { Unlisten } from "./unlisten.ts";
-import { invokeCommand, type InvokeOptions, wrapUnlisten } from "./invoke.ts";
+import { invokeCommand, wrapUnlisten } from "./invoke.ts";
 
 type AppEvents = typeof events;
 export type AppEventName = keyof AppEvents;
@@ -36,15 +36,13 @@ const commands = {
 export function onAppEvent<K extends AppEventName>(
   name: K,
   handler: (payload: AppEventPayload<K>) => void,
-  options?: InvokeOptions,
 ): Promise<Unlisten> {
-  return invokeCommand(commands.onAppEvent<K>, [name, handler], options);
+  return invokeCommand(commands.onAppEvent<K>, [name, handler]);
 }
 
 export function onEventSub<T>(
   kind: EventKind,
   handler: (envelope: EventEnvelope<T>) => void,
-  options?: InvokeOptions,
 ): Promise<Unlisten> {
-  return invokeCommand(commands.onEventSub<T>, [kind, handler], options);
+  return invokeCommand(commands.onEventSub<T>, [kind, handler]);
 }

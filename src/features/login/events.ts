@@ -1,7 +1,6 @@
 import { listenApp, unlistenAll } from "../../platform/listen.ts";
-import { addToast } from "../../kit/toasts.ts";
 import { setUser } from "../users/index.ts";
-import { setDeviceCode, setWaiting } from "./auth.ts";
+import { setAuthError, setDeviceCode, setWaiting } from "./auth.ts";
 import { errorMessage } from "../../shared/error.ts";
 import { users } from "../users/index.ts";
 import { t } from "../../shared/i18n/index.ts";
@@ -11,18 +10,18 @@ export function start(): () => void {
     listenApp("authSucceeded", (user) => {
       setWaiting(false);
       setDeviceCode(null);
+      setAuthError(null);
       setUser(user);
       users.set([user]);
-      addToast(t("LOGIN_CONNECTED_TOAST"), "success");
     }),
     listenApp("authFailed", (error) => {
       setWaiting(false);
       setDeviceCode(null);
-      addToast(errorMessage(error), "error");
+      setAuthError(errorMessage(error));
     }),
     listenApp("sessionEnded", () => {
       setUser(null);
-      addToast(t("LOGIN_SIGNED_OUT_ERROR"), "error");
+      setAuthError(t("LOGIN_SIGNED_OUT_ERROR"));
     }),
   ]);
 }

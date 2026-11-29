@@ -126,14 +126,11 @@ function send(
   reply: boolean,
 ): Promise<chat.SendOutcome> {
   sentAt.set(text, Date.now());
-  return chat.send(
-    {
-      broadcasterId: message.broadcasterId,
-      message: text,
-      replyParentMessageId: reply ? message.messageId : null,
-    },
-    { silent: true },
-  );
+  return chat.send({
+    broadcasterId: message.broadcasterId,
+    message: text,
+    replyParentMessageId: reply ? message.messageId : null,
+  });
 }
 
 function builtInFor(text: string) {

@@ -8,6 +8,7 @@ import type { FeedEntry, NoticeText } from "../types.ts";
 import { feedEvent } from "../entries/feedEvent.ts";
 import { LOCAL } from "../../../shared/moderateActions.ts";
 import { selectedChannel } from "../../navigation/index.ts";
+import { errorMessage } from "../../../shared/error.ts";
 
 const limitOf = (broadcasterId: string, f: ChannelFeed) =>
   limitFor(f.paused, isBackground(broadcasterId));
@@ -45,6 +46,9 @@ export function appendLocalNotice(
     feedEvent(noticeType, notice, Date.now(), { silent: true }),
   );
 }
+
+export const noticeOnFailure = (broadcasterId: string) => (error: unknown) =>
+  appendLocalNotice(broadcasterId, errorMessage(error));
 
 export function insertEntries(
   broadcasterId: string,

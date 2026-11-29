@@ -6,33 +6,26 @@ import type {
   PaginatedResponse,
   Stream,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
-import { t } from "../../shared/i18n/index.ts";
+import { invokeCommand } from "../invoke.ts";
 
 export function getStreams(
   params: GetStreamsParams = {},
-  options?: InvokeOptions,
 ): Promise<PaginatedResponse<Stream>> {
-  return invokeCommand(commands.getStreams, [params], options);
+  return invokeCommand(commands.getStreams, [params]);
 }
 
 export function getStreamsFromIds(
   params: GetStreamsFromIdsParams,
-  options?: InvokeOptions,
 ): Promise<Stream[]> {
-  return invokeCommand(commands.getStreamsFromIds, [params], options);
+  return invokeCommand(commands.getStreamsFromIds, [params]);
 }
 
-export function getFollowedStreams(options?: InvokeOptions): Promise<Stream[]> {
-  return invokeCommand(commands.getFollowedStreams, [], options);
+export function getFollowedStreams(): Promise<Stream[]> {
+  return invokeCommand(commands.getFollowedStreams, []);
 }
 
 export async function createStreamMarker(
   params: CreateStreamMarkerParams = {},
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.createStreamMarker, [params], {
-    successMessage: t("HEADER_MARKER_ADDED_TOAST"),
-    ...options,
-  });
+  await invokeCommand(commands.createStreamMarker, [params]);
 }

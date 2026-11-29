@@ -17,11 +17,15 @@ import type {
   FeedEvent as Event,
   FeedMessage as Message,
 } from "./types.ts";
-import { channelEntries, feeds, isFeedEntryVisible } from "./store/index.ts";
+import {
+  appendLocalNotice,
+  channelEntries,
+  feeds,
+  isFeedEntryVisible,
+} from "./store/index.ts";
 import { getEntryId } from "./store/entryId.ts";
 import { historyViews } from "./history/views.ts";
 import * as history from "./history/history.ts";
-import { addToast } from "../../kit/toasts.ts";
 import { thirdPartyEmoteMap, usableFavorites } from "../emotes/index.ts";
 import { knownUser } from "../users/index.ts";
 import { cheermotes } from "../emotes/index.ts";
@@ -151,7 +155,8 @@ export default function Feed(props: Props) {
       if (jumpTarget()?.messageId !== messageId) return;
       setJumpTarget(null);
       toPresent();
-      if (outcome === "missing") addToast(t("FEED_MESSAGE_GONE_TOAST"));
+      if (outcome === "missing")
+        appendLocalNotice(props.broadcasterId, t("FEED_MESSAGE_GONE_LINE"));
     });
   }
 

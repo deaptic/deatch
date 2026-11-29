@@ -3,6 +3,7 @@ import * as bans from "./bans.ts";
 import type { BanChoice } from "./banDurations.ts";
 import { user as currentUser } from "../users/index.ts";
 import { showsControls } from "../permissions/index.ts";
+import { noticeOnFailure } from "../feed/index.ts";
 import BanChoiceStrip from "./ui/BanChoiceStrip.tsx";
 
 type Props = {
@@ -25,7 +26,7 @@ export default function ModActions(props: Props) {
       .then(() => {
         if (choice !== "unban") props.onRemoved();
       })
-      .catch(() => {});
+      .catch(noticeOnFailure(props.broadcasterId));
   }
 
   return (

@@ -11,14 +11,12 @@ export function start(): () => void {
     const settled = createDebounced(resizes, RESIZE_SETTLE_MS);
     createEffect(
       on(settled, () => {
-        isWindowMaximized({ silent: true })
+        isWindowMaximized()
           .then(setWindowMaximized)
           .catch(() => {});
       }),
     );
-    const listener = onWindowResized(() => setResizes((n) => n + 1), {
-      silent: true,
-    });
+    const listener = onWindowResized(() => setResizes((n) => n + 1));
     return () => {
       dispose();
       listener.then((off) => off()).catch(() => {});

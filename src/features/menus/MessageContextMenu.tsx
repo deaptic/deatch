@@ -18,7 +18,7 @@ import { formatDuration } from "../../shared/format/duration.ts";
 import { PIN_DURATIONS } from "../../shared/twitch.ts";
 import CopyPayloadItem from "./CopyPayloadItem.tsx";
 import type { FeedMessage } from "../feed/index.ts";
-import { textOf } from "../feed/index.ts";
+import { noticeOnFailure, textOf } from "../feed/index.ts";
 import * as clipboard from "../../kit/clipboard.ts";
 
 type Props = {
@@ -108,7 +108,7 @@ export default function MessageContextMenu(props: Props) {
             deleteChatMessages({
               broadcasterId: props.broadcasterId,
               messageId: props.msg.message_id,
-            }).catch(() => {})
+            }).catch(noticeOnFailure(props.broadcasterId))
           }
         />
       </Show>

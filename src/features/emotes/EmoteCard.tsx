@@ -79,7 +79,7 @@ function Details(props: { url: string; name: string; source: EmoteSource }) {
               size="sm"
               label={
                 copied()
-                  ? t("UI_COPIED_TOAST")
+                  ? t("UI_COPIED_STATUS")
                   : t("EMOTES_CARD_COPY_NAME_LABEL")
               }
               onClick={() => void copy(props.name)}

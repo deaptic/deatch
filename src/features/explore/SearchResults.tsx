@@ -1,6 +1,7 @@
 import {
   createEffect,
   createResource,
+  createSignal,
   For,
   on,
   onCleanup,
@@ -67,14 +68,14 @@ export default function SearchResults(props: Props) {
     props.onSelect(user);
   }
 
+  const [missing, setMissing] = createSignal<string | null>(null);
+
   async function forceOpenByLogin() {
     const login = props.query.trim().toLowerCase();
     if (!login) return;
-    const found = await users.lookUp(
-      login,
-      t("EXPLORE_CHANNEL_NOT_FOUND_ERROR"),
-    );
-    if (found) props.onSelect(found);
+    const lookup = await users.findByLogin(login);
+    if (lookup.status === "found") props.onSelect(lookup.user);
+    else setMissing(login);
   }
 
   const listbox = createListbox({ count: () => ranked().length });
@@ -121,7 +122,9 @@ export default function SearchResults(props: Props) {
               body={
                 results.loading || categories.loading
                   ? t("EXPLORE_SEARCHING_STATUS")
-                  : t("EXPLORE_NO_RESULTS_EMPTY", { query: debounced() })
+                  : missing() === props.query.trim().toLowerCase()
+                    ? t("EXPLORE_CHANNEL_NOT_FOUND_ERROR")
+                    : t("EXPLORE_NO_RESULTS_EMPTY", { query: debounced() })
               }
             />
           </Show>

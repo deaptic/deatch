@@ -5,7 +5,8 @@ import { t } from "../../shared/i18n/index.ts";
 import { formatCount } from "../../shared/format/stream.ts";
 import { formatApproxDuration } from "../../shared/format/duration.ts";
 import { rewardBlock, type RewardBlock, type Viewer } from "./rewards.ts";
-import { addToast } from "../../kit/toasts.ts";
+import { createSubmission } from "../../kit/createSubmission.ts";
+import ErrorBanner from "../../kit/ErrorBanner.tsx";
 import type { LinkReward } from "../../shared/types/index.ts";
 import AnchoredPanel from "../../kit/AnchoredPanel.tsx";
 import Button from "../../kit/Button.tsx";
@@ -100,39 +101,27 @@ function RewardRow(props: {
 export default function RewardsPanel(props: Props) {
   const [selected, setSelected] = createSignal<LinkReward | null>(null);
   const [text, setText] = createSignal("");
-  const [busy, setBusy] = createSignal(false);
 
-  function report(reward: LinkReward, error: string | null) {
-    if (error === null) {
-      addToast(
-        t("COMPOSER_REWARD_REDEEMED_TOAST", { title: reward.title }),
-        "success",
+  const submission = createSubmission({
+    run: async () => {
+      const reward = selected();
+      if (!reward) return;
+      const error = await redeem(
+        props.login,
+        reward,
+        reward.input ? text().trim() : null,
       );
-    } else if (error === "TIMEOUT") {
-      addToast(
-        t("COMPOSER_REWARD_UNCONFIRMED_TOAST", { title: reward.title }),
-        "warn",
-      );
-    } else {
-      addToast(
-        t("COMPOSER_REWARD_FAILED_ERROR", { title: reward.title, code: error }),
-        "error",
-      );
-    }
-  }
-
-  async function confirm(reward: LinkReward) {
-    setBusy(true);
-    const error = await redeem(
-      props.login,
-      reward,
-      reward.input ? text().trim() : null,
-    );
-    setBusy(false);
-    report(reward, error);
-    if (error !== null && error !== "TIMEOUT") return;
-    props.onClose();
-  }
+      if (error !== null && error !== "TIMEOUT") {
+        throw new Error(
+          t("COMPOSER_REWARD_FAILED_ERROR", {
+            title: reward.title,
+            code: error,
+          }),
+        );
+      }
+    },
+    done: () => props.onClose(),
+  });
 
   return (
     <AnchoredPanel
@@ -140,7 +129,7 @@ export default function RewardsPanel(props: Props) {
       size="lg"
       label={t("COMPOSER_REWARDS_LABEL")}
       anchorEl={props.anchorEl}
-      onClose={props.onClose}
+      onClose={submission.closeUnlessBusy(props.onClose)}
     >
       <Show
         when={selected()}
@@ -173,6 +162,7 @@ export default function RewardsPanel(props: Props) {
                       }}
                       onSelect={() => {
                         setText("");
+                        submission.clearError();
                         setSelected(reward);
                       }}
                     />
@@ -188,7 +178,7 @@ export default function RewardsPanel(props: Props) {
             class="flex-1 min-h-0 flex flex-col"
             onSubmit={(e) => {
               e.preventDefault();
-              void confirm(reward());
+              void submission.submit();
             }}
           >
             <div class="px-3 py-3 shrink-0 flex items-center gap-2">
@@ -196,6 +186,7 @@ export default function RewardsPanel(props: Props) {
                 label={t("COMPOSER_REWARD_BACK_LABEL")}
                 tip={false}
                 size="sm"
+                disabled={submission.busy()}
                 onClick={() => setSelected(null)}
               >
                 <ArrowLeft class="size-4" />
@@ -210,6 +201,9 @@ export default function RewardsPanel(props: Props) {
             </div>
             <Surface tone="none" edge="top" class="flex-1 min-h-0 flex">
               <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 flex flex-col gap-3">
+                <Show when={submission.error()}>
+                  {(message) => <ErrorBanner message={message()} />}
+                </Show>
                 <Show when={reward().prompt}>
                   {(prompt) => (
                     <Text as="p" size="sm" tone="soft" wrap="words">
@@ -221,7 +215,10 @@ export default function RewardsPanel(props: Props) {
                   <Textarea
                     autofocus
                     value={text()}
-                    onInput={(e) => setText(e.currentTarget.value)}
+                    onInput={(e) => {
+                      setText(e.currentTarget.value);
+                      submission.clearError();
+                    }}
                     placeholder={t("COMPOSER_REWARD_TEXT_PLACEHOLDER")}
                   />
                 </Show>
@@ -230,10 +227,13 @@ export default function RewardsPanel(props: Props) {
             <Surface tone="none" edge="top" class="shrink-0 flex">
               <div class="flex-1 px-4 py-3 flex">
                 <Button
+                  ref={submission.button}
                   type="submit"
                   class="flex-1"
-                  loading={busy()}
-                  disabled={reward().input && !text().trim()}
+                  loading={submission.slow()}
+                  disabled={
+                    submission.busy() || (reward().input && !text().trim())
+                  }
                 >
                   {t("COMPOSER_REWARD_REDEEM_LABEL", {
                     cost: formatCount(reward().cost),

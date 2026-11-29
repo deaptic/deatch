@@ -9,7 +9,6 @@ import {
   streamerMode,
 } from "../features/preferences/index.ts";
 import { locale, t } from "../shared/i18n/index.ts";
-import { addToast } from "../kit/toasts.ts";
 import * as inbox from "../features/inbox/index.ts";
 import { appearance } from "../features/appearance/index.ts";
 import { trayIconPng } from "./trayIcon.ts";
@@ -19,11 +18,10 @@ const STREAMER_MODE = "streamer-mode";
 
 const open = () => showWindow().catch(() => {});
 
-async function checkForUpdates() {
+function checkForUpdates() {
   void open();
-  const { kind } = await updates.check();
-  if (kind === "current") addToast(t("UPDATE_UP_TO_DATE_TOAST"), "success");
-  if (kind === "unreachable") addToast(t("UPDATE_CHECK_ERROR"), "error");
+  openSettings("system");
+  void updates.check();
 }
 
 function openSettingsWindow() {
@@ -32,46 +30,43 @@ function openSettingsWindow() {
 }
 
 const createMenu = () =>
-  showTray(
-    {
-      tooltip: about.name(),
-      onOpen: open,
-      items: [
-        {
-          kind: "action",
-          label: about.name(),
-          icon: true,
-          onSelect: open,
-        },
-        { kind: "divider" },
-        {
-          kind: "check",
-          id: STREAMER_MODE,
-          label: t("WINDOW_TRAY_STREAMER_MODE_LABEL"),
-          checked: streamerMode(),
-          onSelect: () => setStreamerMode(!streamerMode()),
-        },
-        {
-          kind: "action",
-          label: t("WINDOW_TRAY_SETTINGS_LABEL"),
-          onSelect: openSettingsWindow,
-        },
-        { kind: "divider" },
-        {
-          kind: "action",
-          label: t("WINDOW_TRAY_CHECK_UPDATES_LABEL"),
-          onSelect: () => void checkForUpdates(),
-        },
-        { kind: "divider" },
-        {
-          kind: "action",
-          label: t("WINDOW_TRAY_QUIT_LABEL", { app: about.name() }),
-          onSelect: () => exit.quit().catch(() => {}),
-        },
-      ],
-    },
-    { silent: true },
-  );
+  showTray({
+    tooltip: about.name(),
+    onOpen: open,
+    items: [
+      {
+        kind: "action",
+        label: about.name(),
+        icon: true,
+        onSelect: open,
+      },
+      { kind: "divider" },
+      {
+        kind: "check",
+        id: STREAMER_MODE,
+        label: t("WINDOW_TRAY_STREAMER_MODE_LABEL"),
+        checked: streamerMode(),
+        onSelect: () => setStreamerMode(!streamerMode()),
+      },
+      {
+        kind: "action",
+        label: t("WINDOW_TRAY_SETTINGS_LABEL"),
+        onSelect: openSettingsWindow,
+      },
+      { kind: "divider" },
+      {
+        kind: "action",
+        label: t("WINDOW_TRAY_CHECK_UPDATES_LABEL"),
+        onSelect: checkForUpdates,
+      },
+      { kind: "divider" },
+      {
+        kind: "action",
+        label: t("WINDOW_TRAY_QUIT_LABEL", { app: about.name() }),
+        onSelect: () => exit.quit().catch(() => {}),
+      },
+    ],
+  });
 
 export function start(): () => void {
   let tray: TrayHandle | null = null;
@@ -125,8 +120,6 @@ export function start(): () => void {
 
   return () => {
     dispose();
-    building = building
-      .then(() => removeTray({ silent: true }))
-      .catch(() => {});
+    building = building.then(() => removeTray()).catch(() => {});
   };
 }

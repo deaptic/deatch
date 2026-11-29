@@ -47,6 +47,7 @@ function Hints(props: { hints: Hint[] }): JSX.Element {
 export default function SelectionHints(props: {
   moderator: boolean;
   moderating: string | null;
+  confirmingBan: boolean;
 }) {
   return (
     <Surface tone="none" edge="bottom">
@@ -65,8 +66,19 @@ export default function SelectionHints(props: {
         >
           {(name) => (
             <>
-              <Text size="sm" bold tone="accent" nowrap class="shrink-0">
-                {t("CHAT_HINT_MODERATING_LABEL", { name: name() })}
+              <Text
+                size="sm"
+                bold
+                tone={props.confirmingBan ? "negative" : "accent"}
+                nowrap
+                class="shrink-0"
+              >
+                {t(
+                  props.confirmingBan
+                    ? "CHAT_HINT_BAN_CONFIRM_LABEL"
+                    : "CHAT_HINT_MODERATING_LABEL",
+                  { name: name() },
+                )}
               </Text>
               <Hints hints={MODERATE} />
             </>

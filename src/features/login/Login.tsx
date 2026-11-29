@@ -5,6 +5,7 @@ import Button from "../../kit/Button.tsx";
 import Loading from "../../kit/Loading.tsx";
 import Card from "../../kit/Card.tsx";
 import {
+  authError,
   deviceCode,
   type RestoreFailure,
   restoreFailure,
@@ -39,6 +40,13 @@ export default function Login() {
           {(failure) => (
             <Text as="p" size="sm" tone="caution">
               {t(RESTORE_FAILURE_TEXT[failure()])}
+            </Text>
+          )}
+        </Show>
+        <Show when={authError()}>
+          {(message) => (
+            <Text as="p" size="sm" tone="negative" role="alert">
+              {message()}
             </Text>
           )}
         </Show>

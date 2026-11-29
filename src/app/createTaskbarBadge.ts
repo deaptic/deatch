@@ -53,9 +53,7 @@ export function createTaskbarBadge(unreadCount: () => number): void {
     renderBadgeBytes(count, look).then(
       (bytes) => {
         if (key !== last) return;
-        setTaskbarBadge({ count, iconBytes: bytes }, { silent: true }).catch(
-          () => {},
-        );
+        setTaskbarBadge({ count, iconBytes: bytes }).catch(() => {});
       },
       (e) => console.error("taskbar badge not drawn", e),
     );

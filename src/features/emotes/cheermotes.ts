@@ -20,7 +20,7 @@ function clear(broadcasterId: string) {
 
 async function load(broadcasterId: string): Promise<void> {
   if (broadcasterId in byChannel()) return;
-  await getCheermotes({ broadcasterId }, { silent: true }).then(
+  await getCheermotes({ broadcasterId }).then(
     (cheermotes) =>
       setByChannel((prev) => ({
         ...prev,

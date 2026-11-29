@@ -56,13 +56,12 @@ export function start(): () => void {
 
 export type Role = "moderator" | "vip";
 
-const silent = { silent: true };
 const loadingMore = new Set<string>();
 
 const ids = (list: { id: string }[]) => list.map((u) => u.id);
 
 export function load(broadcasterId: string): void {
-  getChatters({ broadcasterId, cursor: null }, silent)
+  getChatters({ broadcasterId, cursor: null })
     .then((page) =>
       update(broadcasterId, {
         chatters: page.chatters,
@@ -76,10 +75,10 @@ export function load(broadcasterId: string): void {
 
 export function loadRoles(broadcasterId: string): void {
   const params = { broadcasterId };
-  getChannelModerators(params, silent)
+  getChannelModerators(params)
     .then((moderators) => update(broadcasterId, { moderators }))
     .catch(() => {});
-  getChannelVips(params, silent)
+  getChannelVips(params)
     .then((vips) => update(broadcasterId, { vips }))
     .catch(() => {});
 }
@@ -88,7 +87,7 @@ export function loadMore(broadcasterId: string): void {
   const { cursor, chatters } = listFor(broadcasterId);
   if (!cursor || loadingMore.has(broadcasterId)) return;
   loadingMore.add(broadcasterId);
-  getChatters({ broadcasterId, cursor }, silent)
+  getChatters({ broadcasterId, cursor })
     .then((page) => {
       if (listFor(broadcasterId).chatters !== chatters) return;
       const seen = new Set(ids(chatters));

@@ -34,7 +34,7 @@ export function start(): () => void {
     const live = new Set(savedWidgets().map((w) => w.id));
     for (const params of pending.values()) {
       if (!live.has(params.widget)) continue;
-      widgetsPublish(params, { silent: true }).catch(() => {});
+      widgetsPublish(params).catch(() => {});
     }
     pending.clear();
   }
@@ -72,7 +72,7 @@ export function start(): () => void {
     };
     createEffect(() => {
       const widgets = savedWidgets().map((w) => w.id);
-      widgetsRetain({ widgets }, { silent: true }).catch(() => {});
+      widgetsRetain({ widgets }).catch(() => {});
     });
     createEffect(() => {
       for (const w of savedWidgets()) {

@@ -25,7 +25,7 @@ import { TabVolume } from "../link/index.ts";
 import { developerMode, pinnedChannels } from "../preferences/index.ts";
 import * as link from "../link/index.ts";
 import { pins } from "../rail/index.ts";
-import { hasUnread } from "../feed/index.ts";
+import { hasUnread, noticeOnFailure } from "../feed/index.ts";
 import * as inbox from "../inbox/index.ts";
 import { user } from "../users/index.ts";
 import { selectedChannel } from "../navigation/index.ts";
@@ -193,7 +193,7 @@ export default function ChannelContextMenu(props: Props) {
                 sendShoutout({
                   fromBroadcasterId: from().id,
                   toBroadcasterId: props.ch.id,
-                }).catch(() => {});
+                }).catch(noticeOnFailure(from().id));
               }}
             />
           )}

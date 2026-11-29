@@ -4,25 +4,16 @@ import type {
   SearchChannel,
   SearchParams,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
+import { invokeCommand } from "../invoke.ts";
 
-export function searchChannels(
-  params: SearchParams,
-  options?: InvokeOptions,
-): Promise<SearchChannel[]> {
-  return invokeCommand(commands.searchChannels, [params], options);
+export function searchChannels(params: SearchParams): Promise<SearchChannel[]> {
+  return invokeCommand(commands.searchChannels, [params]);
 }
 
-export function searchCategories(
-  params: SearchParams,
-  options?: InvokeOptions,
-): Promise<Category[]> {
-  return invokeCommand(commands.searchCategories, [params], options);
+export function searchCategories(params: SearchParams): Promise<Category[]> {
+  return invokeCommand(commands.searchCategories, [params]);
 }
 
-export function getTopCategories(
-  first: number,
-  options?: InvokeOptions,
-): Promise<Category[]> {
-  return invokeCommand(commands.getTopCategories, [first], options);
+export function getTopCategories(first: number): Promise<Category[]> {
+  return invokeCommand(commands.getTopCategories, [first]);
 }

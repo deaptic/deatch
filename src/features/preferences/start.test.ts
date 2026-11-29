@@ -33,14 +33,13 @@ test("the old single block is split into sections and moved settings keep their 
   items.set(
     STORAGE_KEYS.legacyPreferences,
     JSON.stringify({
-      advanced: { autostart: false, developerMode: true, showLogs: true },
+      advanced: { autostart: false, developerMode: true },
       feed: { showTimestamp: true },
     }),
   );
   load();
   expect(prefs.system.autostart).toBe(false);
   expect(prefs.developer.mode).toBe(true);
-  expect(prefs.developer.showLogs).toBe(true);
   expect(prefs.feed.showTimestamp).toBe(true);
   expect(items.has(STORAGE_KEYS.legacyPreferences)).toBe(false);
   expect(items.get(STORAGE_KEYS.preferencesVersion)).toBe(
@@ -54,9 +53,9 @@ test("the old single block is split into sections and moved settings keep their 
 test("an unreadable section resets alone and its text is kept aside", () => {
   items.set(STORAGE_KEYS.preferencesVersion, String(PREFERENCES_VERSION));
   items.set(preferencesKey("feed"), "{broken");
-  items.set(preferencesKey("developer"), JSON.stringify({ showLogs: true }));
+  items.set(preferencesKey("developer"), JSON.stringify({ mode: true }));
   load();
-  expect(prefs.developer.showLogs).toBe(true);
+  expect(prefs.developer.mode).toBe(true);
   expect(prefs.feed.showTimestamp).toBe(false);
   expect(items.get(preferencesBackupKey("feed"))).toBe("{broken");
 });
@@ -104,10 +103,10 @@ test("settings saved before the pages were reorganised move to their pages and o
 });
 
 test("saved sections survive a lost version number", () => {
-  items.set(preferencesKey("developer"), JSON.stringify({ showLogs: true }));
+  items.set(preferencesKey("developer"), JSON.stringify({ mode: true }));
   items.set(preferencesKey("feed"), JSON.stringify({ showTimestamp: true }));
   load();
-  expect(prefs.developer.showLogs).toBe(true);
+  expect(prefs.developer.mode).toBe(true);
   expect(prefs.feed.showTimestamp).toBe(true);
   expect(JSON.parse(items.get(preferencesKey("feed")) ?? "")).toMatchObject({
     showTimestamp: true,

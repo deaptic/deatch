@@ -9,8 +9,6 @@ import {
   systemFollowedChannels,
 } from "../preferences/index.ts";
 import { listenApp, unlistenAll } from "../../platform/listen.ts";
-import { addToast } from "../../kit/toasts.ts";
-import { t } from "../../shared/i18n/index.ts";
 import { user } from "../users/index.ts";
 import { followedLive } from "./streams.ts";
 import * as link from "../link/index.ts";
@@ -37,7 +35,7 @@ function syncEventsub() {
     broadcasterId,
     focus,
   }));
-  setEventsubChannels({ channels }, { silent: true }).catch(() => {});
+  setEventsubChannels({ channels }).catch(() => {});
 }
 
 export function start(): () => void {
@@ -72,7 +70,6 @@ export function start(): () => void {
       if (state.type !== "capped" || !systemFollowedChannels()) return;
       setSystemFollowedChannels(false);
       setAppearanceFollowedPrompt(true);
-      addToast(t("CHANNELS_FOLLOWED_TURNED_OFF_TOAST"), "warn");
     }),
   ]);
   return () => {

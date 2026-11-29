@@ -95,54 +95,50 @@ type Source = {
   load: (broadcasterId: string) => Promise<Partial<Activity>>;
 };
 
-const silent = { silent: true };
 const of = (broadcasterId: string) => ({ broadcasterId });
 
 const SOURCES = {
   pinned: {
     capability: "moderate",
-    load: (id) =>
-      getPinnedMessage(of(id), silent).then((pinned) => ({ pinned })),
+    load: (id) => getPinnedMessage(of(id)).then((pinned) => ({ pinned })),
   },
   shield: {
     capability: "moderate",
-    load: (id) => getShieldMode(of(id), silent).then((shield) => ({ shield })),
+    load: (id) => getShieldMode(of(id)).then((shield) => ({ shield })),
   },
   unbans: {
     capability: "moderate",
     load: (id) =>
-      getUnbanRequests(of(id), silent).then((unbanRequests) => ({
+      getUnbanRequests(of(id)).then((unbanRequests) => ({
         unbanRequests,
       })),
   },
   poll: {
     capability: "manageStream",
-    load: (id) => getActivePoll(of(id), silent).then((poll) => ({ poll })),
+    load: (id) => getActivePoll(of(id)).then((poll) => ({ poll })),
   },
   prediction: {
     capability: "manageStream",
     load: (id) =>
-      getActivePrediction(of(id), silent).then((prediction) => ({
+      getActivePrediction(of(id)).then((prediction) => ({
         prediction,
       })),
   },
   charity: {
     capability: "manageStream",
-    load: (id) =>
-      getCharityCampaign(of(id), silent).then((charity) => ({ charity })),
+    load: (id) => getCharityCampaign(of(id)).then((charity) => ({ charity })),
   },
   hypeTrain: {
     capability: "manageStream",
-    load: (id) =>
-      getHypeTrain(of(id), silent).then((hypeTrain) => ({ hypeTrain })),
+    load: (id) => getHypeTrain(of(id)).then((hypeTrain) => ({ hypeTrain })),
   },
   goals: {
     capability: "manageStream",
-    load: (id) => getGoals(of(id), silent).then((goals) => ({ goals })),
+    load: (id) => getGoals(of(id)).then((goals) => ({ goals })),
   },
   ads: {
     capability: "manageStream",
-    load: (id) => getAdSchedule(of(id), silent).then((ads) => ({ ads })),
+    load: (id) => getAdSchedule(of(id)).then((ads) => ({ ads })),
   },
 } satisfies Record<string, Source>;
 

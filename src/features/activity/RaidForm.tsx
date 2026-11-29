@@ -16,13 +16,9 @@ type Props = {
 export default function RaidForm(props: Props) {
   const [target, setTarget] = createSignal<SearchChannel | null>(null);
 
-  function submit() {
+  async function submit() {
     const picked = target();
-    if (!picked) return;
-    raid
-      .begin(props.broadcasterId, picked.user)
-      .then(props.onDone)
-      .catch(() => {});
+    if (picked) await raid.begin(props.broadcasterId, picked.user);
   }
 
   return (

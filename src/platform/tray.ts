@@ -2,7 +2,7 @@ import { defaultWindowIcon } from "@tauri-apps/api/app";
 import type { Image } from "@tauri-apps/api/image";
 import { CheckMenuItem, Menu } from "@tauri-apps/api/menu";
 import { TrayIcon } from "@tauri-apps/api/tray";
-import { invokeCommand, type InvokeOptions } from "./invoke.ts";
+import { invokeCommand } from "./invoke.ts";
 
 const TRAY_ID = "main";
 
@@ -88,13 +88,10 @@ const commands = {
   removeTray: removeExisting,
 };
 
-export function showTray(
-  tray: Tray,
-  options?: InvokeOptions,
-): Promise<TrayHandle> {
-  return invokeCommand(commands.showTray, [tray], options);
+export function showTray(tray: Tray): Promise<TrayHandle> {
+  return invokeCommand(commands.showTray, [tray]);
 }
 
-export function removeTray(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.removeTray, [], options);
+export function removeTray(): Promise<void> {
+  return invokeCommand(commands.removeTray, []);
 }

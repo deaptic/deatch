@@ -3,7 +3,6 @@ import TitleBar from "./title-bar/TitleBar.tsx";
 import { UpdateBanner } from "../features/updater/index.ts";
 import { Changelog, UpdateNotes } from "../features/changelog/index.ts";
 import { StreamerModeBanner } from "../features/streamer-mode/index.ts";
-import Toaster from "../kit/Toaster.tsx";
 import { EmoteCard, HoverZoom } from "../features/emotes/index.ts";
 import TooltipHost from "../kit/TooltipHost.tsx";
 import Loading from "../kit/Loading.tsx";
@@ -12,7 +11,6 @@ import { Rail } from "../features/rail/index.ts";
 import { Explore } from "../features/explore/index.ts";
 import { Home } from "../features/home/index.ts";
 import ChatPanes from "./ChatPanes.tsx";
-import FlashHost from "../kit/FlashHost.tsx";
 import { LinkPrompt } from "../features/previews/index.ts";
 import {
   closeOverlay,
@@ -22,7 +20,6 @@ import {
 import { user } from "../features/users/index.ts";
 import { authChecked, Login } from "../features/login/index.ts";
 import { Inbox } from "../features/inbox/index.ts";
-import { removeToast, toasts } from "../kit/toasts.ts";
 import type { AppController } from "./createAppController.ts";
 import { t } from "../shared/i18n/index.ts";
 
@@ -120,9 +117,6 @@ export default function AppLayout(props: AppLayoutProps) {
                     onJumpToMessage={c.jumpToMessage}
                   />
                 </Show>
-                <div class="absolute top-3 right-4 z-20 pointer-events-none">
-                  <FlashHost />
-                </div>
               </main>
               <Show when={isOverlayOpen("search")}>
                 <Boundary silent>
@@ -154,9 +148,6 @@ export default function AppLayout(props: AppLayoutProps) {
             </>
           )}
         </Show>
-        <div class="absolute bottom-20 right-4 z-50 pointer-events-none">
-          <Toaster toasts={toasts} onDismiss={removeToast} />
-        </div>
         <Boundary silent>
           <HoverZoom />
         </Boundary>

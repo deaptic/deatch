@@ -19,7 +19,6 @@ import {
   getGlobalEmotes,
   getUserEmotes,
 } from "../../platform/twitch/chat.ts";
-import type { InvokeOptions } from "../../platform/invoke.ts";
 import { createEffect, createRoot } from "solid-js";
 import {
   bttvChannel,
@@ -66,15 +65,15 @@ const GLOBALS_RETRY_MAX_MS = 300_000;
 const isSelected = (id: string) => selectedChannel()?.id === id;
 
 const bttv = channelResource(
-  (c) => bttvGetChannelEmotes({ broadcasterId: c.id }, { silent: true }),
+  (c) => bttvGetChannelEmotes({ broadcasterId: c.id }),
   isSelected,
 );
 const ffz = channelResource(
-  (c) => ffzGetChannelEmotes({ broadcasterLogin: c.login }, { silent: true }),
+  (c) => ffzGetChannelEmotes({ broadcasterLogin: c.login }),
   isSelected,
 );
 const follower = channelResource(
-  (c) => getFollowerEmotes({ broadcasterId: c.id }, { silent: true }),
+  (c) => getFollowerEmotes({ broadcasterId: c.id }),
   isSelected,
 );
 
@@ -97,7 +96,7 @@ export async function ensureUserLoaded(): Promise<void> {
   }
 
   try {
-    const all = await getUserEmotes({ silent: true });
+    const all = await getUserEmotes();
     if (user()?.id !== u.id) return;
     setUserEmotes(dedupeById(all));
     saveCache(key, all);
@@ -139,7 +138,7 @@ async function loadGlobal(): Promise<void> {
 }
 
 async function fetchGlobal(): Promise<void> {
-  const fetched = await getGlobalEmotes({ silent: true });
+  const fetched = await getGlobalEmotes();
   saveCache(STORAGE_KEYS.globalEmotes, fetched);
   setGlobalEmotes(fetched);
 }
@@ -173,13 +172,13 @@ export function start(): () => void {
 }
 
 function keepLoading(
-  load: (options: InvokeOptions) => Promise<EmoteEntry[]>,
+  load: () => Promise<EmoteEntry[]>,
   set: (emotes: EmoteEntry[]) => void,
 ): () => void {
   const retry = createBackoff(GLOBALS_RETRY_MIN_MS, GLOBALS_RETRY_MAX_MS);
   let stopped = false;
   function attempt() {
-    load({ silent: true }).then(set, () => {
+    load().then(set, () => {
       if (!stopped) retry.schedule(attempt);
     });
   }

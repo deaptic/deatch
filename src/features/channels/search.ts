@@ -9,7 +9,7 @@ export function find(
   query: string,
   keep: (channel: SearchChannel) => boolean = () => true,
 ): Promise<SearchChannel[]> {
-  return searchChannels({ query, first: FETCHED }, { silent: true }).then(
-    (found) => rankChannels(query, found.filter(keep)).slice(0, SHOWN),
+  return searchChannels({ query, first: FETCHED }).then((found) =>
+    rankChannels(query, found.filter(keep)).slice(0, SHOWN),
   );
 }

@@ -3,22 +3,14 @@ import type {
   AdSchedule,
   BroadcasterParams,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
-import { t } from "../../shared/i18n/index.ts";
+import { invokeCommand } from "../invoke.ts";
 
 export function getAdSchedule(
   params: BroadcasterParams,
-  options?: InvokeOptions,
 ): Promise<AdSchedule | null> {
-  return invokeCommand(commands.getAdSchedule, [params], options);
+  return invokeCommand(commands.getAdSchedule, [params]);
 }
 
-export async function snoozeNextAd(
-  params: BroadcasterParams,
-  options?: InvokeOptions,
-): Promise<void> {
-  await invokeCommand(commands.snoozeNextAd, [params], {
-    successMessage: t("HEADER_AD_SNOOZED_TOAST"),
-    ...options,
-  });
+export async function snoozeNextAd(params: BroadcasterParams): Promise<void> {
+  await invokeCommand(commands.snoozeNextAd, [params]);
 }

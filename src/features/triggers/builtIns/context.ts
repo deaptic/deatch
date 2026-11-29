@@ -16,7 +16,7 @@ export const failed = () => t("TRIGGER_FAILED_REPLY");
 
 function lookup(name: string): Promise<users.Lookup> {
   return LOGIN.test(name)
-    ? users.findByLogin(name, { silent: true })
+    ? users.findByLogin(name)
     : Promise.resolve({ status: "missing" });
 }
 

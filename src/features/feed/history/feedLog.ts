@@ -6,7 +6,6 @@ import {
   feedlogPage,
   feedlogSearch,
 } from "../../../platform/feedLog.ts";
-import type { InvokeOptions } from "../../../platform/invoke.ts";
 import { requeueUnlogged, takeUnlogged } from "../store/index.ts";
 import type { Cursor } from "../../../shared/types/index.ts";
 import type { FeedEntry, FeedMessage } from "../types.ts";
@@ -27,10 +26,10 @@ export function start(): () => void {
 
 function write(broadcasterId: string, entries: FeedEntry[]): Promise<void> {
   const writing = session;
-  return feedlogAppend(
-    { broadcasterId, entries: entries.map(toLogEntry) },
-    { silent: true },
-  ).then(
+  return feedlogAppend({
+    broadcasterId,
+    entries: entries.map(toLogEntry),
+  }).then(
     () => {},
     () => {
       if (writing === session) requeueUnlogged(broadcasterId, entries);
@@ -54,9 +53,9 @@ export function discard() {
   takeUnlogged();
 }
 
-export async function clear(options?: InvokeOptions): Promise<void> {
+export async function clear(): Promise<void> {
   await flush();
-  await feedlogClear(options);
+  await feedlogClear();
 }
 
 export async function page(
@@ -65,10 +64,7 @@ export async function page(
   limit: number,
 ): Promise<FeedEntry[]> {
   await flush();
-  const lines = await feedlogPage(
-    { broadcasterId, cursor, limit },
-    { silent: true },
-  );
+  const lines = await feedlogPage({ broadcasterId, cursor, limit });
   return fromLog(lines);
 }
 
@@ -80,10 +76,7 @@ export async function search(
   limit: number,
 ): Promise<SearchResult[]> {
   await flush();
-  const hits = await feedlogSearch(
-    { query, broadcasterId, limit },
-    { silent: true },
-  );
+  const hits = await feedlogSearch({ query, broadcasterId, limit });
   return hits.flatMap((hit) => {
     const [entry] = fromLog([hit.entry]);
     return entry?.kind === "message"
@@ -98,9 +91,6 @@ export async function around(
   limit: number,
 ): Promise<FeedEntry[] | null> {
   await flush();
-  const lines = await feedlogAround(
-    { broadcasterId, id, limit },
-    { silent: true },
-  );
+  const lines = await feedlogAround({ broadcasterId, id, limit });
   return lines ? fromLog(lines) : null;
 }

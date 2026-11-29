@@ -15,6 +15,6 @@ export function createSelectedChannelEffects(): void {
       : app;
     if (title === lastTitle) return;
     lastTitle = title;
-    setWindowTitle(title, { silent: true }).catch(() => {});
+    setWindowTitle(title).catch(() => {});
   });
 }

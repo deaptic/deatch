@@ -62,10 +62,10 @@ function RequestCard(props: { broadcasterId: string; request: UnbanRequest }) {
   const [pending, setPending] = createSignal<UnbanDecision | null>(null);
 
   onMount(() =>
-    getBan(
-      { broadcasterId: props.broadcasterId, userId: props.request.user.id },
-      { silent: true },
-    )
+    getBan({
+      broadcasterId: props.broadcasterId,
+      userId: props.request.user.id,
+    })
       .then(setBan)
       .catch(() => {}),
   );

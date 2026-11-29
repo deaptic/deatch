@@ -1,6 +1,6 @@
 import { createEffect, createSignal, on, Show } from "solid-js";
 import { Coins } from "lucide-solid";
-import { balances, bonusReady, claimBonus } from "./store.ts";
+import { balances, bonusReady, claimBonus, redeeming } from "./store.ts";
 import RewardsPanel from "./RewardsPanel.tsx";
 import { knownUser } from "../users/index.ts";
 import {
@@ -59,7 +59,7 @@ export default function ChannelPoints(props: Props) {
           const name = login();
           if (!name) return;
           if (canClaim()) claimBonus(name);
-          else toggleOverlay("channelRewards");
+          else if (!redeeming()) toggleOverlay("channelRewards");
         }}
       >
         <span class="relative">

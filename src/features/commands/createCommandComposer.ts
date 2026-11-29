@@ -105,7 +105,7 @@ export function createCommandComposer(opts: Options) {
     const login = raw.replace(/^@/, "").trim().toLowerCase();
     if (!login) return false;
     setResolving(true);
-    const lookup = await users.findByLogin(login, { silent: true });
+    const lookup = await users.findByLogin(login);
     setResolving(false);
     if (slotAt(idx).raw !== raw) return false;
     if (lookup.status === "found") {

@@ -3,7 +3,6 @@ import * as feedLog from "./feedLog.ts";
 import { feeds } from "../store/index.ts";
 import { historyViews, setHistoryViews } from "./views.ts";
 import type { FeedEntry } from "../types.ts";
-import type { InvokeOptions } from "../../../platform/invoke.ts";
 import { withNewer, withOlder } from "./view.ts";
 import { cursorAt, cursorBeforeNow } from "./feedLogPages.ts";
 import { getEntryId } from "../store/entryId.ts";
@@ -104,8 +103,8 @@ export async function around(
   return "opened";
 }
 
-export async function clear(options?: InvokeOptions): Promise<void> {
-  await feedLog.clear(options);
+export async function clear(): Promise<void> {
+  await feedLog.clear();
   nothingBefore.clear();
   for (const broadcasterId of Object.keys(historyViews)) close(broadcasterId);
 }

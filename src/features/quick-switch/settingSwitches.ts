@@ -118,10 +118,4 @@ export const SETTING_SWITCHES: SettingSwitch[] = [
     get: prefs.developerMode,
     set: prefs.setDeveloperMode,
   },
-  {
-    section: "developer",
-    label: "SETTINGS_DEVELOPER_SHOW_LOGS_LABEL",
-    get: prefs.developerShowLogs,
-    set: prefs.setDeveloperShowLogs,
-  },
 ];

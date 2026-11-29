@@ -50,7 +50,7 @@ export default function FollowersTab(props: Props) {
   });
 
   const [check] = createResource(checked, async (login): Promise<Check> => {
-    const lookup = await users.findByLogin(login, { silent: true });
+    const lookup = await users.findByLogin(login);
     if (lookup.status !== "found") return { kind: "missing" };
     const user = userRefOf(lookup.user);
     return {

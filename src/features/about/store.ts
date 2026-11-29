@@ -6,7 +6,7 @@ const [info, setInfo] = createSignal<AppInfo | null>(null);
 let loading: Promise<AppInfo> | null = null;
 
 export function load(): Promise<AppInfo> {
-  loading ??= appInfo({ silent: true }).then(
+  loading ??= appInfo().then(
     (loaded) => {
       setInfo(loaded);
       return loaded;

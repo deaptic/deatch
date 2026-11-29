@@ -21,7 +21,7 @@ export function createSessionLifecycle(): void {
     on(user, (signedIn, previous) => {
       if (signedIn) {
         emotes.ensureGlobalLoaded();
-        getModeratedChannels({ silent: true })
+        getModeratedChannels()
           .then((moderated) => {
             if (user()?.id === signedIn.id) setModeratedChannels(moderated);
           })

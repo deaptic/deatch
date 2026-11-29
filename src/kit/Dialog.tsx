@@ -1,11 +1,15 @@
 import { type JSX, Show } from "solid-js";
 import Modal from "./Modal.tsx";
+import ErrorBanner from "./ErrorBanner.tsx";
 
 type Props = {
   title: string;
   description?: string;
   onClose: () => void;
   onSubmit?: () => void;
+  error?: string | null;
+  busy?: boolean;
+  onEdit?: () => void;
   actions: JSX.Element;
   children?: JSX.Element;
 };
@@ -26,7 +30,16 @@ export default function Dialog(props: Props) {
             <p class="text-base text-ink-soft">{props.description}</p>
           </Show>
         </div>
-        {props.children}
+        <Show when={props.error}>
+          {(message) => <ErrorBanner message={message()} />}
+        </Show>
+        <fieldset
+          class="contents"
+          disabled={props.busy}
+          onInput={() => props.onEdit?.()}
+        >
+          {props.children}
+        </fieldset>
         <div class="flex gap-2 justify-end pt-2">{props.actions}</div>
       </form>
     </Modal>

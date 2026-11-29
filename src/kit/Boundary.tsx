@@ -1,7 +1,6 @@
 import { ErrorBoundary, type JSX } from "solid-js";
 import Button from "./Button.tsx";
 import { t } from "../shared/i18n/index.ts";
-import { addToast } from "./toasts.ts";
 
 const messageOf = (err: unknown) =>
   err instanceof Error ? err.message : String(err);
@@ -17,10 +16,7 @@ export default function Boundary(props: Props) {
     <ErrorBoundary
       fallback={(err, reset) => {
         console.error("view crashed", err);
-        if (props.silent) {
-          addToast(t("ERROR_UNEXPECTED_TOAST"), "error", messageOf(err));
-          return null;
-        }
+        if (props.silent) return null;
         return (
           <div class="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
             <p class="text-base font-semibold text-ink">

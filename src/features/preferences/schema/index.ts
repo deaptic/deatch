@@ -88,7 +88,7 @@ const SECTIONS = {
     quickTimeout: oneOf(QUICK_TIMEOUTS, "10m"),
     reasons: textList({ nonEmpty: true }),
   }),
-  developer: object({ mode: bool(false), showLogs: bool(false) }),
+  developer: object({ mode: bool(false) }),
   link: LINK,
   menu: object({ channels: object({ pinned: textList() }) }),
   explore: object({

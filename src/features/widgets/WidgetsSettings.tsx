@@ -164,7 +164,7 @@ function WidgetCard(props: {
 }
 
 export default function WidgetsSettings() {
-  const [address] = createResource(() => widgetsAddress({ silent: true }));
+  const [address] = createResource(() => widgetsAddress());
   const [open, setOpen] = createSignal<ReadonlySet<string>>(new Set());
   const [created, setCreated] = createSignal<string | null>(null);
   const toggle = (id: string) =>

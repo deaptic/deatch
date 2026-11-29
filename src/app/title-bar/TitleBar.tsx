@@ -1,4 +1,5 @@
 import Boundary from "../../kit/Boundary.tsx";
+import StatusLine from "./StatusLine.tsx";
 import {
   Activity,
   Copy,
@@ -87,7 +88,12 @@ export default function TitleBar() {
             </Text>
           </Show>
         </div>
-        <div data-tauri-drag-region class="flex-1 h-full" />
+        <div
+          data-tauri-drag-region
+          class="flex-1 min-w-0 h-full flex items-center justify-end"
+        >
+          <StatusLine />
+        </div>
         <div class="flex items-stretch h-full">
           <Show when={developerMode()}>
             <TitleBarButton

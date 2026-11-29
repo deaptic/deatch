@@ -5,25 +5,18 @@ import type {
   GetChattersParams,
   UserRef,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
+import { invokeCommand } from "../invoke.ts";
 
-export function getChatters(
-  params: GetChattersParams,
-  options?: InvokeOptions,
-): Promise<ChattersPage> {
-  return invokeCommand(commands.getChatters, [params], options);
+export function getChatters(params: GetChattersParams): Promise<ChattersPage> {
+  return invokeCommand(commands.getChatters, [params]);
 }
 
 export function getChannelModerators(
   params: BroadcasterParams,
-  options?: InvokeOptions,
 ): Promise<UserRef[]> {
-  return invokeCommand(commands.getChannelModerators, [params], options);
+  return invokeCommand(commands.getChannelModerators, [params]);
 }
 
-export function getChannelVips(
-  params: BroadcasterParams,
-  options?: InvokeOptions,
-): Promise<UserRef[]> {
-  return invokeCommand(commands.getChannelVips, [params], options);
+export function getChannelVips(params: BroadcasterParams): Promise<UserRef[]> {
+  return invokeCommand(commands.getChannelVips, [params]);
 }

@@ -79,10 +79,7 @@ export const deatchCommands: Command[] = [
     options: [],
     execute: async (_, ctx) => {
       try {
-        const [s] = await getStreamsFromIds(
-          { userIds: [ctx.broadcasterId] },
-          { silent: true },
-        );
+        const [s] = await getStreamsFromIds({ userIds: [ctx.broadcasterId] });
         if (!s) {
           appendLocalNotice(
             ctx.broadcasterId,
@@ -109,10 +106,10 @@ export const deatchCommands: Command[] = [
       const me = user();
       if (!me) return;
       try {
-        const followedAt = await getFollowedAt(
-          { broadcasterId: ctx.broadcasterId, userId: me.id },
-          { silent: true },
-        );
+        const followedAt = await getFollowedAt({
+          broadcasterId: ctx.broadcasterId,
+          userId: me.id,
+        });
         if (!followedAt) {
           appendLocalNotice(
             ctx.broadcasterId,

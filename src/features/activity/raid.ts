@@ -34,10 +34,10 @@ export async function cancel(fromId?: string): Promise<void> {
 export function shoutOutRaider(channelId: string, raiderId: string): void {
   if (!moderationAutoShoutoutOnRaid() || !hasPermission(channelId, "moderate"))
     return;
-  sendShoutout(
-    { fromBroadcasterId: channelId, toBroadcasterId: raiderId },
-    { silent: true },
-  ).catch(() => {});
+  sendShoutout({
+    fromBroadcasterId: channelId,
+    toBroadcasterId: raiderId,
+  }).catch(() => {});
 }
 
 function clearExpiry(): void {

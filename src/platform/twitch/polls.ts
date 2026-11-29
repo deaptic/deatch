@@ -5,32 +5,16 @@ import type {
   EndPollParams,
   Poll,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
-import { t } from "../../shared/i18n/index.ts";
+import { invokeCommand } from "../invoke.ts";
 
-export function getActivePoll(
-  params: BroadcasterParams,
-  options?: InvokeOptions,
-): Promise<Poll | null> {
-  return invokeCommand(commands.getActivePoll, [params], options);
+export function getActivePoll(params: BroadcasterParams): Promise<Poll | null> {
+  return invokeCommand(commands.getActivePoll, [params]);
 }
 
-export async function createPoll(
-  params: CreatePollParams,
-  options?: InvokeOptions,
-): Promise<void> {
-  await invokeCommand(commands.createPoll, [params], {
-    successMessage: t("HEADER_POLL_STARTED_TOAST"),
-    ...options,
-  });
+export async function createPoll(params: CreatePollParams): Promise<void> {
+  await invokeCommand(commands.createPoll, [params]);
 }
 
-export async function endPoll(
-  params: EndPollParams,
-  options?: InvokeOptions,
-): Promise<void> {
-  await invokeCommand(commands.endPoll, [params], {
-    successMessage: t("HEADER_POLL_ENDED_TOAST"),
-    ...options,
-  });
+export async function endPoll(params: EndPollParams): Promise<void> {
+  await invokeCommand(commands.endPoll, [params]);
 }

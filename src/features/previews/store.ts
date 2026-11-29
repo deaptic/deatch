@@ -25,7 +25,7 @@ export const isTrusted = (url: string) => isOnDomain(url, trustedDomains());
 export function get(url: string): Promise<LinkPreview | null> {
   const cached = cache.get(url);
   if (cached) return cached;
-  const fetched = linkPreview(url, { silent: true }).catch(() => {
+  const fetched = linkPreview(url).catch(() => {
     cache.delete(url);
     return null;
   });

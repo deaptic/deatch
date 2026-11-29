@@ -22,7 +22,7 @@ export function watch(): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tick = async () => {
-    const app = await getAppStats({ silent: true }).catch(() => null);
+    const app = await getAppStats().catch(() => null);
     if (app && !stopped) {
       setSample({
         app,

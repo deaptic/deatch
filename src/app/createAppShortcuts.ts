@@ -1,6 +1,5 @@
 import { onCleanup, onMount } from "solid-js";
 import * as shortcuts from "../shared/keyboard/shortcuts.ts";
-import * as flash from "../kit/flash.ts";
 import * as link from "../features/link/index.ts";
 import * as inbox from "../features/inbox/index.ts";
 import {
@@ -17,25 +16,29 @@ import {
 import {
   systemAlwaysOnTop,
   appearanceRailExpanded,
-  appearanceZoom,
   linkAudioLink,
   resetAppearanceZoom,
   setSystemAlwaysOnTop,
   setAppearanceRailExpanded,
   setLinkAudioLink,
+  appearanceZoom,
   stepAppearanceZoom,
   toggleFeedDensity,
 } from "../features/preferences/index.ts";
 import { channelsInOrder } from "../features/channels/index.ts";
-import type { LinkControls } from "../features/link/index.ts";
+import * as status from "../kit/status.ts";
+import { t } from "../shared/i18n/index.ts";
 import { formatWholePercent } from "../shared/format/units.ts";
-
-const MOUSE_HISTORY_STEPS: Record<number, 1 | -1> = { 3: -1, 4: 1 };
+import type { LinkControls } from "../features/link/index.ts";
 
 function zoom(change: () => void): void {
   change();
-  flash.show(formatWholePercent(appearanceZoom()));
+  status.show(
+    t("WINDOW_ZOOM_STATUS", { value: formatWholePercent(appearanceZoom()) }),
+  );
 }
+
+const MOUSE_HISTORY_STEPS: Record<number, 1 | -1> = { 3: -1, 4: 1 };
 
 export function createAppShortcuts(
   nav: ChannelNavigation,
@@ -88,7 +91,9 @@ export function createAppShortcuts(
         return shortcuts.passUnless(leavePage());
       }),
       shortcuts.register("view::toggleAlwaysOnTop", () => {
-        setSystemAlwaysOnTop(!systemAlwaysOnTop());
+        const on = !systemAlwaysOnTop();
+        setSystemAlwaysOnTop(on);
+        status.show(t("WINDOW_ALWAYS_ON_TOP_STATUS", { on: String(on) }));
       }),
       shortcuts.register("feed::toggleDensity", toggleFeedDensity),
       shortcuts.register("view::zoomIn", () =>

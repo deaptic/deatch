@@ -5,18 +5,12 @@ import type {
   CreatedClip,
   TopClipsParams,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
+import { invokeCommand } from "../invoke.ts";
 
-export function createClip(
-  params: CreateClipParams,
-  options?: InvokeOptions,
-): Promise<CreatedClip> {
-  return invokeCommand(commands.createClip, [params], options);
+export function createClip(params: CreateClipParams): Promise<CreatedClip> {
+  return invokeCommand(commands.createClip, [params]);
 }
 
-export function getTopClips(
-  params: TopClipsParams,
-  options?: InvokeOptions,
-): Promise<Clip[]> {
-  return invokeCommand(commands.getTopClips, [params], options);
+export function getTopClips(params: TopClipsParams): Promise<Clip[]> {
+  return invokeCommand(commands.getTopClips, [params]);
 }

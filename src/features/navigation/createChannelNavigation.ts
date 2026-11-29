@@ -1,6 +1,5 @@
 import { createEffect, on } from "solid-js";
 import type { User } from "../../shared/types/index.ts";
-import { addToast } from "../../kit/toasts.ts";
 import { users } from "../users/index.ts";
 import {
   stepVisits,
@@ -16,11 +15,9 @@ import {
 import * as link from "../link/index.ts";
 import { rememberChannel } from "../preferences/index.ts";
 import { linkFocus } from "../../platform/link.ts";
-import { reportFailure } from "../../platform/invoke.ts";
 import { ensureFeed } from "../feed/index.ts";
 import { setChannelForm } from "./overlays.ts";
 import * as inbox from "../inbox/index.ts";
-import { t } from "../../shared/i18n/index.ts";
 
 export type ChannelNavigation = {
   selectChannel: (ch: User) => void;
@@ -34,7 +31,7 @@ export function createChannelNavigation(): ChannelNavigation {
     if (linkSynced()) {
       const linked = link.tabs().some((c) => c.id === ch.id);
       if (linked) {
-        linkFocus({ channel: ch.login }, { silent: true }).catch(() => {});
+        linkFocus({ channel: ch.login }).catch(() => {});
       } else {
         setLinkSynced(false);
       }
@@ -43,18 +40,14 @@ export function createChannelNavigation(): ChannelNavigation {
   }
 
   function openChannel(broadcasterId: string, then?: () => void) {
-    users.get([broadcasterId]).then(
-      ([ch]) => {
-        if (!ch) {
-          return addToast(t("ERROR_CHANNEL_NOT_FOUND_ERROR"), "error");
-        }
+    users
+      .get([broadcasterId])
+      .then(([ch]) => {
+        if (!ch) return;
         then?.();
         if (pendingChannel()?.id !== broadcasterId) selectChannel(ch);
-      },
-      (e: unknown) => {
-        reportFailure(e);
-      },
-    );
+      })
+      .catch(() => {});
   }
 
   function jumpToMessage(broadcasterId: string, messageId: string) {

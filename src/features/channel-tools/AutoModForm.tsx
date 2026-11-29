@@ -55,7 +55,6 @@ type Props = {
 
 export default function AutoModForm(props: Props) {
   const [settings, setSettings] = createSignal<AutoModSettings | null>(null);
-  const [saving, setSaving] = createSignal(false);
 
   onMount(() =>
     getAutomodSettings({ broadcasterId: props.broadcasterId })
@@ -73,16 +72,13 @@ export default function AutoModForm(props: Props) {
       (s) => s && { overallLevel: null, levels: { ...s.levels, [key]: level } },
     );
 
-  function save() {
+  async function save() {
     const current = settings();
     if (!current) return;
-    setSaving(true);
-    updateAutomodSettings({
+    await updateAutomodSettings({
       broadcasterId: props.broadcasterId,
       change: changeOf(current),
-    })
-      .then(props.onDone)
-      .catch(() => setSaving(false));
+    });
   }
 
   return (
@@ -90,7 +86,7 @@ export default function AutoModForm(props: Props) {
       title={t("AUTOMOD_TITLE")}
       description={t("AUTOMOD_DESCRIPTION")}
       submitLabel={t("HEADER_SAVE_AUTOMOD_LABEL")}
-      canSubmit={settings() !== null && !saving()}
+      canSubmit={settings() !== null}
       onSubmit={save}
       onClose={props.onDone}
     >

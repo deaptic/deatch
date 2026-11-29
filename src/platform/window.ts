@@ -3,7 +3,7 @@ import { commands as rust } from "./bindings.ts";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { ResizeDir } from "./windowResize.ts";
 import type { Unlisten } from "./unlisten.ts";
-import { invokeCommand, type InvokeOptions, wrapUnlisten } from "./invoke.ts";
+import { invokeCommand, wrapUnlisten } from "./invoke.ts";
 
 export type CloseAction = "close" | "hide";
 
@@ -41,79 +41,62 @@ const commands = {
     ),
 };
 
-export function minimizeWindow(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.minimizeWindow, [], options);
+export function minimizeWindow(): Promise<void> {
+  return invokeCommand(commands.minimizeWindow, []);
 }
 
-export function toggleMaximizeWindow(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.toggleMaximizeWindow, [], options);
+export function toggleMaximizeWindow(): Promise<void> {
+  return invokeCommand(commands.toggleMaximizeWindow, []);
 }
 
-export function closeWindow(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.closeWindow, [], options);
+export function closeWindow(): Promise<void> {
+  return invokeCommand(commands.closeWindow, []);
 }
 
-export function destroyWindow(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.destroyWindow, [], options);
+export function destroyWindow(): Promise<void> {
+  return invokeCommand(commands.destroyWindow, []);
 }
 
-export function showWindow(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.showWindow, [], options);
+export function showWindow(): Promise<void> {
+  return invokeCommand(commands.showWindow, []);
 }
 
-export function isWindowMaximized(options?: InvokeOptions): Promise<boolean> {
-  return invokeCommand(commands.isWindowMaximized, [], options);
+export function isWindowMaximized(): Promise<boolean> {
+  return invokeCommand(commands.isWindowMaximized, []);
 }
 
-export function focusWindow(options?: InvokeOptions): Promise<void> {
-  return invokeCommand(commands.focusWindow, [], options);
+export function focusWindow(): Promise<void> {
+  return invokeCommand(commands.focusWindow, []);
 }
 
-export function setWindowTitle(
-  title: string,
-  options?: InvokeOptions,
-): Promise<void> {
-  return invokeCommand(commands.setWindowTitle, [title], options);
+export function setWindowTitle(title: string): Promise<void> {
+  return invokeCommand(commands.setWindowTitle, [title]);
 }
 
-export function setAlwaysOnTop(
-  enabled: boolean,
-  options?: InvokeOptions,
-): Promise<void> {
-  return invokeCommand(commands.setAlwaysOnTop, [enabled], options);
+export function setAlwaysOnTop(enabled: boolean): Promise<void> {
+  return invokeCommand(commands.setAlwaysOnTop, [enabled]);
 }
 
-export function startResizeDragging(
-  dir: ResizeDir,
-  options?: InvokeOptions,
-): Promise<void> {
-  return invokeCommand(commands.startResizeDragging, [dir], options);
+export function startResizeDragging(dir: ResizeDir): Promise<void> {
+  return invokeCommand(commands.startResizeDragging, [dir]);
 }
 
-export function setZoom(
-  factor: number,
-  options?: InvokeOptions,
-): Promise<void> {
-  return invokeCommand(commands.setZoom, [factor], options);
+export function setZoom(factor: number): Promise<void> {
+  return invokeCommand(commands.setZoom, [factor]);
 }
 
-export function onWindowResized(
-  handler: () => void,
-  options?: InvokeOptions,
-): Promise<Unlisten> {
-  return invokeCommand(commands.onWindowResized, [handler], options);
+export function onWindowResized(handler: () => void): Promise<Unlisten> {
+  return invokeCommand(commands.onWindowResized, [handler]);
 }
 
 export function onWindowCloseRequested(
   handler: () => Promise<CloseAction>,
-  options?: InvokeOptions,
 ): Promise<Unlisten> {
-  return invokeCommand(commands.onWindowCloseRequested, [handler], options);
+  return invokeCommand(commands.onWindowCloseRequested, [handler]);
 }
 
 export function onWindowFocusChanged(
   handler: (focused: boolean) => void,
-  options?: InvokeOptions,
 ): Promise<Unlisten> {
-  return invokeCommand(commands.onWindowFocusChanged, [handler], options);
+  return invokeCommand(commands.onWindowFocusChanged, [handler]);
 }

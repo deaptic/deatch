@@ -40,7 +40,7 @@ export function start(): () => void {
     posting = true;
     const outcome = await chat.send(
       { broadcasterId: own, message: next.message, replyParentMessageId: null },
-      { silent: true },
+      { quiet: true },
     );
     posting = false;
     if (outcome === "sent") {

@@ -5,9 +5,9 @@ import * as bans from "./bans.ts";
 import { type BanChoice, secondsFor } from "./banDurations.ts";
 import { formatDuration } from "../../shared/format/duration.ts";
 import { Time } from "../../shared/time.ts";
-import Button from "../../kit/Button.tsx";
 import Callout from "../../kit/Callout.tsx";
-import Dialog from "../../kit/Dialog.tsx";
+import FormDialog from "../../kit/FormDialog.tsx";
+import { submitOnEnter } from "../../kit/submitOnEnter.ts";
 import { autofocus } from "../../shared/solid/focus.ts";
 import Textarea from "../../kit/Textarea.tsx";
 import BanChoiceStrip from "./ui/BanChoiceStrip.tsx";
@@ -35,7 +35,6 @@ type BanStatus =
 export default function BanModal(props: Props) {
   const [choice, setChoice] = createSignal<BanChoice>(moderationQuickTimeout());
   const [reason, setReason] = createSignal("");
-  const [pending, setPending] = createSignal(false);
   const [status, setStatus] = createSignal<BanStatus>({ kind: "loading" });
   const ban = () => {
     const s = status();
@@ -51,31 +50,12 @@ export default function BanModal(props: Props) {
       : t("BAN_TIME_OUT_LABEL", { duration: formatDuration(seconds) });
   };
 
-  async function confirm() {
-    if (pending() || status().kind === "loading") return;
-    setPending(true);
-    try {
-      await bans.apply(
-        { broadcasterId: props.broadcasterId, userId: props.userId },
-        choice(),
-        reason(),
-      );
-      props.onClose();
-    } catch {
-    } finally {
-      setPending(false);
-    }
-  }
-
   onMount(() => {
     if (!hasPermission(props.broadcasterId, "viewBans")) {
       setStatus({ kind: "clear" });
       return;
     }
-    getBan(
-      { broadcasterId: props.broadcasterId, userId: props.userId },
-      { silent: true },
-    )
+    getBan({ broadcasterId: props.broadcasterId, userId: props.userId })
       .then((info) => {
         setStatus(info ? { kind: "banned", ban: info } : { kind: "clear" });
         if (info) setChoice("unban");
@@ -84,23 +64,19 @@ export default function BanModal(props: Props) {
   });
 
   return (
-    <Dialog
+    <FormDialog
       title={t("BAN_TITLE", { name: props.userName })}
-      onClose={props.onClose}
-      actions={
-        <>
-          <Button variant="neutral" onClick={props.onClose}>
-            {t("BAN_CANCEL_LABEL")}
-          </Button>
-          <Button
-            variant={choice() === "unban" ? "accent" : "negative"}
-            onClick={confirm}
-            loading={pending() || status().kind === "loading"}
-          >
-            {confirmLabel()}
-          </Button>
-        </>
+      submitLabel={confirmLabel()}
+      submitVariant={choice() === "unban" ? "accent" : "negative"}
+      canSubmit={status().kind !== "loading"}
+      onSubmit={() =>
+        bans.apply(
+          { broadcasterId: props.broadcasterId, userId: props.userId },
+          choice(),
+          reason(),
+        )
       }
+      onClose={props.onClose}
     >
       <Show when={ban()}>
         {(info) => (
@@ -153,14 +129,9 @@ export default function BanModal(props: Props) {
         value={reason()}
         disabled={choice() === "unban"}
         onInput={(e) => setReason(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            void confirm();
-          }
-        }}
+        onKeyDown={submitOnEnter}
         ref={autofocus}
       />
-    </Dialog>
+    </FormDialog>
   );
 }

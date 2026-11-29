@@ -16,7 +16,6 @@ import * as discord from "./discord.ts";
 import { user } from "../features/users/index.ts";
 import { liveStreams } from "../features/channels/index.ts";
 import { activeView, selectedChannel } from "../features/navigation/index.ts";
-import { t } from "../shared/i18n/index.ts";
 
 export function createSystemIntegration(): void {
   createEffect(() => {
@@ -35,23 +34,20 @@ export function createSystemIntegration(): void {
   });
 
   createEffect(() => {
-    setZoom(appearanceZoom() / 100, { silent: true }).catch(() => {});
+    setZoom(appearanceZoom() / 100).catch(() => {});
   });
 
   createEffect(() => {
-    setAlwaysOnTop(systemAlwaysOnTop(), {
-      failureMessage: t("SETTINGS_SYSTEM_ALWAYS_ON_TOP_ERROR"),
-    }).catch(() => {});
+    setAlwaysOnTop(systemAlwaysOnTop()).catch(() => {});
   });
 
   if (import.meta.env.PROD) {
     createEffect(() => {
       const want = systemAutostart();
-      const options = { failureMessage: t("SETTINGS_SYSTEM_AUTOSTART_ERROR") };
       const update = want
-        ? setAutostart(true, options)
-        : isAutostartEnabled(options).then((have) =>
-            have ? setAutostart(false, options) : undefined,
+        ? setAutostart(true)
+        : isAutostartEnabled().then((have) =>
+            have ? setAutostart(false) : undefined,
           );
       update.catch(() => {});
     });

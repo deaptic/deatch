@@ -3,11 +3,10 @@ import type {
   GetSchedulesParams,
   ScheduledStream,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
+import { invokeCommand } from "../invoke.ts";
 
 export function getSchedules(
   params: GetSchedulesParams,
-  options?: InvokeOptions,
 ): Promise<ScheduledStream[]> {
-  return invokeCommand(commands.getSchedules, [params], options);
+  return invokeCommand(commands.getSchedules, [params]);
 }

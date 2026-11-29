@@ -15,7 +15,7 @@ function set(broadcasterId: string, count: number): void {
 }
 
 export function load(broadcasterId: string): Promise<number | null> {
-  return getFollowerCount({ broadcasterId }, { silent: true })
+  return getFollowerCount({ broadcasterId })
     .then((count) => {
       if (count !== null) set(broadcasterId, count);
       return count;

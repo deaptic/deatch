@@ -19,7 +19,7 @@ export const conversations = () => conversationsOf(whispers(), drafts());
 
 export function load(): void {
   const id = user()?.id;
-  listWhispers({ silent: true })
+  listWhispers()
     .then((saved) => {
       if (user()?.id !== id) return;
       setWhispers((arrived) => withSaved(saved, arrived));
@@ -36,7 +36,7 @@ export function clear(): void {
 function add(whisper: Whisper): void {
   if (whispers().some((w) => w.id === whisper.id)) return;
   setWhispers((list) => [...list, whisper]);
-  saveWhispers({ whispers: [whisper] }, { silent: true }).catch(() => {});
+  saveWhispers({ whispers: [whisper] }).catch(() => {});
 }
 
 export const receive = add;
@@ -64,7 +64,7 @@ function markRead(peerId: string): void {
   setWhispers((list) =>
     list.map((w) => (unread(w) ? { ...w, unread: false } : w)),
   );
-  markWhispersRead({ peerId }, { silent: true }).catch(() => {});
+  markWhispersRead({ peerId }).catch(() => {});
 }
 
 export async function send(peer: UserRef, text: string): Promise<boolean> {

@@ -12,14 +12,14 @@ export function listenApp<K extends AppEventName>(
   name: K,
   handler: (payload: AppEventPayload<K>) => void,
 ): Promise<Unlisten> {
-  return onAppEvent(name, handler, { silent: true });
+  return onAppEvent(name, handler);
 }
 
 export function listenEventSub<T>(
   kind: EventKind,
   handler: (envelope: EventEnvelope<T>) => void,
 ): Promise<Unlisten> {
-  return onEventSub(kind, handler, { silent: true });
+  return onEventSub(kind, handler);
 }
 
 export function unlistenAll(listeners: Promise<Unlisten>[]): () => void {

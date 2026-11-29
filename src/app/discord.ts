@@ -30,7 +30,7 @@ function connect(): Promise<boolean> {
 
 async function open(): Promise<boolean> {
   try {
-    await discordConnect({ silent: true });
+    await discordConnect();
     connected = true;
     lastSerialized = null;
     if (activityMode === null) {
@@ -51,7 +51,7 @@ async function disconnect(): Promise<void> {
   activityMode = null;
   if (!connected) return;
   try {
-    await discordDisconnect({ silent: true });
+    await discordDisconnect();
   } catch {}
   connected = false;
   lastSerialized = null;
@@ -83,7 +83,7 @@ async function flush(activity: SetActivityParams): Promise<void> {
   const serialized = JSON.stringify(activity);
   if (serialized === lastSerialized) return;
   try {
-    await discordSetActivity(activity, { silent: true });
+    await discordSetActivity(activity);
     lastSerialized = serialized;
   } catch {
     connected = false;

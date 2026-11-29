@@ -189,6 +189,7 @@ export default function Chat(props: Props) {
             <SelectionHints
               moderator={mod.keyboardOn() && mod.canModerate(selected())}
               moderating={mod.armed()?.chatter_name ?? null}
+              confirmingBan={mod.confirmingBan()}
             />
           )}
         </Show>

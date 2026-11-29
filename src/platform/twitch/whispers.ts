@@ -5,29 +5,22 @@ import type {
   SendWhisperParams,
   Whisper,
 } from "../../shared/types/index.ts";
-import { invokeCommand, type InvokeOptions } from "../invoke.ts";
+import { invokeCommand } from "../invoke.ts";
 
-export async function sendWhisper(
-  params: SendWhisperParams,
-  options?: InvokeOptions,
-): Promise<void> {
-  await invokeCommand(commands.sendWhisper, [params], options);
+export async function sendWhisper(params: SendWhisperParams): Promise<void> {
+  await invokeCommand(commands.sendWhisper, [params]);
 }
 
-export function listWhispers(options?: InvokeOptions): Promise<Whisper[]> {
-  return invokeCommand(commands.whispersList, [], options);
+export function listWhispers(): Promise<Whisper[]> {
+  return invokeCommand(commands.whispersList, []);
 }
 
-export async function saveWhispers(
-  params: SaveWhispersParams,
-  options?: InvokeOptions,
-): Promise<void> {
-  await invokeCommand(commands.whispersSave, [params], options);
+export async function saveWhispers(params: SaveWhispersParams): Promise<void> {
+  await invokeCommand(commands.whispersSave, [params]);
 }
 
 export async function markWhispersRead(
   params: MarkWhispersReadParams,
-  options?: InvokeOptions,
 ): Promise<void> {
-  await invokeCommand(commands.whispersMarkRead, [params], options);
+  await invokeCommand(commands.whispersMarkRead, [params]);
 }

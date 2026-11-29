@@ -4,7 +4,7 @@ import Card from "../../../kit/Card.tsx";
 import CardLabel from "../../../kit/CardLabel.tsx";
 import FormRow from "../../../kit/FormRow.tsx";
 import Toggle from "../../../kit/Toggle.tsx";
-import Dialog from "../../../kit/Dialog.tsx";
+import FormDialog from "../../../kit/FormDialog.tsx";
 import Button from "../../../kit/Button.tsx";
 import * as graphics from "../graphics.ts";
 import { history } from "../../feed/index.ts";
@@ -15,60 +15,21 @@ export default function AdvancedCard() {
   const [pendingRestart, setPendingRestart] = createSignal<{
     enabled: boolean;
   } | null>(null);
-  const [restarting, setRestarting] = createSignal(false);
   const [confirmingClear, setConfirmingClear] = createSignal(false);
-  const [clearing, setClearing] = createSignal(false);
-
-  async function clearHistory() {
-    setClearing(true);
-    await history
-      .clear({
-        successMessage: t("SETTINGS_ADVANCED_CLEAR_HISTORY_TOAST"),
-        failureMessage: t("SETTINGS_ADVANCED_CLEAR_HISTORY_ERROR"),
-      })
-      .catch(() => {});
-    setClearing(false);
-    setConfirmingClear(false);
-  }
-
-  async function restart(enabled: boolean) {
-    setRestarting(true);
-    const options = { failureMessage: t("SETTINGS_ADVANCED_RESTART_ERROR") };
-    try {
-      await graphics.setHardwareAcceleration(enabled, options);
-    } catch {
-    } finally {
-      setRestarting(false);
-      setPendingRestart(null);
-    }
-  }
 
   return (
     <>
       <Transition when={pendingRestart()}>
         {(pending) => (
-          <Dialog
+          <FormDialog
             title={t("SETTINGS_ADVANCED_HARDWARE_ACCELERATION_CONFIRM_TITLE", {
               enabled: pending().enabled,
             })}
             description={t("SETTINGS_ADVANCED_RESTART_DESCRIPTION")}
+            submitLabel={t("SETTINGS_ADVANCED_RESTART_LABEL")}
+            canSubmit
+            onSubmit={() => graphics.setHardwareAcceleration(pending().enabled)}
             onClose={() => setPendingRestart(null)}
-            actions={
-              <>
-                <Button
-                  variant="neutral"
-                  onClick={() => setPendingRestart(null)}
-                >
-                  {t("SETTINGS_ADVANCED_CANCEL_LABEL")}
-                </Button>
-                <Button
-                  onClick={() => restart(pending().enabled)}
-                  loading={restarting()}
-                >
-                  {t("SETTINGS_ADVANCED_RESTART_LABEL")}
-                </Button>
-              </>
-            }
           />
         )}
       </Transition>
@@ -95,29 +56,16 @@ export default function AdvancedCard() {
       </Card>
       <Transition when={confirmingClear()}>
         {() => (
-          <Dialog
+          <FormDialog
             title={t("SETTINGS_ADVANCED_CLEAR_HISTORY_CONFIRM_TITLE")}
             description={t(
               "SETTINGS_ADVANCED_CLEAR_HISTORY_CONFIRM_DESCRIPTION",
             )}
+            submitLabel={t("SETTINGS_ADVANCED_CLEAR_HISTORY_LABEL")}
+            submitVariant="negative"
+            canSubmit
+            onSubmit={history.clear}
             onClose={() => setConfirmingClear(false)}
-            actions={
-              <>
-                <Button
-                  variant="neutral"
-                  onClick={() => setConfirmingClear(false)}
-                >
-                  {t("SETTINGS_ADVANCED_CANCEL_LABEL")}
-                </Button>
-                <Button
-                  variant="negative"
-                  onClick={clearHistory}
-                  loading={clearing()}
-                >
-                  {t("SETTINGS_ADVANCED_CLEAR_HISTORY_LABEL")}
-                </Button>
-              </>
-            }
           />
         )}
       </Transition>

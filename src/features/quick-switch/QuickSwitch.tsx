@@ -21,7 +21,6 @@ import { pinnedChannels } from "../preferences/index.ts";
 import { pins } from "../rail/index.ts";
 import * as link from "../link/index.ts";
 import { user } from "../users/index.ts";
-import { addToast } from "../../kit/toasts.ts";
 import { liveLine } from "../../shared/format/stream.ts";
 import type { JSX } from "solid-js";
 import type { User } from "../../shared/types/index.ts";
@@ -50,6 +49,7 @@ type Props = {
 export default function QuickSwitch(props: Props) {
   const [query, setQuery] = createSignal("");
   const [searching, setSearching] = createSignal(false);
+  const [missing, setMissing] = createSignal<string | null>(null);
 
   const actions = createMemo(paletteActions);
   const rows = createMemo(() =>
@@ -67,12 +67,7 @@ export default function QuickSwitch(props: Props) {
   createEffect(on(query, () => listbox.setActive(0)));
 
   function choose(channel: User, pin: boolean) {
-    if (pin && pins.add(channel) === "pinned") {
-      addToast(
-        t("QUICK_SWITCH_PINNED_TOAST", { name: channel.displayName }),
-        "success",
-      );
-    }
+    if (pin) pins.add(channel);
     props.onSelect(channel);
     props.onClose();
   }
@@ -88,12 +83,10 @@ export default function QuickSwitch(props: Props) {
       return;
     }
     setSearching(true);
-    const found = await users.lookUp(
-      row.query,
-      t("QUICK_SWITCH_NOT_FOUND_ERROR"),
-    );
+    const lookup = await users.findByLogin(row.query);
     setSearching(false);
-    if (found) choose(found, pin);
+    if (lookup.status === "found") choose(lookup.user, pin);
+    else setMissing(row.query);
   }
 
   onMount(() => {
@@ -198,9 +191,18 @@ export default function QuickSwitch(props: Props) {
                             query: query().trim(),
                           })}
                         </Text>
-                        <Text size="sm" tone="soft">
-                          {t("QUICK_SWITCH_NOT_IN_RAIL_LABEL")}
-                        </Text>
+                        <Show
+                          when={missing() === query().trim()}
+                          fallback={
+                            <Text size="sm" tone="soft">
+                              {t("QUICK_SWITCH_NOT_IN_RAIL_LABEL")}
+                            </Text>
+                          }
+                        >
+                          <Text size="sm" tone="negative">
+                            {t("QUICK_SWITCH_NOT_FOUND_ERROR")}
+                          </Text>
+                        </Show>
                       </span>
                     </>
                   </Show>

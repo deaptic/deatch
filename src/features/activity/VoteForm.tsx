@@ -71,11 +71,7 @@ export default function VoteForm(props: Props) {
       title={t(COPY[props.kind].title)}
       submitLabel={t(COPY[props.kind].submit)}
       canSubmit={canStartVote(question(), options())}
-      onSubmit={() =>
-        start()
-          .then(props.onDone)
-          .catch(() => {})
-      }
+      onSubmit={start}
       onClose={props.onDone}
     >
       <LabeledField label={t("HEADER_QUESTION_LABEL")}>

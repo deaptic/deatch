@@ -1,4 +1,6 @@
 import { createEffect, createRoot, createSignal, on } from "solid-js";
+import * as status from "../../kit/status.ts";
+import { t } from "../../shared/i18n/index.ts";
 import { selectedChannel } from "../navigation/index.ts";
 import { user } from "../users/index.ts";
 import { linkEnabled } from "../preferences/index.ts";
@@ -16,7 +18,6 @@ import { openUrl } from "../../platform/opener.ts";
 import { focusWindow, onWindowFocusChanged } from "../../platform/window.ts";
 import { channelUrl } from "../../shared/twitchUrl.ts";
 import { getStreamsFromIds } from "../../platform/twitch/streams.ts";
-import { addToast } from "../../kit/toasts.ts";
 import { users } from "../users/index.ts";
 import * as clock from "../../shared/clock.ts";
 import { isEarning } from "./earning.ts";
@@ -27,8 +28,6 @@ import type {
   LinkState,
   User,
 } from "../../shared/types/index.ts";
-import type { InvokeOptions } from "../../platform/invoke.ts";
-import { t } from "../../shared/i18n/index.ts";
 import { createBackoff } from "../../shared/backoff.ts";
 import { planState } from "./model.ts";
 import * as points from "./points.ts";
@@ -93,17 +92,13 @@ export {
 const RETRY_MIN_MS = 1000;
 const RETRY_MAX_MS = 15_000;
 
-function tabAction(): InvokeOptions {
-  return { failureMessage: t("LINK_TAB_UNREACHABLE_ERROR") };
-}
-
 export function focus(login: string) {
-  linkFocus({ channel: login }, tabAction()).catch(() => {});
+  linkFocus({ channel: login }).catch(() => {});
 }
 
 export function claimBonus(login: string) {
   setBonusReady((logins) => logins.filter((l) => l !== login));
-  linkClaimBonus({ channel: login }, tabAction()).catch(() => {});
+  linkClaimBonus({ channel: login }).catch(() => {});
 }
 
 const ANSWER_TIMEOUT_MS = 15_000;
@@ -123,17 +118,28 @@ function ask(send: (request: string) => Promise<void>): Promise<string | null> {
   });
 }
 
-export function redeem(
+const [redeeming, setRedeeming] = createSignal(false);
+export { redeeming };
+
+export async function redeem(
   login: string,
   reward: LinkReward,
   text: string | null,
 ): Promise<string | null> {
-  return ask((request) =>
-    linkRedeem(
-      { channel: login, reward: reward.id, cost: reward.cost, text, request },
-      { silent: true },
-    ),
-  );
+  setRedeeming(true);
+  try {
+    return await ask((request) =>
+      linkRedeem({
+        channel: login,
+        reward: reward.id,
+        cost: reward.cost,
+        text,
+        request,
+      }),
+    );
+  } finally {
+    setRedeeming(false);
+  }
 }
 
 export function setCompressor(on: boolean) {
@@ -142,9 +148,7 @@ export function setCompressor(on: boolean) {
 }
 
 export function claimDrops(login: string): Promise<string | null> {
-  return ask((request) =>
-    linkClaimDrops({ channel: login, request }, { silent: true }),
-  );
+  return ask((request) => linkClaimDrops({ channel: login, request }));
 }
 
 export function applyAnswer(answer: LinkAnswer) {
@@ -152,7 +156,7 @@ export function applyAnswer(answer: LinkAnswer) {
 }
 
 export function close(login: string) {
-  linkClose({ channel: login }, tabAction()).catch(() => {});
+  linkClose({ channel: login }).catch(() => {});
 }
 
 function closeEach(list: User[]) {
@@ -169,14 +173,11 @@ export async function closeOffline() {
   const streams = await getStreamsFromIds({ userIds: open.map((c) => c.id) });
   const live = new Set(streams.map((s) => s.user.id));
   const offline = open.filter((c) => !live.has(c.id));
-  if (offline.length === 0) {
-    addToast(t("LINK_ALL_TABS_LIVE_TOAST"));
-    return;
-  }
   closeEach(offline);
-  addToast(
-    t("LINK_OFFLINE_TABS_CLOSED_TOAST", { count: offline.length }),
-    "success",
+  status.show(
+    offline.length === 0
+      ? t("LINK_ALL_TABS_LIVE_STATUS")
+      : t("LINK_OFFLINE_TABS_CLOSED_STATUS", { count: offline.length }),
   );
 }
 
@@ -192,14 +193,11 @@ export function selectedTab() {
 const REFOCUS_MS = 2000;
 
 async function keepingFocus(action: () => Promise<unknown>) {
-  const unlisten = await onWindowFocusChanged(
-    (focused) => {
-      if (focused) return;
-      stop();
-      focusWindow({ silent: true }).catch(() => {});
-    },
-    { silent: true },
-  ).catch(() => () => {});
+  const unlisten = await onWindowFocusChanged((focused) => {
+    if (focused) return;
+    stop();
+    focusWindow().catch(() => {});
+  }).catch(() => () => {});
   const timer = setTimeout(stop, REFOCUS_MS);
   function stop() {
     clearTimeout(timer);
@@ -216,21 +214,27 @@ export function openTab() {
   }
   const ch = selectedChannel();
   if (!ch) return;
-  keepingFocus(() => openUrl(channelUrl(ch.login))).catch(() => {});
+  keepingFocus(() => openUrl(channelUrl(ch.login)))
+    .then(() =>
+      status.show(t("LINK_TAB_OPENED_STATUS", { name: ch.displayName })),
+    )
+    .catch(() => {});
 }
 
 export function closeTab(): boolean {
   const tab = selectedTab();
   if (!tab) return false;
-  keepingFocus(() => linkClose({ channel: tab.login }, tabAction())).catch(
-    () => {},
-  );
+  keepingFocus(() => linkClose({ channel: tab.login }))
+    .then(() =>
+      status.show(t("LINK_TAB_CLOSED_STATUS", { name: tab.displayName })),
+    )
+    .catch(() => {});
   return true;
 }
 
 export function setGain(login: string, gain: number) {
   setGains((current) => current && { ...current, [login]: gain });
-  linkSetGain({ channel: login, gain }, { silent: true }).catch(() => {});
+  linkSetGain({ channel: login, gain }).catch(() => {});
 }
 
 export function anyUnmuted(): boolean {
@@ -238,22 +242,12 @@ export function anyUnmuted(): boolean {
 }
 
 export function muteOthers() {
-  setOthersMuted(tabAction());
-}
-
-export function muteOthersSilently() {
-  setOthersMuted({ silent: true });
-}
-
-function setOthersMuted(options: InvokeOptions) {
   const focusedLogin = selectedTab()?.login ?? null;
   for (const ch of tabs()) {
     if (!ch.login) continue;
     const shouldBeMuted = ch.login !== focusedLogin;
     if (isMuted(ch.login) !== shouldBeMuted) {
-      linkSetMuted({ channel: ch.login, muted: shouldBeMuted }, options).catch(
-        () => {},
-      );
+      linkSetMuted({ channel: ch.login, muted: shouldBeMuted }).catch(() => {});
     }
   }
 }
@@ -265,9 +259,7 @@ export function toggleMuteAll() {
   for (const ch of linked) {
     if (!ch.login) continue;
     if (isMuted(ch.login) !== muteAll) {
-      linkSetMuted({ channel: ch.login, muted: muteAll }, tabAction()).catch(
-        () => {},
-      );
+      linkSetMuted({ channel: ch.login, muted: muteAll }).catch(() => {});
     }
   }
 }
@@ -278,9 +270,7 @@ export function currentMuted(): boolean | null {
 }
 
 export function toggleMuted(login: string) {
-  linkSetMuted({ channel: login, muted: !isMuted(login) }, tabAction()).catch(
-    () => {},
-  );
+  linkSetMuted({ channel: login, muted: !isMuted(login) }).catch(() => {});
 }
 
 export function toggleMute() {
@@ -306,9 +296,7 @@ async function drainPending() {
 
 async function drainTabs() {
   const toFetch = Array.from(pendingFetch);
-  const fetched = await users
-    .fetchFresh({ logins: toFetch }, { silent: true })
-    .catch(() => null);
+  const fetched = await users.fetchFresh({ logins: toFetch }).catch(() => null);
   if (!fetched) return;
   const stillOpen = fetched.filter((u) => pendingFetch.has(u.login));
   for (const login of toFetch) pendingFetch.delete(login);
@@ -318,9 +306,7 @@ async function drainTabs() {
 }
 
 async function drainCurrent(slug: string) {
-  const found = await users
-    .fetchFresh({ logins: [slug] }, { silent: true })
-    .catch(() => null);
+  const found = await users.fetchFresh({ logins: [slug] }).catch(() => null);
   if (!found) return;
   if (pendingCurrent !== slug) return;
   pendingCurrent = null;

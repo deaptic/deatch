@@ -1,39 +1,62 @@
-import type { JSX } from "solid-js";
+import { children, type JSX, Show } from "solid-js";
 import { t } from "../shared/i18n/index.ts";
-import Button from "./Button.tsx";
+import Button, { type ButtonVariant } from "./Button.tsx";
 import Dialog from "./Dialog.tsx";
+import { createSubmission } from "./createSubmission.ts";
 
 type Props = {
   title: string;
   description?: string;
   submitLabel: string;
+  submitVariant?: ButtonVariant;
   canSubmit: boolean;
-  onSubmit: () => void;
+  onSubmit: () => Promise<unknown>;
   onClose: () => void;
-  children: JSX.Element;
+  children?: JSX.Element;
 };
 
 export default function FormDialog(props: Props) {
+  const content = children(() => props.children);
+  const submission = createSubmission({
+    run: () => props.onSubmit(),
+    done: () => props.onClose(),
+  });
+  const close = submission.closeUnlessBusy(() => props.onClose());
   return (
     <Dialog
       title={props.title}
       description={props.description}
-      onClose={props.onClose}
+      onClose={close}
+      error={submission.error()}
+      busy={submission.busy()}
+      onEdit={submission.clearError}
       onSubmit={() => {
-        if (props.canSubmit) props.onSubmit();
+        if (props.canSubmit) void submission.submit();
       }}
       actions={
         <>
-          <Button variant="neutral" onClick={() => props.onClose()}>
+          <Button
+            variant="neutral"
+            disabled={submission.busy()}
+            onClick={close}
+          >
             {t("UI_CANCEL_LABEL")}
           </Button>
-          <Button type="submit" disabled={!props.canSubmit}>
+          <Button
+            ref={submission.button}
+            type="submit"
+            variant={props.submitVariant}
+            disabled={!props.canSubmit || submission.busy()}
+            loading={submission.slow()}
+          >
             {props.submitLabel}
           </Button>
         </>
       }
     >
-      <div class="flex flex-col gap-4">{props.children}</div>
+      <Show when={content.toArray().length}>
+        <div class="flex flex-col gap-4">{content()}</div>
+      </Show>
     </Dialog>
   );
 }

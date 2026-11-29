@@ -7,10 +7,10 @@ import type { BuiltInContext } from "./context.ts";
 
 export async function title(ctx: BuiltInContext): Promise<string | null> {
   if (ctx.isModerator && ctx.args) {
-    await modifyChannelInformation(
-      { broadcasterId: ctx.broadcasterId, title: ctx.args },
-      { silent: true },
-    );
+    await modifyChannelInformation({
+      broadcasterId: ctx.broadcasterId,
+      title: ctx.args,
+    });
     return t("TRIGGER_TITLE_UPDATED_REPLY", { title: ctx.args });
   }
   await channelInfo.load([ctx.broadcasterId]);

@@ -46,7 +46,7 @@ export default function YourStreamCard(props: Props) {
     (id) =>
       cached(
         `last-stream|${id}`,
-        () => getLastStream({ broadcasterId: id }, { silent: true }),
+        () => getLastStream({ broadcasterId: id }),
         null,
       ),
   );
@@ -55,7 +55,7 @@ export default function YourStreamCard(props: Props) {
     (id) =>
       cached(
         `own-schedule|${id}`,
-        () => getSchedules({ broadcasterIds: [id] }, { silent: true }),
+        () => getSchedules({ broadcasterIds: [id] }),
         [],
       ),
   );
