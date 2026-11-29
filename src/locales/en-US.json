@@ -1315,7 +1315,6 @@
   "HOME_JOIN_CHATS_DESCRIPTION": "Every live channel you follow stays connected. See new messages at a glance and get every mention in your Inbox.",
   "HOME_JOIN_CHATS_ACCEPT_LABEL": "Turn on",
   "MENU_JOIN_FOLLOWED_CHATS_LABEL": "Join all followed chats",
-  "HOME_JOIN_CHATS_DISMISS_LABEL": "Dismiss",
   "SETTINGS_DEVELOPER_RESET_PROMOS_LABEL": "Promos",
   "SETTINGS_DEVELOPER_RESET_PROMOS_DESCRIPTION": "Show dismissed promos again.",
   "SETTINGS_DEVELOPER_RESET_LABEL": "Reset",
@@ -1328,5 +1327,6 @@
   "UI_PREVIOUS_PAGE_LABEL": "Previous page",
   "UI_NEXT_PAGE_LABEL": "Next page",
   "SETTINGS_CHANNELS_TITLE": "Channels",
-  "SETTINGS_GROUP_APP_TITLE": "App"
+  "SETTINGS_GROUP_APP_TITLE": "App",
+  "PROMO_DISMISS_LABEL": "Dismiss"
 }

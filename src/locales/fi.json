@@ -1315,7 +1315,6 @@
   "HOME_JOIN_CHATS_DESCRIPTION": "Deatch pitää seuraamiesi live-kanavien keskustelut auki taustalla. Näet heti, missä tapahtuu, ja kaikki maininnat kootaan yhteen paikkaan.",
   "HOME_JOIN_CHATS_ACCEPT_LABEL": "Ota käyttöön",
   "MENU_JOIN_FOLLOWED_CHATS_LABEL": "Pidä seurattujen keskustelut auki",
-  "HOME_JOIN_CHATS_DISMISS_LABEL": "Ei kiitos",
   "SETTINGS_DEVELOPER_RESET_PROMOS_LABEL": "Esittelyt",
   "SETTINGS_DEVELOPER_RESET_PROMOS_DESCRIPTION": "Näytä ohitetut esittelyt uudelleen.",
   "SETTINGS_DEVELOPER_RESET_LABEL": "Palauta",
@@ -1328,5 +1327,6 @@
   "UI_PREVIOUS_PAGE_LABEL": "Edellinen sivu",
   "UI_NEXT_PAGE_LABEL": "Seuraava sivu",
   "SETTINGS_CHANNELS_TITLE": "Kanavat",
-  "SETTINGS_GROUP_APP_TITLE": "Sovellus"
+  "SETTINGS_GROUP_APP_TITLE": "Sovellus",
+  "PROMO_DISMISS_LABEL": "Ei kiitos"
 }

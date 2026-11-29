@@ -1,10 +1,10 @@
-import type { Component } from "solid-js";
+import type { MessageKey } from "../../shared/i18n/index.ts";
 import type { PromoPlace } from "../../shared/promos.ts";
-
-export type PromoViewProps = { dismiss: () => void };
 
 export type Promo = {
   place: PromoPlace;
   shows?: () => boolean;
-  view: Component<PromoViewProps>;
+  title: MessageKey;
+  description: MessageKey;
+  action: { label: MessageKey; run: () => void };
 };
