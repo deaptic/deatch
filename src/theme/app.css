@@ -29,7 +29,7 @@
   --spacing-card-max-height: 50rem;
   --spacing-card-pad: 1.25rem;
 
-  --spacing-home-tile: 20rem;
+  --spacing-home-tile: 24rem;
   --spacing-home-panel: 13rem;
   --spacing-home-stream: 10rem;
   --spacing-card-gap: 0.75rem;
@@ -90,6 +90,10 @@
 @utility rail-tabs {
   flex-shrink: 1000;
   min-height: 0;
+}
+
+@utility grid-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
 }
 
 @utility grid-avatars {

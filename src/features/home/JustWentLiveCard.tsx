@@ -44,7 +44,7 @@ export default function JustWentLiveCard(props: Props) {
                         {channel().displayName}
                       </Text>
                       <Text size="xs" tone="faint" class="shrink-0">
-                        <Timestamp ts={stream.startedAt} format="R" />
+                        <Timestamp ts={stream.startedAt} format="r" />
                       </Text>
                     </div>
                     <Text

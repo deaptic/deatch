@@ -159,13 +159,10 @@ export default function YourStreamCard(props: Props) {
             </div>
           </div>
           <Show when={!stream()}>
-            <div class="grid grid-cols-3 gap-3 pt-1">
+            <div class="grid grid-facts gap-x-3 gap-y-2 pt-1">
               <For each={facts()}>
                 {(fact) => (
-                  <div
-                    class="flex flex-col gap-0.5 min-w-0"
-                    data-tip={fact.tip}
-                  >
+                  <div class="flex flex-col gap-0.5" data-tip={fact.tip}>
                     <Text size="xs" tone="soft" truncate>
                       {fact.label}
                     </Text>

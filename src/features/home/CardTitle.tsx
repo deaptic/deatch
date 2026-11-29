@@ -10,7 +10,7 @@ type Props = {
 export default function CardTitle(props: Props) {
   return (
     <div
-      class={`flex items-center justify-between gap-3 h-11 ${
+      class={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 min-h-11 py-2 ${
         props.inset === false ? "" : "px-4"
       }`}
     >
