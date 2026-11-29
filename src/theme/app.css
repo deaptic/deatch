@@ -30,6 +30,8 @@
   --spacing-card-pad: 1.25rem;
 
   --spacing-home-panel: 13rem;
+  --container-home-pair: 48.75rem;
+  --container-home-row: 73.5rem;
   --spacing-home-stream: 10rem;
   --spacing-card-gap: 0.75rem;
   --spacing-card-avatar-lift: 2.5rem;
@@ -57,34 +59,10 @@
   --color-event-announce-purple: oklch(0.52 0.18 305);
 }
 
-@utility home-cards {
-  display: grid;
-  gap: var(--spacing-card-gap);
-  grid-template-columns: minmax(0, 1fr);
-
-  @container (min-width: 48.75rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @container (min-width: 73.5rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @utility home-tile {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-}
-
-@utility home-lead {
-  @container (min-width: 48.75rem) {
-    grid-column: 1 / -1;
-  }
-
-  @container (min-width: 73.5rem) {
-    grid-column: auto;
-  }
 }
 
 @utility home-streams {
