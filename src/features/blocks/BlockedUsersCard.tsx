@@ -1,43 +1,31 @@
-import { For, Show } from "solid-js";
 import { t } from "../../shared/i18n/index.ts";
 import * as blocks from "./store.ts";
 import { blocked } from "./store.ts";
 import Button from "../../kit/Button.tsx";
-import Card from "../../kit/Card.tsx";
-import CardLabel from "../../kit/CardLabel.tsx";
 import FormRow from "../../kit/FormRow.tsx";
-import Text from "../../kit/Text.tsx";
+import ListCard from "../../kit/ListCard.tsx";
 
 export default function BlockedUsersCard() {
   const sorted = () =>
     blocked().toSorted((a, b) => a.login.localeCompare(b.login));
   return (
-    <Card>
-      <CardLabel>{t("SETTINGS_ACCOUNT_BLOCKED_TITLE")}</CardLabel>
-      <Show
-        when={sorted().length}
-        fallback={
-          <div class="px-4 pt-1 pb-3">
-            <Text as="p" size="md" tone="soft">
-              {t("SETTINGS_ACCOUNT_BLOCKED_EMPTY")}
-            </Text>
-          </div>
-        }
-      >
-        <For each={sorted()}>
-          {(blocked) => (
-            <FormRow label={blocked.displayName}>
-              <Button
-                variant="neutral"
-                size="sm"
-                onClick={() => blocks.unblock(blocked.id).catch(() => {})}
-              >
-                {t("SETTINGS_ACCOUNT_UNBLOCK_LABEL")}
-              </Button>
-            </FormRow>
-          )}
-        </For>
-      </Show>
-    </Card>
+    <ListCard
+      title={t("SETTINGS_ACCOUNT_BLOCKED_TITLE")}
+      empty={t("SETTINGS_ACCOUNT_BLOCKED_EMPTY")}
+      items={sorted()}
+      textOf={(user) => `${user.displayName} ${user.login}`}
+    >
+      {(user) => (
+        <FormRow label={user.displayName}>
+          <Button
+            variant="neutral"
+            size="sm"
+            onClick={() => blocks.unblock(user.id).catch(() => {})}
+          >
+            {t("SETTINGS_ACCOUNT_UNBLOCK_LABEL")}
+          </Button>
+        </FormRow>
+      )}
+    </ListCard>
   );
 }

@@ -25,9 +25,9 @@ export const nickname = (userId: string): string | undefined =>
 
 export const note = (userId: string): string | undefined => prefs.notes[userId];
 
-export const notedUserIds = (): string[] => [
-  ...new Set([...Object.keys(prefs.nicknames), ...Object.keys(prefs.notes)]),
-];
+export const nicknamedUserIds = (): string[] => Object.keys(prefs.nicknames);
+
+export const notedUserIds = (): string[] => Object.keys(prefs.notes);
 
 export const setNickname = (userId: string, value: string) =>
   write("nicknames", userId, value);

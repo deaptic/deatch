@@ -30,6 +30,7 @@ import LanguageSettings from "./sections/LanguageSettings.tsx";
 import SystemSettings from "./sections/SystemSettings.tsx";
 import IntegrationsSettings from "./sections/IntegrationsSettings.tsx";
 import AccountSettings from "./sections/AccountSettings.tsx";
+import ChannelsSettings from "./sections/ChannelsSettings.tsx";
 import DeveloperSettings from "./sections/DeveloperSettings.tsx";
 import NotificationsSettings from "./sections/NotificationsSettings.tsx";
 import ModerationSettings from "./sections/ModerationSettings.tsx";
@@ -51,6 +52,7 @@ const BODIES: Record<SettingsSection, () => JSX.Element> = {
   integrations: IntegrationsSettings,
   account: AccountSettings,
   appearance: AppearanceSettings,
+  channels: ChannelsSettings,
   keyboard: KeyboardSettings,
   messages: MessagesSettings,
   notifications: NotificationsSettings,

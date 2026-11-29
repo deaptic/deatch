@@ -11,8 +11,8 @@ export type SettingSwitch = {
 
 export const SETTING_SWITCHES: SettingSwitch[] = [
   {
-    section: "account",
-    label: "SETTINGS_ACCOUNT_JOIN_CHATS_LABEL",
+    section: "channels",
+    label: "SETTINGS_CHANNELS_JOIN_CHATS_LABEL",
     get: prefs.systemJoinFollowedChats,
     set: prefs.setSystemJoinFollowedChats,
   },

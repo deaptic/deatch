@@ -40,6 +40,7 @@ export type SettingsSection =
   | "integrations"
   | "account"
   | "appearance"
+  | "channels"
   | "keyboard"
   | "messages"
   | "notifications"

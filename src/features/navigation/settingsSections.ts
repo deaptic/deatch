@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Palette,
   Plug,
+  Radio,
   Languages,
   Monitor,
   MonitorPlay,
@@ -17,12 +18,13 @@ import {
 import type { MessageKey } from "../../shared/i18n/index.ts";
 import type { SettingsSection } from "./store.ts";
 
-export type SettingsGroup = "you" | "experience" | "tools" | "end";
+export type SettingsGroup = "you" | "experience" | "tools" | "app" | "end";
 
 export const SETTINGS_GROUPS: { key: SettingsGroup; label?: MessageKey }[] = [
   { key: "you" },
   { key: "experience", label: "SETTINGS_GROUP_EXPERIENCE_TITLE" },
   { key: "tools", label: "SETTINGS_GROUP_TOOLS_TITLE" },
+  { key: "app", label: "SETTINGS_GROUP_APP_TITLE" },
   { key: "end" },
 ];
 
@@ -57,22 +59,10 @@ export const SETTINGS_SECTIONS: {
     icon: MessageSquare,
   },
   {
-    key: "language",
+    key: "channels",
     group: "experience",
-    label: "SETTINGS_LANGUAGE_TITLE",
-    icon: Languages,
-  },
-  {
-    key: "system",
-    group: "experience",
-    label: "SETTINGS_SYSTEM_TITLE",
-    icon: Monitor,
-  },
-  {
-    key: "integrations",
-    group: "experience",
-    label: "SETTINGS_INTEGRATIONS_TITLE",
-    icon: Plug,
+    label: "SETTINGS_CHANNELS_TITLE",
+    icon: Radio,
   },
   {
     key: "keyboard",
@@ -103,6 +93,24 @@ export const SETTINGS_SECTIONS: {
     group: "tools",
     label: "SETTINGS_WIDGETS_TITLE",
     icon: MonitorPlay,
+  },
+  {
+    key: "integrations",
+    group: "app",
+    label: "SETTINGS_INTEGRATIONS_TITLE",
+    icon: Plug,
+  },
+  {
+    key: "language",
+    group: "app",
+    label: "SETTINGS_LANGUAGE_TITLE",
+    icon: Languages,
+  },
+  {
+    key: "system",
+    group: "app",
+    label: "SETTINGS_SYSTEM_TITLE",
+    icon: Monitor,
   },
   {
     key: "developer",
