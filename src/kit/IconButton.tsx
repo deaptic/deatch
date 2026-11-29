@@ -8,6 +8,7 @@ type Props = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   size?: ButtonSize;
   pressed?: boolean;
   loading?: boolean;
+  reveal?: boolean;
   children: JSX.Element;
 };
 

@@ -5,6 +5,7 @@ import { FilterQuery } from "./filterQuery.ts";
 type Props = {
   label: string;
   description?: string;
+  clampDescription?: boolean;
   keywords?: string[];
   layout?: "inline" | "stacked";
   children?: JSX.Element;
@@ -36,7 +37,11 @@ export default function FormRow(props: Props) {
         >
           <span class="text-base font-semibold text-ink">{props.label}</span>
           <Show when={props.description}>
-            <span class="text-sm text-ink-soft mt-0.5">
+            <span
+              class={`text-sm text-ink-soft mt-0.5 wrap-break-word ${
+                props.clampDescription ? "line-clamp-2" : ""
+              }`}
+            >
               {props.description}
             </span>
           </Show>

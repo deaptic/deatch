@@ -1365,5 +1365,15 @@
   "WINDOW_TRAY_QUIT_LABEL": "Lopeta {app}",
   "WINDOW_TRAY_SETTINGS_LABEL": "Asetukset",
   "WINDOW_TRAY_STREAMER_MODE_LABEL": "Striimaajatila",
-  "WINDOW_TRAY_UNREAD_LABEL": "{app} · {count} lukematta"
+  "WINDOW_TRAY_UNREAD_LABEL": "{app} · {count} lukematta",
+  "MENU_NOTE_LABEL": "{has, select, true {Muokkaa muistiinpanoa} other {Lisää muistiinpano}}",
+  "MENU_SET_NICKNAME_LABEL": "Aseta lempinimi",
+  "USER_CARD_ADD_NOTE_LABEL": "Lisää muistiinpano",
+  "USER_CARD_NICKNAME_LABEL": "Lempinimi",
+  "USER_CARD_NOTE_LABEL": "Muistiinpano",
+  "USER_CARD_NOTE_PLACEHOLDER": "Vain sinä näet tämän",
+  "USER_CARD_SET_NICKNAME_LABEL": "Aseta lempinimi",
+  "SETTINGS_ACCOUNT_NOTES_TITLE": "Lempinimet ja muistiinpanot",
+  "SETTINGS_ACCOUNT_NOTES_EMPTY": "Aseta lempinimi tai lisää muistiinpano käyttäjäkortista. Vain sinä näet ne.",
+  "SETTINGS_ACCOUNT_NOTES_REMOVE_LABEL": "Poista"
 }

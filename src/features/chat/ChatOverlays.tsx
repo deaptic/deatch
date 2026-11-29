@@ -73,7 +73,9 @@ export default function ChatOverlays(props: Props) {
             onModerate={(action, target) =>
               o().setModAction({ action, ...target })
             }
-            onShowProfile={(x, y, userId) => o().userCards.open(x, y, userId)}
+            onShowProfile={(x, y, userId, edit) =>
+              o().userCards.open(x, y, userId, edit)
+            }
             onMention={props.onMention}
           />
         )}
@@ -84,6 +86,7 @@ export default function ChatOverlays(props: Props) {
             x={card.x}
             y={card.y}
             chatterId={card.chatterId}
+            edit={card.edit}
             broadcasterId={props.broadcasterId}
             broadcasterLogin={props.broadcasterLogin}
             pinned={card.pinned}

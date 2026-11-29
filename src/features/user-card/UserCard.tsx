@@ -13,6 +13,7 @@ import { Portal } from "solid-js/web";
 import { captureFocusForRestore } from "../../shared/solid/focus.ts";
 import * as shortcuts from "../../shared/keyboard/shortcuts.ts";
 import Header from "./Header.tsx";
+import type { CardEdit } from "./types.ts";
 import ModActions from "./ModActions.tsx";
 import RecentMessages from "./RecentMessages.tsx";
 import { mergeMessages } from "./mergeMessages.ts";
@@ -37,6 +38,7 @@ type Props = {
   onOpenChannel: (broadcasterId: string) => void;
   onUserContextMenu: UserAction;
   onSwitchUser?: (identity: Partial<UserRef>) => void;
+  edit?: CardEdit;
 };
 
 const PAD = 8;
@@ -101,7 +103,17 @@ export default function UserCard(props: Props) {
     onDismiss: close,
     shouldDismiss: () => !props.pinned,
   });
-  const bindEscape = () => shortcuts.registerLocal("escape", close);
+  const editingInside = () => {
+    const focused = document.activeElement;
+    return (
+      !!focused?.matches("input, textarea") && !!cardRef?.contains(focused)
+    );
+  };
+  const bindEscape = () =>
+    shortcuts.registerLocal("escape", () => {
+      if (editingInside()) return shortcuts.PASS;
+      close();
+    });
   let unbindEscape = bindEscape();
   onCleanup(() => unbindEscape());
 
@@ -179,6 +191,7 @@ export default function UserCard(props: Props) {
             props.onUserContextMenu(x, y, { id: props.chatterId })
           }
           onOpenChannel={props.onOpenChannel}
+          edit={props.edit}
         />
         <ModActions
           chatterId={props.chatterId}

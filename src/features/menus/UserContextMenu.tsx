@@ -8,6 +8,8 @@ import {
   Hash,
   Megaphone,
   MessageCircle,
+  NotebookPen,
+  Pencil,
   ShieldAlert,
   TriangleAlert,
   User,
@@ -26,10 +28,12 @@ import * as blocks from "../blocks/index.ts";
 import * as inbox from "../inbox/index.ts";
 import { showInbox } from "../navigation/index.ts";
 import { user as currentUser } from "../users/index.ts";
+import { note } from "../preferences/index.ts";
 import MenuDivider from "../../kit/MenuDivider.tsx";
 import MenuItem from "../../kit/MenuItem.tsx";
 import SubMenu from "../../kit/SubMenu.tsx";
 import CopyPayloadItem from "./CopyPayloadItem.tsx";
+import type { CardEdit } from "../user-card/index.ts";
 
 type UserContextTarget = {
   userId: string;
@@ -50,7 +54,12 @@ type Props = UserContextTarget & {
     action: ModAction,
     target: { userId: string; userName: string },
   ) => void;
-  onShowProfile: (x: number, y: number, userId: string) => void;
+  onShowProfile: (
+    x: number,
+    y: number,
+    userId: string,
+    edit?: CardEdit,
+  ) => void;
   onMention: (login: string) => void;
 };
 
@@ -60,6 +69,9 @@ export default function UserContextMenu(props: Props) {
       userId: props.userId,
       userName: props.userDisplayName,
     });
+
+  const editCard = (edit: CardEdit) => () =>
+    props.onShowProfile(props.x, props.y, props.userId, edit);
 
   const suspicious = (status: SuspiciousStatus) => () =>
     setSuspiciousStatus({
@@ -98,6 +110,17 @@ export default function UserContextMenu(props: Props) {
         label={t("MENU_OPEN_IN_BROWSER_LABEL")}
         icon={<ExternalLink />}
         onClick={() => browser.openChannel(props.userLogin)}
+      />
+      <MenuDivider />
+      <MenuItem
+        label={t("MENU_SET_NICKNAME_LABEL")}
+        icon={<Pencil />}
+        onClick={editCard("nickname")}
+      />
+      <MenuItem
+        label={t("MENU_NOTE_LABEL", { has: String(!!note(props.userId)) })}
+        icon={<NotebookPen />}
+        onClick={editCard("note")}
       />
       <MenuDivider />
       <MenuItem

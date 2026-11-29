@@ -1,13 +1,20 @@
 import type { FeedMessage } from "../feed/index.ts";
 import type { FollowStatus } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
-import { createEffect, createMemo, createResource, on, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createResource,
+  createSignal,
+  on,
+  Show,
+} from "solid-js";
 import { users } from "../users/index.ts";
 import { knownUser } from "../users/index.ts";
 import { hasPermission } from "../permissions/index.ts";
 import { getSubscription } from "../../platform/twitch/subscriptions.ts";
 import * as browser from "../../platform/browser.ts";
-import { Pin, X } from "lucide-solid";
+import { NotebookPen, Pin, X } from "lucide-solid";
 import { feeds } from "../feed/index.ts";
 import { onMiddleClick, preventAutoscroll } from "../../kit/middleClick.ts";
 import Avatar from "../../kit/Avatar.tsx";
@@ -15,6 +22,9 @@ import { avatarZoom } from "../../shared/avatar.ts";
 import { Badges } from "../message/index.ts";
 import IconButton from "../../kit/IconButton.tsx";
 import Identity from "./Identity.tsx";
+import Note from "./Note.tsx";
+import { note } from "../preferences/index.ts";
+import type { CardEdit } from "./types.ts";
 import Live from "./ui/Live.tsx";
 import { streamForUserId } from "../channels/index.ts";
 import Meta from "./ui/Meta.tsx";
@@ -31,10 +41,16 @@ type Props = {
   onStartDrag: (e: MouseEvent) => void;
   onContextMenu: (x: number, y: number) => void;
   onOpenChannel: (broadcasterId: string) => void;
+  edit?: CardEdit;
 };
 
 export default function Header(props: Props) {
   const user = (): User | null => knownUser(props.chatterId) ?? null;
+  const [editing, setEditing] = createSignal<CardEdit | null>(
+    props.edit ?? null,
+  );
+  const editOnly = (part: CardEdit) => (on: boolean) =>
+    setEditing(on ? part : null);
   createEffect(
     on(
       () => props.chatterId,
@@ -96,6 +112,17 @@ export default function Header(props: Props) {
         <Meta user={user()} follow={follow()} />
       </div>
       <div class="absolute top-card-gap right-card-gap flex rounded-sm bg-media-scrim">
+        <Show when={!note(props.chatterId) && editing() !== "note"}>
+          <IconButton
+            label={t("USER_CARD_ADD_NOTE_LABEL")}
+            variant="media"
+            size="sm"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={() => setEditing("note")}
+          >
+            <NotebookPen class="size-4" />
+          </IconButton>
+        </Show>
         <IconButton
           label={t(
             props.pinned ? "USER_CARD_UNPIN_LABEL" : "USER_CARD_PIN_LABEL",
@@ -152,6 +179,8 @@ export default function Header(props: Props) {
           user={user()}
           color={color()}
           subscription={subscription() ?? null}
+          editing={editing() === "nickname"}
+          onEdit={editOnly("nickname")}
         />
         <Live
           stream={stream()}
@@ -167,6 +196,11 @@ export default function Header(props: Props) {
             </p>
           )}
         </Show>
+        <Note
+          chatterId={props.chatterId}
+          editing={editing() === "note"}
+          onEdit={editOnly("note")}
+        />
       </div>
     </div>
   );

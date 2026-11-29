@@ -1365,5 +1365,15 @@
   "WINDOW_TRAY_QUIT_LABEL": "Quit {app}",
   "WINDOW_TRAY_SETTINGS_LABEL": "Settings",
   "WINDOW_TRAY_STREAMER_MODE_LABEL": "Streamer mode",
-  "WINDOW_TRAY_UNREAD_LABEL": "{app} · {count} unread"
+  "WINDOW_TRAY_UNREAD_LABEL": "{app} · {count} unread",
+  "MENU_NOTE_LABEL": "{has, select, true {Edit note} other {Add note}}",
+  "MENU_SET_NICKNAME_LABEL": "Set nickname",
+  "USER_CARD_ADD_NOTE_LABEL": "Add note",
+  "USER_CARD_NICKNAME_LABEL": "Nickname",
+  "USER_CARD_NOTE_LABEL": "Note",
+  "USER_CARD_NOTE_PLACEHOLDER": "Only you can see this",
+  "USER_CARD_SET_NICKNAME_LABEL": "Set nickname",
+  "SETTINGS_ACCOUNT_NOTES_TITLE": "Nicknames and notes",
+  "SETTINGS_ACCOUNT_NOTES_EMPTY": "Set a nickname or add a note from a user card. Only you can see them.",
+  "SETTINGS_ACCOUNT_NOTES_REMOVE_LABEL": "Remove"
 }

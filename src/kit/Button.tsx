@@ -19,6 +19,7 @@ type Props = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
   pressed?: boolean;
   shape?: ButtonShape;
+  reveal?: boolean;
 };
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -64,6 +65,7 @@ export default function Button(props: Props) {
     "loading",
     "pressed",
     "shape",
+    "reveal",
     "children",
     "disabled",
   ]);
@@ -86,7 +88,11 @@ export default function Button(props: Props) {
         SIZES[size()].box
       } ${SIZES[size()].text} ${
         iconOnly() ? SQUARE[size()] : SIZES[size()].pad
-      } ${style()} ${local.class ?? ""}`}
+      } ${style()} ${
+        local.reveal
+          ? "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          : ""
+      } ${local.class ?? ""}`}
     >
       <Show when={local.loading}>
         <span class="absolute inset-0 grid place-items-center">

@@ -126,17 +126,20 @@ export const shown = <K extends string>(keys: readonly K[]) =>
     ),
   );
 
-export const numberMap = (clamp: (value: number) => number) =>
-  custom<Record<string, number>>(
+export const clip = (value: string, maxLength: number) =>
+  value.trim().slice(0, maxLength);
+
+export const textMap = (maxLength: number) =>
+  custom<Record<string, string>>(
     () => ({}),
     (raw) =>
       isRecord(raw)
         ? Object.fromEntries(
-            Object.entries(raw).flatMap(([key, value]) =>
-              typeof value === "number" && Number.isFinite(value)
-                ? [[key, clamp(value)]]
-                : [],
-            ),
+            Object.entries(raw).flatMap(([key, value]) => {
+              const kept =
+                typeof value === "string" ? clip(value, maxLength) : "";
+              return kept ? [[key, kept]] : [];
+            }),
           )
         : {},
   );

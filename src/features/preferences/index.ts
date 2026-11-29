@@ -50,4 +50,6 @@ export * from "./appearance.ts";
 export * from "./explore.ts";
 export * from "./link.ts";
 export * from "./inbox.ts";
+export * from "./people.ts";
+export { MAX_NICKNAME_LENGTH, MAX_NOTE_LENGTH } from "./schema/index.ts";
 export { load, start } from "./start.ts";

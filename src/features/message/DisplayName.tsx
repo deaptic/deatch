@@ -1,6 +1,7 @@
-import { feedUserShowDisplayName } from "../preferences/index.ts";
+import { feedUserShowDisplayName, nickname } from "../preferences/index.ts";
 import { knownChatterColor } from "../users/index.ts";
 import { nameColor } from "./nameColor.ts";
+import Text from "../../kit/Text.tsx";
 import { type UserActions, userLink, userLinkHover } from "./userLink.ts";
 
 type Props = UserActions & {
@@ -13,8 +14,9 @@ type Props = UserActions & {
 };
 
 export default function DisplayName(props: Props) {
-  const text = () =>
+  const name = () =>
     feedUserShowDisplayName() === false ? props.login : props.displayName;
+  const nicknamed = () => (props.userId ? nickname(props.userId) : undefined);
 
   const known = () =>
     props.color || (props.userId ? knownChatterColor(props.userId) : "");
@@ -26,6 +28,7 @@ export default function DisplayName(props: Props) {
         props.truncate ? "truncate min-w-0" : ""
       }`}
       style={{ "--name": nameColor(known()) }}
+      data-tip={nicknamed() && name()}
       {...userLink(
         () => ({
           id: props.userId,
@@ -36,7 +39,7 @@ export default function DisplayName(props: Props) {
       )}
     >
       {props.prefix}
-      {text()}
+      <Text italic={!!nicknamed()}>{nicknamed() ?? name()}</Text>
     </span>
   );
 }

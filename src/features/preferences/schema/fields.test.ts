@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { bool, custom, object, text } from "./fields.ts";
+import { bool, custom, object, text, textMap } from "./fields.ts";
 import { MIGRATIONS, migrate, moveFields } from "./migrations.ts";
 
 afterEach(() => {
@@ -76,4 +76,11 @@ test("hidden moderation actions become moderator tools turned off", () => {
   expect(migrate({ moderation: { keyboard: true } }, 3)).toStrictEqual({
     moderation: { keyboard: true },
   });
+});
+
+test("a text map keeps trimmed text per key, cut to length, and drops the rest", () => {
+  expect(
+    textMap(5).read({ "1": " Steve ", "2": "", "3": 7, "4": "toolongtext" }),
+  ).toStrictEqual({ "1": "Steve", "4": "toolo" });
+  expect(textMap(5).read(["x"])).toStrictEqual({});
 });

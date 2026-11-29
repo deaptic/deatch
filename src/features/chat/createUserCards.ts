@@ -1,4 +1,5 @@
 import { createStore } from "solid-js/store";
+import type { CardEdit } from "../user-card/index.ts";
 
 type OpenUserCard = {
   key: number;
@@ -6,16 +7,17 @@ type OpenUserCard = {
   y: number;
   chatterId: string;
   pinned: boolean;
+  edit?: CardEdit;
 };
 
 export function createUserCards() {
   const [cards, setCards] = createStore<OpenUserCard[]>([]);
   let nextKey = 0;
 
-  function open(x: number, y: number, chatterId: string) {
+  function open(x: number, y: number, chatterId: string, edit?: CardEdit) {
     setCards((all) => [
       ...all.filter((c) => c.pinned),
-      { key: nextKey++, x, y, chatterId, pinned: false },
+      { key: nextKey++, x, y, chatterId, pinned: false, edit },
     ]);
   }
 

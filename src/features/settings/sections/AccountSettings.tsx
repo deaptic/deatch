@@ -6,6 +6,7 @@ import CardLabel from "../../../kit/CardLabel.tsx";
 import FormRow from "../../../kit/FormRow.tsx";
 import Toggle from "../../../kit/Toggle.tsx";
 import { BlockedUsersCard } from "../../blocks/index.ts";
+import { NotesCard } from "../../user-card/index.ts";
 import { user } from "../../users/index.ts";
 import {
   setSystemFollowedChannels,
@@ -36,6 +37,7 @@ export default function AccountSettings() {
           />
         </FormRow>
       </Card>
+      <NotesCard />
       <BlockedUsersCard />
     </Page>
   );

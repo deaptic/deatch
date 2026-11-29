@@ -12,6 +12,7 @@ import {
   oneOf,
   text,
   textList,
+  textMap,
   type Value,
 } from "./fields.ts";
 import { MENTION_KINDS } from "../../../shared/mentions.ts";
@@ -19,6 +20,10 @@ import { CLOCKS } from "../../../shared/time.ts";
 import { LANGUAGES, systemLanguage } from "../../../shared/i18n/index.ts";
 
 export type { BadgePref, EventPref } from "./feed.ts";
+
+export { clip } from "./fields.ts";
+export const MAX_NICKNAME_LENGTH = 25;
+export const MAX_NOTE_LENGTH = 500;
 
 export const QUICK_TIMEOUTS = ["1m", "10m", "1h", "1d"] as const;
 export type QuickTimeout = (typeof QUICK_TIMEOUTS)[number];
@@ -93,6 +98,8 @@ const SECTIONS = {
   triggers: TRIGGERS,
   timers: TIMERS,
   widgets: WIDGETS,
+  nicknames: textMap(MAX_NICKNAME_LENGTH),
+  notes: textMap(MAX_NOTE_LENGTH),
 };
 
 const PREFERENCES = object(SECTIONS);
