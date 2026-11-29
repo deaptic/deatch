@@ -13,8 +13,12 @@ GitHub Release text and an entry on the app's "What's new" page; its summary and
 
 1. Find the last release: `git describe --tags --abbrev=0`.
 2. Read what changed since then: `git log <tag>..HEAD --format="%h %s%n%b"`.
-   Open a commit's diff when its message doesn't make clear what a user would
-   notice.
+   - Skip `refactor`, `chore`, `test`, `docs`, `build` and `ci` commits: they
+     change nothing a user notices.
+   - For `feat` and `fix`, the subject and each body line are the user-facing
+     changes. Merge lines about the same feature into one.
+   - Open a commit's diff only when its message still doesn't make clear what a
+     user would notice.
 3. Ask which version this is if the user didn't say: the next patch, unless the
    release adds something big enough for a minor.
 4. Write the section under the `# Changelog` intro, following the writing rules
