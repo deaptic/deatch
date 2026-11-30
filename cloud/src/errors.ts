@@ -1,5 +1,7 @@
 const MAX_TITLE = 100;
 const FINGERPRINT = /^[0-9a-f]{16}$/;
+const LOCATION = /^[A-Za-z0-9_./-]{1,150}:\d{1,6}$/;
+const PAGE = /^[a-z0-9/-]{1,40}$/;
 
 export type ErrorReport = {
   fingerprint: string;
@@ -7,7 +9,12 @@ export type ErrorReport = {
   message: string;
   appVersion: string;
   os: string;
+  location: string | null;
+  page: string | null;
 };
+
+const matching = (value: unknown, pattern: RegExp) =>
+  typeof value === "string" && pattern.test(value) ? value : null;
 
 function text(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
@@ -27,7 +34,9 @@ export function parseReport(body: unknown): ErrorReport | null {
   const appVersion = text(raw.appVersion, 32);
   const os = text(raw.os, 100);
   if (!fingerprint || !source || !message || !appVersion || !os) return null;
-  return { fingerprint, source, message, appVersion, os };
+  const location = matching(raw.location, LOCATION);
+  const page = matching(raw.page, PAGE);
+  return { fingerprint, source, message, appVersion, os, location, page };
 }
 
 const where = (report: ErrorReport) =>
@@ -47,8 +56,12 @@ export function newPost(report: ErrorReport, tag?: string) {
       "",
       "**Details**",
       `- Where: ${report.source}`,
+      report.location && `- Code: ${report.location}`,
+      report.page && `- Page: ${report.page}`,
       `- First seen: ${where(report)}`,
-    ].join("\n"),
+    ]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
 

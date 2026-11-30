@@ -68,6 +68,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             discord::commands::discord_set_activity,
             feedback::commands::send_feedback,
             reports::commands::reports_set_enabled,
+            reports::commands::reports_set_page,
             remote::commands::remote_get_config,
             twitch::auth::commands::get_device_code,
             twitch::auth::commands::cancel_login,

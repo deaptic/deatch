@@ -21,7 +21,7 @@ simple = { limit = 2, period = 60 }
 
 [[kv_namespaces]]
 binding = "STORE"
-id = "REPLACE_WITH_KV_ID"
+id = "2cbb79b5f7bb4c08880c592b07222bc5"
 
 [vars]
 TAG_BUG = "1576940810778443776"

@@ -20,6 +20,7 @@ export const commands = {
 	discordSetActivity: (params: SetActivityParams) => __TAURI_INVOKE<null>("discord_set_activity", { params }),
 	sendFeedback: (params: SendFeedbackParams) => __TAURI_INVOKE<null>("send_feedback", { params }),
 	reportsSetEnabled: (params: ReportsParams) => __TAURI_INVOKE<null>("reports_set_enabled", { params }),
+	reportsSetPage: (params: ReportsPageParams) => __TAURI_INVOKE<null>("reports_set_page", { params }),
 	remoteGetConfig: () => __TAURI_INVOKE<RemoteConfig>("remote_get_config"),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
 	cancelLogin: () => __TAURI_INVOKE<null>("cancel_login"),
@@ -1079,6 +1080,10 @@ export type Reply = {
 	parent_user_id: UserId,
 	thread_message_id: MessageId | null,
 	thread_user_login: string | null,
+};
+
+export type ReportsPageParams = {
+	page: string,
 };
 
 export type ReportsParams = {

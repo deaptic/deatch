@@ -67,9 +67,53 @@ pub fn scrub(message: &str) -> String {
     cleaned.join(" ").chars().take(MAX_MESSAGE).collect()
 }
 
+pub fn location(file: &str, line: u32) -> String {
+    let path = file.replace('\\', "/");
+    let ours = path
+        .rsplit_once("src/")
+        .map(|(_, rest)| format!("src/{rest}"));
+    let name = ours.unwrap_or_else(|| path.rsplit('/').next().unwrap_or_default().to_string());
+    format!("{name}:{line}")
+}
+
+pub fn without_log_prefix(line: &str, level: log::Level) -> String {
+    let marker = format!("[{level}] ");
+    line.split_once(&marker)
+        .map_or(line, |(_, message)| message)
+        .to_string()
+}
+
+pub fn source(target: &str) -> String {
+    if target.starts_with("webview") {
+        "webview".into()
+    } else {
+        target.to_string()
+    }
+}
+
+pub fn is_page(page: &str) -> bool {
+    (1..=40).contains(&page.len())
+        && page
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "/-".contains(c))
+}
+
+fn without_numbers(text: &str) -> Vec<u8> {
+    let mut out: Vec<u8> = Vec::with_capacity(text.len());
+    for byte in text.bytes() {
+        if !byte.is_ascii_digit() {
+            out.push(byte);
+        } else if out.last() != Some(&b'#') {
+            out.push(b'#');
+        }
+    }
+    out
+}
+
 pub fn fingerprint(source: &str, message: &str) -> String {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for byte in source.bytes().chain([0]).chain(message.bytes()) {
+    let message = without_numbers(message);
+    for byte in source.bytes().chain([0]).chain(message) {
         hash ^= u64::from(byte);
         hash = hash.wrapping_mul(0x0100_0000_01b3);
     }
@@ -78,7 +122,7 @@ pub fn fingerprint(source: &str, message: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{fingerprint, scrub};
+    use super::{fingerprint, is_page, location, scrub, source, without_log_prefix};
 
     #[test]
     fn keeps_the_shape_of_an_error_but_not_its_details() {
@@ -110,5 +154,54 @@ mod tests {
             fingerprint("emotes", "x failed"),
             fingerprint("badges", "x failed")
         );
+        assert_eq!(
+            fingerprint(
+                "webview",
+                r#"[cmd] showTray failed: unknown {"…":"…","…":286}"#
+            ),
+            fingerprint(
+                "webview",
+                r#"[cmd] showTray failed: unknown {"…":"…","…":1043}"#
+            )
+        );
+    }
+
+    #[test]
+    fn locations_keep_our_path_but_never_a_user_folder() {
+        assert_eq!(
+            location("src/emotes/bttv_events.rs", 142),
+            "src/emotes/bttv_events.rs:142"
+        );
+        assert_eq!(
+            location(
+                r"C:\Users\viewer1\.cargo\registry\src\index\hyper-1.0\src\proto\h1.rs",
+                9
+            ),
+            "src/proto/h1.rs:9"
+        );
+        assert_eq!(location(r"C:\Users\viewer1\thing.rs", 3), "thing.rs:3");
+    }
+
+    #[test]
+    fn drops_the_log_line_prefix_so_repeats_match() {
+        let line = "[2026-11-30][17:18:05][webview::writeLog@http://localhost/#/src/platform/log.ts:3:52][ERROR] [cmd] showTray failed: unknown";
+        assert_eq!(
+            without_log_prefix(line, log::Level::Error),
+            "[cmd] showTray failed: unknown"
+        );
+        assert_eq!(without_log_prefix("plain", log::Level::Error), "plain");
+        assert_eq!(
+            source("webview::writeLog@http://localhost/x.ts:3"),
+            "webview"
+        );
+        assert_eq!(source("deatch::emotes"), "deatch::emotes");
+    }
+
+    #[test]
+    fn only_plain_page_names_pass() {
+        assert!(is_page("settings/widgets"));
+        assert!(!is_page("Settings"));
+        assert!(!is_page("x?token=1"));
+        assert!(!is_page(""));
     }
 }

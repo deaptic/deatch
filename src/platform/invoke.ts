@@ -1,3 +1,4 @@
+import { isAppError } from "../shared/error.ts";
 export async function invokeCommand<A extends unknown[], T>(
   command: (...args: A) => Promise<T>,
   args: A,
@@ -7,7 +8,8 @@ export async function invokeCommand<A extends unknown[], T>(
     return await command(...args);
   } catch (e) {
     const ms = Math.round(performance.now() - start);
-    console.error(`[cmd] ${command.name} failed`, { error: e, ms });
+    const kind = isAppError(e) ? e.kind : "unknown";
+    console.error(`[cmd] ${command.name} failed: ${kind}`, { error: e, ms });
     throw e;
   }
 }
