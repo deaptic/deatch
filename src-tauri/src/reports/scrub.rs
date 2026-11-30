@@ -83,9 +83,11 @@ pub fn without_log_prefix(line: &str, level: log::Level) -> String {
         .to_string()
 }
 
+pub const WEBVIEW: &str = "webview";
+
 pub fn source(target: &str) -> String {
-    if target.starts_with("webview") {
-        "webview".into()
+    if target.starts_with(WEBVIEW) {
+        WEBVIEW.into()
     } else {
         target.to_string()
     }
@@ -112,8 +114,9 @@ fn without_numbers(text: &str) -> Vec<u8> {
 
 pub fn fingerprint(source: &str, message: &str) -> String {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    let place = without_numbers(source);
     let message = without_numbers(message);
-    for byte in source.bytes().chain([0]).chain(message) {
+    for byte in place.into_iter().chain([0]).chain(message) {
         hash ^= u64::from(byte);
         hash = hash.wrapping_mul(0x0100_0000_01b3);
     }
@@ -153,6 +156,10 @@ mod tests {
         assert_ne!(
             fingerprint("emotes", "x failed"),
             fingerprint("badges", "x failed")
+        );
+        assert_eq!(
+            fingerprint("src/emotes/x.rs:142", "x failed"),
+            fingerprint("src/emotes/x.rs:150", "x failed")
         );
         assert_eq!(
             fingerprint(

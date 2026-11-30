@@ -7,6 +7,7 @@ import {
 import { feedLog } from "../feed/index.ts";
 import * as inbox from "../inbox/index.ts";
 import { systemCloseToTray } from "../preferences/index.ts";
+import { usage } from "../usage/index.ts";
 import { users } from "../users/index.ts";
 
 export function start(): () => void {
@@ -31,6 +32,7 @@ export async function quit(): Promise<void> {
 }
 
 export async function flush(): Promise<void> {
+  usage.closedCleanly();
   inbox.flush();
   users.flush();
   await feedLog.flush();

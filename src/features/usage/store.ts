@@ -63,6 +63,7 @@ export const unsentFirstUses = (): Record<string, number> =>
   );
 
 export function milestonesSent(names: string[]): void {
+  if (names.length === 0) return;
   const known = milestones();
   for (const name of names) if (known[name]) known[name].sent = true;
   storage.write(STORAGE_KEYS.usageMilestones, known);
@@ -77,6 +78,35 @@ export function noteActive(): void {
   change(today(), (r) => ({ ...r, active: true, minutes: r.minutes + 1 }));
 }
 
+let unsavedErrors = 0;
+
+function saveErrors(): void {
+  const errors = unsavedErrors;
+  unsavedErrors = 0;
+  if (errors > 0) change(today(), (r) => ({ ...r, errors: r.errors + errors }));
+}
+
 export function noteError(): void {
-  change(today(), (r) => ({ ...r, errors: r.errors + 1 }));
+  unsavedErrors += 1;
+  if (unsavedErrors === 1) setTimeout(saveErrors, MINUTE_MS);
+}
+
+export function markSent(days: string[]): void {
+  if (days.length === 0) return;
+  const sent = new Set(days);
+  storage.write(
+    STORAGE_KEYS.usageDays,
+    load().map((r) => (sent.has(r.day) ? { ...r, sent: true } : r)),
+  );
+}
+
+export function noteRunning(): void {
+  const crashedOn = storage.readText(STORAGE_KEYS.usageRunning);
+  if (crashedOn) change(crashedOn, (r) => ({ ...r, crashed: true }));
+  storage.writeText(STORAGE_KEYS.usageRunning, today());
+}
+
+export function closedCleanly(): void {
+  saveErrors();
+  storage.removeWhere((key) => key === STORAGE_KEYS.usageRunning);
 }

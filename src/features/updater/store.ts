@@ -3,6 +3,7 @@ import { relaunchApp } from "../../platform/app.ts";
 import { checkForUpdate } from "../../platform/updater.ts";
 import { onWindowFocusChanged } from "../../platform/window.ts";
 import { exit } from "../exit/index.ts";
+import { usage } from "../usage/index.ts";
 import { errorMessage } from "../../shared/error.ts";
 import { canCheck, shouldCheck, type UpdateState } from "./model.ts";
 
@@ -63,6 +64,7 @@ export async function install(): Promise<void> {
     await update.install();
     await relaunchApp();
   } catch (e) {
+    usage.noteRunning();
     setState({ kind: "failed", update, error: errorMessage(e) });
   }
 }

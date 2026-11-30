@@ -3,7 +3,7 @@ import { usagePing } from "../../platform/remote.ts";
 import * as storage from "../../platform/storage.ts";
 import { STORAGE_KEYS } from "../../platform/storageKeys.ts";
 import type { Ping } from "../../shared/usage.ts";
-import { liveStreams } from "../channels/index.ts";
+import { ownLive } from "../channels/index.ts";
 import { connected as linkConnected } from "../link/index.ts";
 import { activeView } from "../navigation/index.ts";
 import {
@@ -20,16 +20,20 @@ import {
   dayMetrics,
   type DayRecord,
   installMonths,
+  nextToSend,
   twitchStatus,
   unsent,
 } from "./days.ts";
 import { changedSettings } from "./settings.ts";
 import {
   change,
+  closedCleanly,
   load,
   mark,
+  markSent,
   milestonesSent,
   noteActive,
+  noteRunning,
   today,
   unsentFirstUses,
 } from "./store.ts";
@@ -69,26 +73,22 @@ function pingFor(records: DayRecord[], record: DayRecord): Ping {
   };
 }
 
-function noteCrash(): void {
-  const crashedOn = storage.readText(STORAGE_KEYS.usageRunning);
-  if (crashedOn) change(crashedOn, (r) => ({ ...r, crashed: true }));
-  storage.writeText(STORAGE_KEYS.usageRunning, today());
+function dropPastDays(): void {
+  markSent(unsent(load(), today()).map((r) => r.day));
+  milestonesSent(Object.keys(unsentFirstUses()));
 }
 
 export function start(): () => void {
   let sending = false;
 
   function sendPastDays() {
-    if (sending || !sendingAllowed()) return;
+    if (sending) return;
+    if (!systemUsageStats()) return dropPastDays();
+    if (!sendingAllowed()) return;
     const records = load();
-    const record = unsent(records, today())[0];
+    const { skipped, next: record } = nextToSend(records, today());
+    markSent(skipped);
     if (!record) return;
-    const markSent = () => change(record.day, (r) => ({ ...r, sent: true }));
-    if (!record.active) {
-      markSent();
-      sendPastDays();
-      return;
-    }
     const ping = pingFor(records, record);
     const firstUses =
       ping.metrics.labeled_quantity["onboarding.first_use_day"] ?? {};
@@ -96,7 +96,7 @@ export function start(): () => void {
     sending = true;
     usagePing(ping)
       .then(() => {
-        markSent();
+        markSent([record.day]);
         milestonesSent(Object.keys(firstUses));
         if (Object.keys(settings).length > 0) {
           storage.writeText(STORAGE_KEYS.usageSettingsOn, record.day);
@@ -107,11 +107,9 @@ export function start(): () => void {
       .catch(() => (sending = false));
   }
 
-  noteCrash();
-  const cleanExit = () =>
-    storage.removeWhere((k) => k === STORAGE_KEYS.usageRunning);
+  noteRunning();
   const onInteract = () => noteActive();
-  globalThis.addEventListener("pagehide", cleanExit);
+  globalThis.addEventListener("pagehide", closedCleanly);
   globalThis.addEventListener("pointerdown", onInteract);
   globalThis.addEventListener("keydown", onInteract);
 
@@ -132,7 +130,7 @@ export function start(): () => void {
       on(
         () => user()?.id,
         (id) => {
-          if (id) mark("account.signed_in");
+          if (id) mark("app.started");
         },
       ),
     );
@@ -154,9 +152,7 @@ export function start(): () => void {
       );
     });
     createEffect(() => {
-      const own = user()?.id;
-      const live = liveStreams().some((s) => s.user.id === own);
-      if (live)
+      if (ownLive())
         untrack(() => change(today(), (r) => ({ ...r, wentLive: true })));
     });
     return dispose;
@@ -164,7 +160,7 @@ export function start(): () => void {
   const timer = setInterval(sendPastDays, CHECK_MS);
   return () => {
     clearInterval(timer);
-    globalThis.removeEventListener("pagehide", cleanExit);
+    globalThis.removeEventListener("pagehide", closedCleanly);
     globalThis.removeEventListener("pointerdown", onInteract);
     globalThis.removeEventListener("keydown", onInteract);
     dispose();

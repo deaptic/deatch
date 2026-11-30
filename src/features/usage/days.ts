@@ -81,6 +81,16 @@ export const countLabeled =
 export const unsent = (records: DayRecord[], today: string): DayRecord[] =>
   records.filter((r) => r.day < today && !r.sent);
 
+export function nextToSend(
+  records: DayRecord[],
+  today: string,
+): { skipped: string[]; next: DayRecord | null } {
+  const waiting = unsent(records, today);
+  const index = waiting.findIndex((r) => r.active);
+  const skipped = index === -1 ? waiting : waiting.slice(0, index);
+  return { skipped: skipped.map((r) => r.day), next: waiting[index] ?? null };
+}
+
 export function activeDays(
   records: DayRecord[],
   day: string,

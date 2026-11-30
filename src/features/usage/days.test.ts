@@ -7,6 +7,7 @@ import {
   fromStored,
   installDays,
   installMonths,
+  nextToSend,
   unsent,
   update,
 } from "./days.ts";
@@ -25,6 +26,21 @@ test("a day counts each event, and only past unsent days are ready", () => {
   expect(unsent(days, "2026-12-03").map((d) => d.day)).toStrictEqual([
     "2026-12-02",
   ]);
+});
+
+test("idle days before the next used day are skipped, today waits", () => {
+  let days = update([], "2026-12-01", count("chat.messages_sent"));
+  days = update(days, "2026-12-02", used);
+  days = update(days, "2026-12-03", count("chat.messages_sent"));
+  days = update(days, "2026-12-04", used);
+  const { skipped, next } = nextToSend(days, "2026-12-04");
+  expect(skipped).toStrictEqual(["2026-12-01"]);
+  expect(next?.day).toBe("2026-12-02");
+  const later = update(days, "2026-12-02", (r) => ({ ...r, sent: true }));
+  expect(nextToSend(later, "2026-12-04")).toStrictEqual({
+    skipped: ["2026-12-01", "2026-12-03"],
+    next: null,
+  });
 });
 
 test("stickiness counts used days in the window before a day", () => {

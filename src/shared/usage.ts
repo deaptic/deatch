@@ -40,9 +40,9 @@ export const METRICS = {
     type: "boolean",
     description: "The app did not close cleanly.",
   },
-  "account.signed_in": {
+  "app.started": {
     type: "counter",
-    description: "Times a Twitch account signed in.",
+    description: "Times Deatch started with a Twitch account signed in.",
   },
   "channel.opened": {
     type: "counter",

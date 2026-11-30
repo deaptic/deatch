@@ -70,12 +70,15 @@ pub fn capture(record: &log::Record) {
         return;
     }
     if let Some(sink) = SINK.get() {
+        let source = scrub::source(record.target());
+        let location = record
+            .file()
+            .filter(|_| source != scrub::WEBVIEW)
+            .map(|file| scrub::location(file, record.line().unwrap_or(0)));
         let _ = sink.send(Event::Captured(Captured {
-            source: scrub::source(record.target()),
+            source,
             message: scrub::without_log_prefix(&record.args().to_string(), record.level()),
-            location: record
-                .file()
-                .map(|file| scrub::location(file, record.line().unwrap_or(0))),
+            location,
             page: None,
         }));
     }
