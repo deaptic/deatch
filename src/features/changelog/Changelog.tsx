@@ -1,5 +1,5 @@
 import { createResource, createSignal, For, onCleanup, Show } from "solid-js";
-import { releases } from "../../shared/changelog.ts";
+import { releases, RELEASES_URL } from "../../shared/changelog.ts";
 import { t } from "../../shared/i18n/index.ts";
 import { open } from "../../platform/browser.ts";
 import Button from "../../kit/Button.tsx";
@@ -10,7 +10,6 @@ import Text from "../../kit/Text.tsx";
 import { loadChangelog } from "./load.ts";
 import Notes from "./Notes.tsx";
 
-const RELEASES_URL = "https://github.com/deaptic/deatch/releases";
 const PAGE_SIZE = 5;
 
 export default function Changelog() {

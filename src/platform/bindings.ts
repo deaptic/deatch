@@ -1076,8 +1076,6 @@ export type SetActivityParams = {
 	largeImage?: string | null,
 	largeText?: string | null,
 	largeUrl?: string | null,
-	smallImage?: string | null,
-	smallText?: string | null,
 	startedAt?: number | null,
 	buttons?: Button[],
 };

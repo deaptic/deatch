@@ -32,14 +32,14 @@ const [filters, setFilters] = createStore<Filters>({
 const [popular, setPopular] = createStore<Popular>(emptyPopular());
 export { filters, popular };
 
+export const selectedCategory = () => filters.category;
+
 export function setCategory(category: Category | null) {
-  setFilters("category", category);
+  setFilters({ category });
 }
 
 export function toggleCategory(category: Category) {
-  setFilters("category", (current) =>
-    current?.id === category.id ? null : category,
-  );
+  setCategory(filters.category?.id === category.id ? null : category);
 }
 
 export function setSort(sort: StreamSort) {

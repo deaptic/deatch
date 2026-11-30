@@ -8,13 +8,10 @@ import {
   buildPresence,
   type PresenceContext,
   presenceMode,
-  SELF_LURK_PHRASES,
 } from "./presence.ts";
-import { at } from "../shared/at.ts";
 
 let activityMode: string | null = null;
 let activityStartedAt = Math.floor(Date.now() / 1000);
-let selfLurkPhrase = SELF_LURK_PHRASES[0];
 
 let connected = false;
 let connecting: Promise<boolean> | null = null;
@@ -58,11 +55,17 @@ async function disconnect(): Promise<void> {
 }
 
 const UPDATE_DEBOUNCE_MS = 1500;
+const MIN_SEND_GAP_MS = 4000;
+let lastSentAt = -Infinity;
 
 function scheduleActivity(activity: SetActivityParams): void {
   pendingActivity = activity;
   if (pendingTimer !== undefined) return;
-  const timer = setTimeout(() => void flushPending(timer), UPDATE_DEBOUNCE_MS);
+  const wait = Math.max(
+    UPDATE_DEBOUNCE_MS,
+    lastSentAt + MIN_SEND_GAP_MS - Date.now(),
+  );
+  const timer = setTimeout(() => void flushPending(timer), wait);
   pendingTimer = timer;
 }
 
@@ -85,6 +88,7 @@ async function flush(activity: SetActivityParams): Promise<void> {
   try {
     await discordSetActivity(activity);
     lastSerialized = serialized;
+    lastSentAt = Date.now();
   } catch {
     connected = false;
     lastSerialized = null;
@@ -105,16 +109,7 @@ export function applyPresence(ctx: PresenceContext): void {
   if (mode !== activityMode) {
     activityMode = mode;
     activityStartedAt = Math.floor(Date.now() / 1000);
-    selfLurkPhrase = at(
-      SELF_LURK_PHRASES,
-      Math.floor(Math.random() * SELF_LURK_PHRASES.length),
-    );
   }
-  scheduleActivity(
-    buildPresence(ctx, {
-      startedAt: activityStartedAt,
-      lurkPhrase: selfLurkPhrase,
-    }),
-  );
+  scheduleActivity(buildPresence(ctx, { startedAt: activityStartedAt }));
   void connect();
 }

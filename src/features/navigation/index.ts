@@ -15,6 +15,8 @@ export * as view from "./start.ts";
 export { SETTINGS_GROUPS, SETTINGS_SECTIONS } from "./settingsSections.ts";
 export {
   activeView,
+  focusedChannel,
+  focusedView,
   selectedChannel,
   showExplore,
   showHome,

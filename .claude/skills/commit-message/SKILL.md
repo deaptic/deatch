@@ -56,6 +56,8 @@ Add one whenever a `feat` or `fix` changes more than the subject says, or the
 subject alone wouldn't tell a user what changed. Skip it for small, obvious
 commits.
 
+- Keep it short: at most 5 lines, each under about 80 characters. Merge
+  related changes into one line and leave out small ones.
 - One line per change a user notices, in plain words, each able to stand alone.
 - Then one line per change a user would not see but that changes how the app
   behaves, like retries or limits, in the same plain words.

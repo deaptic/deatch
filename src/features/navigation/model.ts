@@ -16,6 +16,12 @@ export function channelOf<C extends object>(view: View<C>): C | null {
   return typeof view === "string" ? null : view;
 }
 
+export function viewBehindSettings<C extends object>(
+  nav: Navigation<C>,
+): Exclude<View<C>, "settings"> {
+  return nav.view === "settings" ? nav.beforeSettings : nav.view;
+}
+
 export function openChannel<C extends object>(
   nav: Navigation<C>,
   channel: C,

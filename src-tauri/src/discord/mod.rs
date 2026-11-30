@@ -32,8 +32,6 @@ pub struct SetActivityParams {
     pub large_image: Option<String>,
     pub large_text: Option<String>,
     pub large_url: Option<String>,
-    pub small_image: Option<String>,
-    pub small_text: Option<String>,
     pub started_at: Option<i64>,
     pub buttons: Vec<Button>,
 }
@@ -91,13 +89,7 @@ fn build_activity(input: &SetActivityParams) -> Activity<'_> {
         activity = activity.timestamps(Timestamps::new().start(ts));
     }
 
-    let asset_fields = [
-        &input.large_image,
-        &input.large_text,
-        &input.large_url,
-        &input.small_image,
-        &input.small_text,
-    ];
+    let asset_fields = [&input.large_image, &input.large_text, &input.large_url];
     if asset_fields.iter().any(|v| text(v).is_some()) {
         let mut assets = Assets::new();
         if let Some(v) = text(&input.large_image) {
@@ -108,12 +100,6 @@ fn build_activity(input: &SetActivityParams) -> Activity<'_> {
         }
         if let Some(v) = text(&input.large_url) {
             assets = assets.large_url(v);
-        }
-        if let Some(v) = text(&input.small_image) {
-            assets = assets.small_image(v);
-        }
-        if let Some(v) = text(&input.small_text) {
-            assets = assets.small_text(v);
         }
         activity = activity.assets(assets);
     }

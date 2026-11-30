@@ -6,6 +6,7 @@ import {
   openPage,
   startNavigation,
   toggleSettings,
+  viewBehindSettings,
 } from "./model.ts";
 
 const a = { id: "a" };
@@ -26,6 +27,14 @@ test("settings toggles back to where you were", () => {
   const inSettings = toggleSettings(onChannel);
   expect(inSettings.view).toBe("settings");
   expect(toggleSettings(inSettings).view).toBe(a);
+});
+
+test("the view behind settings is the one settings was opened from", () => {
+  const onChannel = openChannel(startNavigation(), a);
+  expect(viewBehindSettings(toggleSettings(onChannel))).toBe(a);
+  expect(viewBehindSettings(onChannel)).toBe(a);
+  const fromExplore = toggleSettings(openPage(onChannel, "explore"));
+  expect(viewBehindSettings(fromExplore)).toBe("explore");
 });
 
 test("leaving a page goes back from settings, then from Explore to the last channel", () => {

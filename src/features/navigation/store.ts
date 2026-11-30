@@ -11,6 +11,7 @@ import {
   type Page,
   startNavigation,
   toggleSettings as toggleNavigationSettings,
+  viewBehindSettings,
 } from "./model.ts";
 
 const [navigation, setNavigation] =
@@ -18,6 +19,8 @@ const [navigation, setNavigation] =
 
 export const activeView = () => navigation().view;
 export const lastChannel = () => navigation().last;
+export const focusedView = () => viewBehindSettings(navigation());
+export const focusedChannel = () => channelOf(focusedView());
 
 export const sameChannel = (a: User | null, b: User | null) =>
   (a?.id ?? null) === (b?.id ?? null);
