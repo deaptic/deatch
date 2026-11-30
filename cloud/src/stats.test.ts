@@ -3,7 +3,7 @@ import {
   queries,
   report,
   type Results,
-  sinceDay,
+  weekBefore,
   statsMessage,
 } from "./stats.ts";
 
@@ -18,9 +18,13 @@ const empty: Results = {
   settings: [],
 };
 
-test("counts back from today in whole days", () => {
-  expect(sinceDay(7, new Date("2026-12-08T10:00:00Z"))).toBe("2026-12-01");
-  expect(queries("2026-12-01").daily).toContain("blob4 >= '2026-12-01'");
+const week = { first: "2026-11-30", last: "2026-12-06" };
+
+test("the week ends two days back so late pings have arrived", () => {
+  expect(weekBefore(new Date("2026-12-08T06:00:00Z"))).toStrictEqual(week);
+  expect(queries(week).daily).toContain(
+    "blob4 >= '2026-11-30' AND blob4 <= '2026-12-06'",
+  );
 });
 
 test("a week of pings becomes a readable summary", () => {
@@ -41,8 +45,7 @@ test("a week of pings becomes a readable summary", () => {
       features: [{ metric: "chat.messages_sent", days: "12", times: "300" }],
       settings: [{ setting: "appearance.theme", value: "dark", people: "5" }],
     },
-    7,
-    "2026-12-01",
+    week,
   );
   expect(text).toContain("Daily users      10 · 14");
   expect(text).toContain("Streamers        3 a day on average");
@@ -54,7 +57,7 @@ test("a week of pings becomes a readable summary", () => {
 });
 
 test("no pings yet says so instead of failing", () => {
-  const text = report(empty, 7, "2026-12-01");
+  const text = report(empty, week);
   expect(text).toContain("Daily users      no data");
   expect(text).toContain("Versions         no data");
 });

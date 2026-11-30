@@ -5,6 +5,8 @@ export type Row = Record<string, string | number>;
 const DATASET = "deatch_usage";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TOP_ROWS = 10;
+const WEEK_DAYS = 7;
+const SETTLE_DAYS = 2;
 const MAX_CONTENT = 1990;
 
 const COUNTERS = Object.entries(METRICS)
@@ -12,11 +14,18 @@ const COUNTERS = Object.entries(METRICS)
   .map(([name]) => `'${name}'`)
   .join(", ");
 
-export const sinceDay = (days: number, now: Date): string =>
+export type Week = { first: string; last: string };
+
+const dayBefore = (days: number, now: Date): string =>
   new Date(now.getTime() - days * DAY_MS).toISOString().slice(0, 10);
 
-export function queries(since: string) {
-  const from = `FROM ${DATASET} WHERE blob4 >= '${since}' AND`;
+export const weekBefore = (now: Date): Week => ({
+  first: dayBefore(SETTLE_DAYS + WEEK_DAYS - 1, now),
+  last: dayBefore(SETTLE_DAYS, now),
+});
+
+export function queries(week: Week) {
+  const from = `FROM ${DATASET} WHERE blob4 >= '${week.first}' AND blob4 <= '${week.last}' AND`;
   const average = (metric: string) =>
     `SELECT SUM(_sample_interval * double1) / SUM(_sample_interval) AS value ${from} blob1 = '${metric}'`;
   const split = (blob: string) =>
@@ -65,11 +74,12 @@ function table(rows: Row[], columns: string[]): string[] {
   );
 }
 
-export function report(results: Results, days: number, since: string): string {
+export function report(results: Results, week: Week): string {
   const dailyUsers = results.daily.map((row) => numberOf(row.users));
   const usedDays = Math.max(dailyUsers.length, 1);
   return [
-    `Last ${days} days (since ${since})`,
+    `${week.first} to ${week.last}`,
+    "Status and version shares count days used, not people.",
     "",
     `Daily users      ${dailyUsers.length ? dailyUsers.join(" · ") : "no data"}`,
     `Streamers        ${rounded(valueOf(results.streamers) / usedDays)} a day on average`,

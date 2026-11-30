@@ -12,7 +12,7 @@ import {
   report,
   type Results,
   type Row,
-  sinceDay,
+  weekBefore,
   statsMessage,
 } from "./stats.ts";
 import { UPDATE_BUCKET_HEADER } from "../../src/shared/update.ts";
@@ -58,7 +58,6 @@ const LATEST_RELEASE =
   "https://github.com/deaptic/deatch/releases/latest/download/latest.json";
 const RELEASE_CACHE_S = 300;
 const CONFIG_CACHE_MS = 60_000;
-const STATS_DAYS = 7;
 
 const status = (code: number) => new Response(null, { status: code });
 
@@ -226,17 +225,13 @@ async function postStats(env: Env, now: Date): Promise<void> {
     return;
   }
   const token = env.ANALYTICS_TOKEN;
-  const since = sinceDay(STATS_DAYS, now);
+  const week = weekBefore(now);
   const entries = await Promise.all(
-    Object.entries(queries(since)).map(
+    Object.entries(queries(week)).map(
       async ([name, sql]) => [name, await query(env, token, sql)] as const,
     ),
   );
-  const text = report(
-    Object.fromEntries(entries) as Results,
-    STATS_DAYS,
-    since,
-  );
+  const text = report(Object.fromEntries(entries) as Results, week);
   outcome(await postToDiscord(env.STATS_WEBHOOK, statsMessage(text)));
 }
 

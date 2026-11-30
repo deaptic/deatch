@@ -79,8 +79,8 @@ per value to the `deatch_usage` Analytics Engine dataset: `blob1` metric,
 `blob4` day, `blob5` app version, `blob6` Windows, `blob7` language, `blob8`
 Twitch status, `blob9` months since install.
 
-Every Monday at 06:00 UTC the Worker posts a summary of the last 7 days to the
-Discord stats channel: daily users, streamers, stickiness, Twitch status,
+Every Monday at 06:00 UTC the Worker posts a summary of the 7 days ending two
+days earlier, so late pings have arrived, to the Discord stats channel: daily users, streamers, stickiness, Twitch status,
 versions, crashes, feature use and the most changed settings. The queries live
 in `cloud/src/stats.ts`; the schedule is `[triggers]` in `wrangler.toml`.
 
