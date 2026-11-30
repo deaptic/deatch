@@ -31,6 +31,7 @@ pub trait Feed: Send + 'static {
 pub enum Op<T> {
     Join(T),
     Leave(T),
+    Send(String),
 }
 
 pub struct Subscriptions<T>(UnboundedSender<Op<T>>);
@@ -149,6 +150,7 @@ async fn apply<F: Feed>(
                 send::<F>(write, Message::Text(F::leave(&topic).into())).await?;
             }
         }
+        Op::Send(text) => send::<F>(write, Message::Text(text.into())).await?,
     }
     Ok(())
 }

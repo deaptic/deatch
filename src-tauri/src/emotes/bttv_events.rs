@@ -40,6 +40,18 @@ impl Feed for Bttv {
     }
 }
 
+pub fn broadcast_me(broadcaster_id: &UserId, user_id: &UserId) -> String {
+    json!({
+        "name": "broadcast_me",
+        "data": {
+            "provider": "twitch",
+            "providerId": user_id,
+            "channel": format!("twitch:{broadcaster_id}"),
+        },
+    })
+    .to_string()
+}
+
 fn request(name: &str, broadcaster_id: &UserId) -> String {
     json!({ "name": name, "data": { "name": format!("twitch:{broadcaster_id}") } }).to_string()
 }
@@ -114,6 +126,10 @@ struct Lookup {
     emotes: Vec<BttvEmote>,
     #[serde(default)]
     badge: Option<ProBadge>,
+    #[serde(default, rename = "usernameEffect")]
+    name_effect: Option<String>,
+    #[serde(default, rename = "usernameFont")]
+    name_font: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -130,13 +146,16 @@ fn user(data: Value) -> Option<BttvUserUpdated> {
         Vec::new()
     };
     let badge_url = lookup.badge.and_then(|b| b.url);
-    if emotes.is_empty() && badge_url.is_none() {
+    let (name_effect, name_font) = (lookup.name_effect, lookup.name_font);
+    if emotes.is_empty() && badge_url.is_none() && name_effect.is_none() && name_font.is_none() {
         return None;
     }
     Some(BttvUserUpdated {
         user_id: lookup.provider_id,
         emotes,
         badge_url,
+        name_effect,
+        name_font,
     })
 }
 
@@ -148,7 +167,7 @@ fn logged<T>(parsed: serde_json::Result<T>) -> Option<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::{change, user};
+    use super::{broadcast_me, change, user};
     use serde_json::{json, Value};
 
     fn changed(name: &str, data: Value) -> Option<Value> {
@@ -205,6 +224,7 @@ mod tests {
             "pro": true,
             "emotes": [{ "id": "p1", "code": "MyPog", "animated": false }],
             "badge": { "url": "https://cdn.betterttv.net/badges/pro.svg", "startedAt": "2024-01-01" },
+            "usernameEffect": "glow",
         });
         assert_eq!(
             serde_json::to_value(user(pro).unwrap()).unwrap(),
@@ -212,10 +232,24 @@ mod tests {
                 "userId": "7",
                 "emotes": [{ "name": "MyPog", "url": "https://cdn.betterttv.net/emote/p1/1x", "overlay": false }],
                 "badgeUrl": "https://cdn.betterttv.net/badges/pro.svg",
+                "nameEffect": "glow",
+                "nameFont": null,
             })
         );
         let lapsed =
             json!({ "providerId": "7", "pro": false, "emotes": [{ "id": "p1", "code": "MyPog" }] });
         assert!(user(lapsed).is_none());
+    }
+
+    #[test]
+    fn announces_the_viewer_in_a_channel() {
+        let text = broadcast_me(&"1".into(), &"7".into());
+        assert_eq!(
+            serde_json::from_str::<Value>(&text).unwrap(),
+            json!({
+                "name": "broadcast_me",
+                "data": { "provider": "twitch", "providerId": "7", "channel": "twitch:1" },
+            })
+        );
     }
 }

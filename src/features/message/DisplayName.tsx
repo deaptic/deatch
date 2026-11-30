@@ -1,5 +1,6 @@
 import { feedUserShowDisplayName, nickname } from "../preferences/index.ts";
 import { knownChatterColor } from "../users/index.ts";
+import { nameStyle } from "../cosmetics/index.ts";
 import { nameColor } from "./nameColor.ts";
 import Text from "../../kit/Text.tsx";
 import { type UserActions, userLink, userLinkHover } from "./userLink.ts";
@@ -18,6 +19,8 @@ export default function DisplayName(props: Props) {
     feedUserShowDisplayName() === false ? props.login : props.displayName;
   const nicknamed = () => (props.userId ? nickname(props.userId) : undefined);
 
+  const style = () => (props.userId ? nameStyle(props.userId) : undefined);
+
   const known = () =>
     props.color || (props.userId ? knownChatterColor(props.userId) : "");
 
@@ -26,8 +29,11 @@ export default function DisplayName(props: Props) {
       data-name
       class={`font-semibold text-(--name) ${userLinkHover(props)} ${
         props.truncate ? "truncate min-w-0" : ""
-      }`}
-      style={{ "--name": nameColor(known()) }}
+      } ${style()?.class ?? ""}`}
+      style={{
+        "--name": nameColor(known()),
+        "--name-texture": style()?.texture,
+      }}
       data-tip={nicknamed() ? name() : undefined}
       {...userLink(
         () => ({

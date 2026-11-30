@@ -9,6 +9,7 @@ export default function InlineEmote(props: {
   url: string;
   name: string;
   stacked?: boolean;
+  effects?: string;
 }) {
   const scale = useContext(ImageScale);
   return (
@@ -20,7 +21,7 @@ export default function InlineEmote(props: {
       data-tip={props.name}
       data-emote
       decoding="async"
-      class={`${INLINE_EMOTE} cursor-pointer ${props.stacked ? "col-start-1 row-start-1" : ""}`}
+      class={`${INLINE_EMOTE} cursor-pointer ${props.stacked ? "col-start-1 row-start-1" : ""} ${props.effects ?? ""}`}
     />
   );
 }

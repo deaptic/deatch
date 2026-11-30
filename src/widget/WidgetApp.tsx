@@ -4,8 +4,12 @@ import * as clock from "../shared/clock.ts";
 import { appearance } from "../features/appearance/index.ts";
 import { type FeedMessage, getEntryId } from "../features/feed/index.ts";
 import { users } from "../features/users/index.ts";
+import { rememberBttvUser } from "../features/cosmetics/index.ts";
+import { addListedBadges } from "../features/badges/index.ts";
 import {
   setAppearanceTheme,
+  setBetterTtv,
+  setProviderEmotes,
   setFeedUserOverrideNameColor,
 } from "../features/preferences/index.ts";
 import {
@@ -26,7 +30,13 @@ type Assets = Omit<Extract<Frame, { topic: "assets" }>, "topic">;
 const GROUP_SPACING = 8;
 const THEME = "dark";
 const PERCENT = 100;
-const NO_ASSETS: Assets = { emotes: {}, cheermotes: {}, badges: {}, me: null };
+const NO_ASSETS: Assets = {
+  emotes: {},
+  cheermotes: {},
+  badges: {},
+  me: null,
+  bttvEmotes: true,
+};
 
 export default function WidgetApp(props: {
   socketUrl: string;
@@ -48,15 +58,20 @@ export default function WidgetApp(props: {
       case "style":
         return setStyle(frame);
       case "assets":
+        setProviderEmotes("betterTtv", frame.bttvEmotes);
         return setAssets(frame);
       case "entries":
         if (props.preview) return;
         users.set(frame.users);
+        for (const bttvUser of frame.bttv.users) rememberBttvUser(bttvUser);
+        addListedBadges(frame.bttv.badges);
         return showRows(toRows(frame.entries));
     }
   }
 
   onMount(() => {
+    setBetterTtv("badges", true);
+    setBetterTtv("nameEffects", true);
     const stopClock = clock.start();
     const disconnect = connect(props.socketUrl, {
       frame: apply,

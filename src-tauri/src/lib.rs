@@ -157,6 +157,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             emotes::commands::bttv_get_badges,
             emotes::commands::bttv_join_channel,
             emotes::commands::bttv_leave_channel,
+            emotes::commands::bttv_broadcast_me,
             history::commands::get_recent_messages,
             link::commands::link_set_muted,
             link::commands::link_focus,

@@ -6,6 +6,7 @@ import { previews } from "../previews/index.ts";
 import Cheermote from "./Cheermote.tsx";
 import InlineEmote from "./InlineEmote.tsx";
 import type { Piece } from "./pieces.ts";
+import { modifierClasses } from "./modifiers.ts";
 import { type UserActions, userLink, userLinkHover } from "./userLink.ts";
 
 export type MessagePartContext = UserActions & {
@@ -27,28 +28,38 @@ export default function MessagePart(
           {piece.url}
         </TextLink>
       );
-    case "emote":
+    case "emote": {
+      const effects = modifierClasses(piece.modifiers);
       return (
         <Show
-          when={piece.overlays.length}
+          when={piece.overlays.length || piece.modifiers.length}
           fallback={
             <InlineEmote url={piece.emote.url} name={piece.emote.name} />
           }
         >
-          <span class="inline-grid place-items-center align-middle">
+          <span
+            class={`inline-grid place-items-center align-middle ${effects.frame}`}
+          >
             <InlineEmote
               url={piece.emote.url}
               name={piece.emote.name}
+              effects={effects.image}
               stacked
             />
             <For each={piece.overlays}>
               {(overlay) => (
-                <InlineEmote url={overlay.url} name={overlay.name} stacked />
+                <InlineEmote
+                  url={overlay.url}
+                  name={overlay.name}
+                  effects={effects.image}
+                  stacked
+                />
               )}
             </For>
           </span>
         </Show>
       );
+    }
     case "fragment":
       return <FragmentPart frag={piece.frag} {...props} />;
   }

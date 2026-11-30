@@ -1,6 +1,6 @@
 use super::dto::{ChannelResult, EmoteEntry, ExternalBadge};
 use super::{bttv, ffz, seventv};
-use super::{BroadcasterLoginParams, EmoteSetParams};
+use super::{bttv_events, BroadcastMeParams, BroadcasterLoginParams, EmoteSetParams};
 use crate::platform::error::Result;
 use crate::platform::subscriptions::{Op, Subscriptions};
 use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
@@ -94,4 +94,16 @@ pub fn bttv_leave_channel(
     params: BroadcasterParams,
 ) -> Result<()> {
     state.request(Op::Leave(params.broadcaster_id))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn bttv_broadcast_me(
+    state: State<Subscriptions<UserId>>,
+    params: BroadcastMeParams,
+) -> Result<()> {
+    state.request(Op::Send(bttv_events::broadcast_me(
+        &params.broadcaster_id,
+        &params.user_id,
+    )))
 }

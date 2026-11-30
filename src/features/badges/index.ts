@@ -6,4 +6,4 @@ export {
   resetChannelCache,
 } from "./store.ts";
 export { sharedChatBadges } from "./sharedChatBadges.ts";
-export { externalBadges } from "./external.ts";
+export { addListedBadges, externalBadges, listedBadge } from "./external.ts";

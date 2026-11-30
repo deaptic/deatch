@@ -6,10 +6,7 @@ import * as events from "./events.ts";
 import * as load from "./load.ts";
 import * as sevenTv from "./sevenTv.ts";
 import { clearChannelEmotes } from "./store.ts";
-import {
-  bttvJoinChannel,
-  bttvLeaveChannel,
-} from "../../platform/emotes/bttvEvents.ts";
+import * as bttvPresence from "./bttvPresence.ts";
 
 function followSelectedChannel(): () => void {
   return createRoot((dispose) => {
@@ -26,16 +23,17 @@ function followSelectedChannel(): () => void {
 export function start(): () => void {
   const stops = [
     load.start(),
+    bttvPresence.start(),
     events.start(),
     cheermotes.start(),
     channels.onChannel({
       join: (id) => {
         void sevenTv.subscribe(id);
-        bttvJoinChannel({ broadcasterId: id }).catch(() => {});
+        bttvPresence.join(id);
       },
       leave: (id) => {
         sevenTv.unsubscribe(id);
-        bttvLeaveChannel({ broadcasterId: id }).catch(() => {});
+        bttvPresence.leave(id);
         load.forgetChannel(id);
       },
     }),

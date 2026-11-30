@@ -12,7 +12,7 @@ test("overlay emotes stack on the emote before them", () => {
     messagePieces(text("hi Pog RainTime  TopHat ok"), emotes),
   ).toStrictEqual([
     { kind: "text", text: "hi " },
-    { kind: "emote", emote: POG, overlays: [RAIN, HAT] },
+    { kind: "emote", emote: POG, overlays: [RAIN, HAT], modifiers: [] },
     { kind: "text", text: " ok" },
   ]);
 });
@@ -32,11 +32,30 @@ test("an overlay stacks on a Twitch emote from another fragment", () => {
 
 test("an overlay with nothing under it shows on its own", () => {
   expect(messagePieces(text("RainTime"), emotes)).toStrictEqual([
-    { kind: "emote", emote: RAIN, overlays: [] },
+    { kind: "emote", emote: RAIN, overlays: [], modifiers: [] },
   ]);
   expect(messagePieces(text("Pog hi RainTime"), emotes)).toStrictEqual([
-    { kind: "emote", emote: POG, overlays: [] },
+    { kind: "emote", emote: POG, overlays: [], modifiers: [] },
     { kind: "text", text: " hi " },
-    { kind: "emote", emote: RAIN, overlays: [] },
+    { kind: "emote", emote: RAIN, overlays: [], modifiers: [] },
+  ]);
+});
+
+test("modifiers attach to the emote after them", () => {
+  expect(messagePieces(text("hi w! h! Pog ok"), emotes, true)).toStrictEqual([
+    { kind: "text", text: "hi " },
+    { kind: "emote", emote: POG, overlays: [], modifiers: ["w!", "h!"] },
+    { kind: "text", text: " ok" },
+  ]);
+});
+
+test("a modifier with no emote after it stays as text", () => {
+  expect(messagePieces(text("w! hi Pog"), emotes, true)).toStrictEqual([
+    { kind: "text", text: "w! hi " },
+    { kind: "emote", emote: POG, overlays: [], modifiers: [] },
+  ]);
+  expect(messagePieces(text("w! Pog"), emotes)).toStrictEqual([
+    { kind: "text", text: "w! " },
+    { kind: "emote", emote: POG, overlays: [], modifiers: [] },
   ]);
 });

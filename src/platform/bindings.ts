@@ -171,6 +171,7 @@ export const commands = {
 	bttvGetBadges: () => __TAURI_INVOKE<ExternalBadge[]>("bttv_get_badges"),
 	bttvJoinChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_join_channel", { params }),
 	bttvLeaveChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_leave_channel", { params }),
+	bttvBroadcastMe: (params: BroadcastMeParams) => __TAURI_INVOKE<null>("bttv_broadcast_me", { params }),
 	getRecentMessages: (params: GetRecentMessagesParams) => __TAURI_INVOKE<RecentHistory>("get_recent_messages", { params }),
 	linkSetMuted: (params: SetMutedParams) => __TAURI_INVOKE<null>("link_set_muted", { params }),
 	linkFocus: (params: LinkChannelParams) => __TAURI_INVOKE<null>("link_focus", { params }),
@@ -320,6 +321,11 @@ export type BlockedTerm = {
 	text: string,
 };
 
+export type BroadcastMeParams = {
+	broadcasterId: UserId,
+	userId: UserId,
+};
+
 export type BroadcasterLoginParams = {
 	broadcasterLogin: string,
 };
@@ -353,6 +359,8 @@ export type BttvUserUpdated = {
 	userId: UserId,
 	emotes: EmoteEntry[],
 	badgeUrl: string | null,
+	nameEffect: string | null,
+	nameFont: string | null,
 };
 
 export type Button = {

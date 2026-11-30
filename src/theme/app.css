@@ -136,3 +136,155 @@
       calc(c * var(--tint-tile-chroma)) h
   );
 }
+
+@theme {
+  --animate-emote-party: emote-party 1.5s linear infinite;
+  --animate-emote-shake: emote-shake 500ms step-start infinite;
+
+  @keyframes emote-party {
+    from {
+      filter: sepia(0.5) hue-rotate(0deg) saturate(2.5);
+    }
+    to {
+      filter: sepia(0.5) hue-rotate(360deg) saturate(2.5);
+    }
+  }
+
+  @keyframes emote-shake {
+    0% {
+      translate: 0 1px;
+    }
+    20% {
+      translate: 2px 0;
+    }
+    40% {
+      translate: 1px -2px;
+    }
+    60% {
+      translate: -2px 1px;
+    }
+    80% {
+      translate: 0 -1px;
+    }
+  }
+}
+
+@utility emote-wide {
+  width: calc(var(--spacing-feed-emote) * 4);
+  max-width: none;
+  object-fit: fill;
+}
+
+@utility emote-flip-x {
+  --emote-flip-x: -1;
+  scale: var(--emote-flip-x) var(--emote-flip-y, 1);
+}
+
+@utility emote-flip-y {
+  --emote-flip-y: -1;
+  scale: var(--emote-flip-x, 1) var(--emote-flip-y);
+}
+
+@utility emote-rotate-left {
+  rotate: -90deg;
+}
+
+@utility emote-rotate-right {
+  rotate: 90deg;
+}
+
+@utility emote-cursed {
+  filter: grayscale(1) brightness(0.7) contrast(2.5);
+}
+
+@utility emote-party {
+  animation: var(--animate-emote-party);
+}
+
+@utility emote-shake {
+  animation: var(--animate-emote-shake);
+}
+
+@utility emote-party-shake {
+  animation: var(--animate-emote-party), var(--animate-emote-shake);
+}
+
+@utility emote-zero-space {
+  margin-left: calc(var(--spacing-feed-badge-gap) * -2);
+}
+
+@theme {
+  --text-shadow-name-glow: 0 0 20px
+    color-mix(in srgb, currentColor 80%, transparent);
+  --drop-shadow-name-outline: 0 1px 0 oklch(0 0 0 / 0.6);
+  --animate-name-flare: name-flare 8s linear infinite;
+  --animate-name-texture: name-texture 16s linear infinite;
+  --font-name-formal:
+    "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
+  --font-name-typewriter: "Courier New", Courier, "Liberation Mono", monospace;
+  --font-name-comic:
+    "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", sans-serif;
+
+  @keyframes name-flare {
+    from {
+      background-position:
+        200% center,
+        center;
+    }
+    50%,
+    to {
+      background-position:
+        -200% center,
+        center;
+    }
+  }
+
+  @keyframes name-texture {
+    to {
+      background-position: -96px -96px;
+    }
+  }
+}
+
+@utility name-glow {
+  text-shadow: var(--text-shadow-name-glow);
+}
+
+@utility name-flare {
+  background-image:
+    linear-gradient(
+      75deg,
+      transparent 40%,
+      color-mix(in srgb, currentColor 20%, white) 50%,
+      transparent 60%
+    ),
+    linear-gradient(currentColor, currentColor);
+  background-size:
+    200% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: var(--animate-name-flare);
+}
+
+@utility name-texture {
+  background-image: var(--name-texture);
+  background-size: 96px 96px;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(var(--drop-shadow-name-outline));
+  animation: var(--animate-name-texture);
+}
+
+@utility name-font-formal {
+  font-family: var(--font-name-formal);
+}
+
+@utility name-font-typewriter {
+  font-family: var(--font-name-typewriter);
+}
+
+@utility name-font-comic {
+  font-family: var(--font-name-comic);
+}

@@ -10,6 +10,7 @@ import * as clock from "../shared/clock.ts";
 import { theme } from "../features/appearance/index.ts";
 import * as emotes from "../features/emotes/index.ts";
 import * as badges from "../features/badges/index.ts";
+import * as cosmetics from "../features/cosmetics/index.ts";
 import * as composer from "../features/composer/index.ts";
 import { view } from "../features/navigation/index.ts";
 import * as activity from "../features/activity/index.ts";
@@ -57,6 +58,7 @@ export function createServices(): void {
       clock.start(),
       emotes.start(),
       badges.start(),
+      cosmetics.start(),
       composer.start(),
       exit.start(),
       discord.start(),

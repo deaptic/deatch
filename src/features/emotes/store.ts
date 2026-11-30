@@ -15,7 +15,8 @@ import {
   usableIn,
 } from "./emoteSections.ts";
 import { isShown } from "./emoteSource.ts";
-import { knownUser } from "../users/index.ts";
+import { knownUser, user } from "../users/index.ts";
+import { personalEmotes } from "./personal.ts";
 import { providerEmotes } from "../preferences/index.ts";
 import type { ExternalProvider } from "../../shared/externalProviders.ts";
 
@@ -94,7 +95,10 @@ export function computeGlobalSections(
 }
 
 export function typeableEmotes(): Record<string, TypeableEmote> {
+  const own = user();
+  const personal = own ? personalEmotes(own.id) : undefined;
   return firstByName([
+    ["BetterTTV", Object.values(personal ?? {})],
     ["7TV", sevenTvChannel()],
     ["BetterTTV", bttvChannel()],
     ["FrankerFaceZ", ffzChannel()],

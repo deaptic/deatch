@@ -44,4 +44,6 @@ pub struct BttvUserUpdated {
     pub user_id: UserId,
     pub emotes: Vec<EmoteEntry>,
     pub badge_url: Option<String>,
+    pub name_effect: Option<String>,
+    pub name_font: Option<String>,
 }

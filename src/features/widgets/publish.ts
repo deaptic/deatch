@@ -6,15 +6,25 @@ import {
   cheermotes,
   emoteMapFor,
 } from "../emotes/index.ts";
-import { badgeMapFor } from "../badges/index.ts";
+import { badgeMapFor, listedBadge } from "../badges/index.ts";
+import { bttvUser } from "../cosmetics/index.ts";
 import { type FeedEntry, feeds } from "../feed/index.ts";
 import { isBlocked } from "../blocks/index.ts";
-import { providerEmotes, savedWidgets } from "../preferences/index.ts";
+import {
+  betterTtv,
+  providerEmotes,
+  savedWidgets,
+} from "../preferences/index.ts";
 import { EXTERNAL_PROVIDERS } from "../../shared/externalProviders.ts";
 import { knownUser, user, users } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
 import type { Frame } from "./frames.ts";
-import { chatterIds, streamEntries } from "./model.ts";
+import {
+  type BttvShown,
+  bttvForWidget,
+  chatterIds,
+  streamEntries,
+} from "./model.ts";
 
 const FLUSH_MS = 100;
 
@@ -24,6 +34,21 @@ const notBlocked = (entry: FeedEntry) =>
 function pictured(ids: string[]): User[] {
   users.get(ids).catch(() => {});
   return ids.map(knownUser).filter((u): u is User => !!u);
+}
+
+function bttvExtras(ids: string[]) {
+  const shown: BttvShown = {
+    emotes: providerEmotes("betterTtv"),
+    badges: betterTtv("badges"),
+    nameEffects: betterTtv("nameEffects"),
+  };
+  return {
+    users: ids.flatMap((id) => {
+      const found = bttvUser(id);
+      return found ? [bttvForWidget(found, shown)] : [];
+    }),
+    badges: shown.badges ? ids.flatMap((id) => listedBadge(id) ?? []) : [],
+  };
 }
 
 export function start(): () => void {
@@ -94,6 +119,7 @@ export function start(): () => void {
         cheermotes: own ? cheermotes.forChannel(own) : {},
         badges: ownBadges() ?? {},
         me: me(),
+        bttvEmotes: providerEmotes("betterTtv"),
       }));
     });
     createEffect(() => {
@@ -101,10 +127,12 @@ export function start(): () => void {
       const visible = (own && feeds[own]?.messages.filter(notBlocked)) || [];
       for (const w of savedWidgets()) {
         const shown = streamEntries(visible, w.style);
+        const ids = chatterIds(shown);
         publish(w.id, {
           topic: "entries",
           entries: shown,
-          users: w.style.showAvatars ? pictured(chatterIds(shown)) : [],
+          users: w.style.showAvatars ? pictured(ids) : [],
+          bttv: bttvExtras(ids),
         });
       }
     });

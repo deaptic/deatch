@@ -1,4 +1,5 @@
 import type { FeedEntry, FeedMessage } from "../feed/index.ts";
+import type { BttvUserUpdated } from "../../shared/types/index.ts";
 
 function plain(message: FeedMessage): FeedMessage {
   return {
@@ -108,4 +109,23 @@ export function arrange<T extends Keyed, S>(
     return [row];
   });
   return { rows, leaving: spots };
+}
+
+export type BttvShown = {
+  emotes: boolean;
+  badges: boolean;
+  nameEffects: boolean;
+};
+
+export function bttvForWidget(
+  user: BttvUserUpdated,
+  shown: BttvShown,
+): BttvUserUpdated {
+  return {
+    userId: user.userId,
+    emotes: shown.emotes ? user.emotes : [],
+    badgeUrl: shown.badges ? user.badgeUrl : null,
+    nameEffect: shown.nameEffects ? user.nameEffect : null,
+    nameFont: shown.nameEffects ? user.nameFont : null,
+  };
 }
