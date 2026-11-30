@@ -2,6 +2,7 @@ import { createSignal, For, onMount, Show } from "solid-js";
 import { t, tRich } from "../../shared/i18n/index.ts";
 import { getBan } from "../../platform/twitch/moderation.ts";
 import * as activity from "../activity/index.ts";
+import { hasPermission } from "../permissions/index.ts";
 import * as clock from "../../shared/clock.ts";
 import { formatElapsed } from "../../shared/format/duration.ts";
 import type {
@@ -61,14 +62,15 @@ function RequestCard(props: { broadcasterId: string; request: UnbanRequest }) {
   const [note, setNote] = createSignal("");
   const [pending, setPending] = createSignal<UnbanDecision | null>(null);
 
-  onMount(() =>
+  onMount(() => {
+    if (!hasPermission(props.broadcasterId, "viewBans")) return;
     getBan({
       broadcasterId: props.broadcasterId,
       userId: props.request.user.id,
     })
       .then(setBan)
-      .catch(() => {}),
-  );
+      .catch(() => {});
+  });
 
   function decide(decision: UnbanDecision) {
     setPending(decision);
