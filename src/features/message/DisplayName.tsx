@@ -28,7 +28,7 @@ export default function DisplayName(props: Props) {
         props.truncate ? "truncate min-w-0" : ""
       }`}
       style={{ "--name": nameColor(known()) }}
-      data-tip={nicknamed() && name()}
+      data-tip={nicknamed() ? name() : undefined}
       {...userLink(
         () => ({
           id: props.userId,
