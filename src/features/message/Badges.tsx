@@ -5,8 +5,11 @@ import { t } from "../../shared/i18n/index.ts";
 import Text from "../../kit/Text.tsx";
 import { feedBadges, feedShowBadges } from "../preferences/index.ts";
 import type { BadgeMap } from "../feed/index.ts";
+import { externalBadges } from "../badges/index.ts";
 
 type Badge = { set_id: string; id: string; info?: string };
+
+type Item = { url: string; title: string; info?: string };
 
 export type BadgePlacement = "before" | "after" | "alone";
 
@@ -19,6 +22,7 @@ const PLACEMENTS: Record<BadgePlacement, string> = {
 type Props = {
   badges: Badge[];
   channelBadges: BadgeMap;
+  userId?: string;
   placement?: BadgePlacement;
   newAccount?: string;
   children?: JSX.Element;
@@ -39,15 +43,18 @@ function Tile(props: { tip: string; label?: string; children: JSX.Element }) {
 
 export default function Badges(props: Props) {
   const lead = children(() => props.children);
+  const twitchItems = (): Item[] =>
+    props.badges.flatMap((b) => {
+      if (feedBadges()[badgeCategoryFor(b.set_id)].show === false) return [];
+      const badge = props.channelBadges[`${b.set_id}/${b.id}`];
+      return badge ? [{ ...badge, info: b.info }] : [];
+    });
+  const externalItems = (): Item[] =>
+    props.userId
+      ? externalBadges(props.userId).map(({ url, title }) => ({ url, title }))
+      : [];
   const items = () =>
-    !feedShowBadges()
-      ? []
-      : props.badges.flatMap((b) => {
-          if (feedBadges()[badgeCategoryFor(b.set_id)].show === false)
-            return [];
-          const badge = props.channelBadges[`${b.set_id}/${b.id}`];
-          return badge ? [{ ...badge, info: b.info }] : [];
-        });
+    feedShowBadges() ? [...twitchItems(), ...externalItems()] : [];
 
   return (
     <Show when={lead() || props.newAccount || items().length > 0}>

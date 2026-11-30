@@ -170,6 +170,7 @@ export default function Header(props: Props) {
             <Badges
               badges={latestBadges()}
               channelBadges={channelBadges()}
+              userId={props.chatterId}
               placement="alone"
             />
           </div>

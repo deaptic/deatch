@@ -1,4 +1,4 @@
-use crate::twitch::client::ids::SevenTvEmoteSetId;
+use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -28,6 +28,37 @@ pub(super) struct BttvChannelResponse {
     pub(super) channel_emotes: Vec<BttvEmote>,
     #[serde(rename = "sharedEmotes", default)]
     pub(super) shared_emotes: Vec<BttvEmote>,
+}
+
+#[derive(Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ExternalBadge {
+    pub user_id: UserId,
+    pub title: String,
+    pub url: String,
+}
+
+#[derive(Deserialize)]
+pub(super) struct BttvBadgedUser {
+    #[serde(rename = "providerId")]
+    provider_id: UserId,
+    badge: BttvBadge,
+}
+
+#[derive(Deserialize)]
+struct BttvBadge {
+    description: String,
+    svg: String,
+}
+
+impl From<BttvBadgedUser> for ExternalBadge {
+    fn from(u: BttvBadgedUser) -> Self {
+        Self {
+            user_id: u.provider_id,
+            title: u.badge.description,
+            url: u.badge.svg,
+        }
+    }
 }
 
 pub(super) fn bttv_url(id: &str) -> String {
@@ -156,7 +187,10 @@ impl From<StvChannelResponse> for ChannelResult {
 
 #[cfg(test)]
 mod tests {
-    use super::{BttvEmote, ChannelResult, EmoteEntry, FfzResponse, StvChannelResponse};
+    use super::{
+        BttvBadgedUser, BttvEmote, ChannelResult, EmoteEntry, ExternalBadge, FfzResponse,
+        StvChannelResponse,
+    };
 
     #[test]
     fn missing_ffz_room_body_parses_as_no_emotes() {
@@ -177,6 +211,16 @@ mod tests {
             assert!(result.emotes.is_empty());
             assert_eq!(result.emote_set_id.unwrap().as_str(), "s1");
         }
+    }
+
+    #[test]
+    fn bttv_badges_keep_the_twitch_id_title_and_image() {
+        let body = r#"[{"id":"x","name":"viewer1","providerId":"123","badge":{"type":4,"description":"BetterTTV Translator","svg":"https://cdn.betterttv.net/badges/translator.svg"}}]"#;
+        let users: Vec<BttvBadgedUser> = serde_json::from_str(body).unwrap();
+        let badge = ExternalBadge::from(users.into_iter().next().unwrap());
+        assert_eq!(badge.user_id.as_str(), "123");
+        assert_eq!(badge.title, "BetterTTV Translator");
+        assert!(badge.url.ends_with("translator.svg"));
     }
 
     #[test]

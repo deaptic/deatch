@@ -168,6 +168,7 @@ export const commands = {
 	seventvGetChannelEmotes: (params: BroadcasterParams) => __TAURI_INVOKE<ChannelResult>("seventv_get_channel_emotes", { params }),
 	seventvSubscribeEmoteSet: (params: EmoteSetParams) => __TAURI_INVOKE<null>("seventv_subscribe_emote_set", { params }),
 	seventvUnsubscribeEmoteSet: (params: EmoteSetParams) => __TAURI_INVOKE<null>("seventv_unsubscribe_emote_set", { params }),
+	bttvGetBadges: () => __TAURI_INVOKE<ExternalBadge[]>("bttv_get_badges"),
 	bttvJoinChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_join_channel", { params }),
 	bttvLeaveChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_leave_channel", { params }),
 	getRecentMessages: (params: GetRecentMessagesParams) => __TAURI_INVOKE<RecentHistory>("get_recent_messages", { params }),
@@ -614,6 +615,12 @@ export type EventSubStats = {
 	waiting: number,
 	capped: number,
 	rejected: number,
+};
+
+export type ExternalBadge = {
+	userId: UserId,
+	title: string,
+	url: string,
 };
 
 export type FeedbackKind = "bug" | "feature" | "other";

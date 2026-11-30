@@ -153,6 +153,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             emotes::commands::seventv_get_channel_emotes,
             emotes::commands::seventv_subscribe_emote_set,
             emotes::commands::seventv_unsubscribe_emote_set,
+            emotes::commands::bttv_get_badges,
             emotes::commands::bttv_join_channel,
             emotes::commands::bttv_leave_channel,
             history::commands::get_recent_messages,

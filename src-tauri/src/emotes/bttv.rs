@@ -1,4 +1,4 @@
-use super::dto::{BttvChannelResponse, BttvEmote, EmoteEntry};
+use super::dto::{BttvBadgedUser, BttvChannelResponse, BttvEmote, EmoteEntry, ExternalBadge};
 use crate::platform::error::Result;
 use crate::platform::http::{get_json, url};
 use crate::twitch::client::ids::UserId;
@@ -27,4 +27,10 @@ pub async fn get_channel_emotes(
         .chain(response.shared_emotes)
         .map(EmoteEntry::from)
         .collect())
+}
+
+pub async fn get_badges(http: &reqwest::Client) -> Result<Vec<ExternalBadge>> {
+    let users: Vec<BttvBadgedUser> =
+        get_json(http, "https://api.betterttv.net/3/cached/badges/twitch").await?;
+    Ok(users.into_iter().map(ExternalBadge::from).collect())
 }

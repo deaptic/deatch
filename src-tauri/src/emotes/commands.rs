@@ -1,4 +1,4 @@
-use super::dto::{ChannelResult, EmoteEntry};
+use super::dto::{ChannelResult, EmoteEntry, ExternalBadge};
 use super::{bttv, ffz, seventv};
 use super::{BroadcasterLoginParams, EmoteSetParams};
 use crate::platform::error::Result;
@@ -20,6 +20,12 @@ pub async fn bttv_get_channel_emotes(
     params: BroadcasterParams,
 ) -> Result<Vec<EmoteEntry>> {
     bttv::get_channel_emotes(&http, params.broadcaster_id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn bttv_get_badges(http: State<'_, reqwest::Client>) -> Result<Vec<ExternalBadge>> {
+    bttv::get_badges(&http).await
 }
 
 #[tauri::command]

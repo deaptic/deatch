@@ -95,6 +95,7 @@ export default function Message(props: Props) {
     <Badges
       badges={props.showBadges !== false ? details.chatterBadges(item) : []}
       channelBadges={details.badgeMap(item, props.badges)}
+      userId={props.showBadges !== false ? item.chatter_user_id : undefined}
       placement={placement}
       newAccount={newAccountTip()}
     >
@@ -109,7 +110,7 @@ export default function Message(props: Props) {
       login={item.chatter_login}
       displayName={item.chatter_name}
       color={item.color}
-      userId={item.chatter_user_id}
+      userId={props.showBadges !== false ? item.chatter_user_id : undefined}
       onShowUserCard={props.onShowUserCard}
       onUserContextMenu={props.onUserContextMenu}
     />
