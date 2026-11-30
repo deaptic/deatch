@@ -112,11 +112,9 @@ export default function RewardsPanel(props: Props) {
         reward.input ? text().trim() : null,
       );
       if (error !== null && error !== "TIMEOUT") {
+        console.warn(`Reward redemption failed for ${reward.title}: ${error}`);
         throw new Error(
-          t("COMPOSER_REWARD_FAILED_ERROR", {
-            title: reward.title,
-            code: error,
-          }),
+          t("COMPOSER_REWARD_FAILED_ERROR", { title: reward.title }),
         );
       }
     },

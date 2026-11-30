@@ -2,17 +2,17 @@ import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import Field from "../../../kit/Field.tsx";
 import Suggestions, { type SuggestionsApi } from "../../../kit/Suggestions.tsx";
 import { fieldFrom } from "../../../shared/solid/createListbox.ts";
-import { methodQueryAt } from "../template.ts";
+import { variableQueryAt } from "../template.ts";
 import {
-  METHODS,
-  methodSyntax,
+  VARIABLES,
+  variableSyntax,
   templateProblems,
-  type TriggerMethod,
-} from "../methods.ts";
+  type TriggerVariable,
+} from "../variables.ts";
 import { t } from "../../../shared/i18n/index.ts";
 import Text from "../../../kit/Text.tsx";
 
-export type Insert = (method: TriggerMethod) => void;
+export type Insert = (variable: TriggerVariable) => void;
 
 export type Targeting = {
   onActivate: (insert: Insert) => void;
@@ -25,8 +25,8 @@ type Props = Targeting & {
   onChange: (value: string) => void;
 };
 
-const inserted = (method: TriggerMethod) =>
-  method.arg === "required" ? methodSyntax(method) : `{${method.name}}`;
+const inserted = (variable: TriggerVariable) =>
+  variable.arg === "required" ? variableSyntax(variable) : `{${variable.name}}`;
 
 export default function ResponseField(props: Props) {
   let input: HTMLInputElement | undefined;
@@ -36,10 +36,10 @@ export default function ResponseField(props: Props) {
   const listField = fieldFrom(() => api()?.field);
 
   const query = () =>
-    dismissed() ? null : methodQueryAt(props.value, caret());
+    dismissed() ? null : variableQueryAt(props.value, caret());
   const matching = createMemo(() => {
     const q = query();
-    return q ? METHODS.filter((m) => m.name.startsWith(q.query)) : [];
+    return q ? VARIABLES.filter((m) => m.name.startsWith(q.query)) : [];
   });
   const found = createMemo(() => templateProblems(props.value));
 
@@ -58,14 +58,14 @@ export default function ResponseField(props: Props) {
     });
   }
 
-  function pick(method: TriggerMethod) {
+  function pick(variable: TriggerVariable) {
     const q = query();
-    if (q) replace(q.start, caret(), inserted(method));
+    if (q) replace(q.start, caret(), inserted(variable));
   }
 
-  const insertAtCaret: Insert = (method) => {
+  const insertAtCaret: Insert = (variable) => {
     setDismissed(true);
-    replace(caret(), caret(), inserted(method));
+    replace(caret(), caret(), inserted(variable));
   };
   onCleanup(() => props.onRelease(insertAtCaret));
 
@@ -82,7 +82,7 @@ export default function ResponseField(props: Props) {
             renderItem={(m) => (
               <span class="flex items-baseline gap-2 min-w-0">
                 <Text bold tone="primary">
-                  {methodSyntax(m)}
+                  {variableSyntax(m)}
                 </Text>
                 <Text truncate size="sm" tone="soft">
                   {t(m.description)}

@@ -1,4 +1,4 @@
-import { type MethodSpec, parse, problems } from "./template.ts";
+import { type VariableSpec, parse, problems } from "./template.ts";
 import type { UserRef } from "../../shared/types/index.ts";
 import type { MessageKey } from "../../shared/i18n/index.ts";
 
@@ -10,17 +10,17 @@ export type TriggerContext = {
   count: number;
 };
 
-type MethodResolve = (
+type VariableResolve = (
   ctx: TriggerContext,
   arg: string | null,
 ) => Promise<string>;
 
 export type Resolve = (name: string, arg: string | null) => Promise<string>;
 
-export type TriggerMethod = MethodSpec & {
+export type TriggerVariable = VariableSpec & {
   argHint?: string;
   description: MessageKey;
-  resolve: MethodResolve;
+  resolve: VariableResolve;
 };
 
 const RANGE = /^(-?\d+)-(-?\d+)$/;
@@ -46,21 +46,21 @@ function randomIn(arg: string | null): string {
 }
 
 const sync =
-  (fn: (ctx: TriggerContext, arg: string | null) => string): MethodResolve =>
+  (fn: (ctx: TriggerContext, arg: string | null) => string): VariableResolve =>
   (ctx, arg) =>
     Promise.resolve(fn(ctx, arg));
 
-export const METHODS: readonly TriggerMethod[] = [
+export const VARIABLES: readonly TriggerVariable[] = [
   {
     name: "user",
     arg: "none",
-    description: "SETTINGS_TRIGGERS_METHOD_USER_DESCRIPTION",
+    description: "SETTINGS_TRIGGERS_VARIABLE_USER_DESCRIPTION",
     resolve: sync((ctx) => ctx.sender.displayName),
   },
   {
     name: "target",
     arg: "none",
-    description: "SETTINGS_TRIGGERS_METHOD_TARGET_DESCRIPTION",
+    description: "SETTINGS_TRIGGERS_VARIABLE_TARGET_DESCRIPTION",
     resolve: sync((ctx) => typedTarget(ctx.args) ?? ctx.sender.displayName),
   },
   {
@@ -68,7 +68,7 @@ export const METHODS: readonly TriggerMethod[] = [
     arg: "optional",
     argHint: "1",
     validArg: (arg) => POSITION.test(arg),
-    description: "SETTINGS_TRIGGERS_METHOD_ARGS_DESCRIPTION",
+    description: "SETTINGS_TRIGGERS_VARIABLE_ARGS_DESCRIPTION",
     resolve: sync((ctx, arg) =>
       arg === null ? ctx.args : (words(ctx.args)[Number(arg) - 1] ?? ""),
     ),
@@ -76,13 +76,13 @@ export const METHODS: readonly TriggerMethod[] = [
   {
     name: "channel",
     arg: "none",
-    description: "SETTINGS_TRIGGERS_METHOD_CHANNEL_DESCRIPTION",
+    description: "SETTINGS_TRIGGERS_VARIABLE_CHANNEL_DESCRIPTION",
     resolve: sync((ctx) => ctx.channelName),
   },
   {
     name: "count",
     arg: "none",
-    description: "SETTINGS_TRIGGERS_METHOD_COUNT_DESCRIPTION",
+    description: "SETTINGS_TRIGGERS_VARIABLE_COUNT_DESCRIPTION",
     resolve: sync((ctx) => String(ctx.count)),
   },
   {
@@ -90,7 +90,7 @@ export const METHODS: readonly TriggerMethod[] = [
     arg: "required",
     argHint: "1-100",
     validArg: (arg) => range(arg) !== null,
-    description: "SETTINGS_TRIGGERS_METHOD_RANDOM_DESCRIPTION",
+    description: "SETTINGS_TRIGGERS_VARIABLE_RANDOM_DESCRIPTION",
     resolve: sync((_ctx, arg) => randomIn(arg)),
   },
 ];
@@ -101,19 +101,19 @@ export function resolverFor(ctx: TriggerContext): Resolve {
     const key = `${name}:${arg ?? ""}`;
     const known = values.get(key);
     if (known) return known;
-    const method = METHODS.find((m) => m.name === name);
-    const value = method ? method.resolve(ctx, arg) : Promise.resolve("");
+    const variable = VARIABLES.find((m) => m.name === name);
+    const value = variable ? variable.resolve(ctx, arg) : Promise.resolve("");
     values.set(key, value);
     return value;
   };
 }
 
-export function methodSyntax(method: TriggerMethod): string {
-  return method.argHint
-    ? `{${method.name}:${method.argHint}}`
-    : `{${method.name}}`;
+export function variableSyntax(variable: TriggerVariable): string {
+  return variable.argHint
+    ? `{${variable.name}:${variable.argHint}}`
+    : `{${variable.name}}`;
 }
 
 export function templateProblems(template: string) {
-  return problems(parse(template), METHODS);
+  return problems(parse(template), VARIABLES);
 }

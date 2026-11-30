@@ -17,11 +17,11 @@ export async function claimDrops(broadcasterId: string): Promise<void> {
   if (!login || !drop) return;
   const error = await link.claimDrops(login);
   if (error === null || dropOf(broadcasterId) === null) return;
+  console.warn(`Drop claim failed for ${login}: ${error}`);
   appendLocalNotice(
     broadcasterId,
     t("HEADER_ACTIVITY_DROP_CLAIM_FAILED_ERROR", {
       reward: drop.reward ?? drop.game,
-      code: error,
     }),
   );
 }

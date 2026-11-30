@@ -1,5 +1,5 @@
 ---
-name: changelog
+name: deatch-changelog
 description: Write the CHANGELOG.md section for the next Deatch release from the commits since the last tag. Use when asked for a changelog, release notes, or "what's new" before running `vp run release`.
 ---
 

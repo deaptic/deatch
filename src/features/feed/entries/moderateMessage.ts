@@ -3,7 +3,10 @@ import type {
   RawModerate,
   RawModUser,
 } from "../../../platform/twitch/eventsubPayloads.ts";
-import { formatApproxDuration } from "../../../shared/format/duration.ts";
+import {
+  formatApproxDuration,
+  formatDuration,
+} from "../../../shared/format/duration.ts";
 import { formatList } from "../../../shared/format/list.ts";
 import { t } from "../../../shared/i18n/index.ts";
 import { chatterFields, feedEvent, noticeText, person } from "./feedEvent.ts";
@@ -133,6 +136,7 @@ function localMessage(
     case "followers":
       return t("FEED_FOLLOWERS_ONLY_ON_LINE", {
         minutes: p.followers.follow_duration_minutes,
+        duration: formatDuration(p.followers.follow_duration_minutes * 60),
       });
     case "followersoff":
       return t("FEED_FOLLOWERS_ONLY_OFF_LINE");

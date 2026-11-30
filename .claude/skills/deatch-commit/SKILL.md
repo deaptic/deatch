@@ -1,5 +1,5 @@
 ---
-name: commit-message
+name: deatch-commit
 description: Write a commit message for the changes that are not committed yet. Use when asked for a commit message, "commit message?", or what to call a commit. Writes the message only; never commits.
 ---
 

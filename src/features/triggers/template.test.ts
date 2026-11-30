@@ -1,29 +1,29 @@
 import { expect, test } from "vite-plus/test";
 import {
-  type MethodSpec,
-  methodQueryAt,
+  type VariableSpec,
+  variableQueryAt,
   parse,
   problems,
   render,
 } from "./template.ts";
 
-const SPECS: MethodSpec[] = [
+const SPECS: VariableSpec[] = [
   { name: "user", arg: "none" },
   { name: "args", arg: "optional", validArg: (a) => /^\d+$/.test(a) },
   { name: "random", arg: "required" },
 ];
 
-test("splits text and methods with their arguments", () => {
+test("splits text and variables with their arguments", () => {
   expect(parse("hi {user}, roll {random:1-6}!")).toStrictEqual([
     { kind: "text", text: "hi " },
-    { kind: "method", name: "user", arg: null, raw: "{user}" },
+    { kind: "variable", name: "user", arg: null, raw: "{user}" },
     { kind: "text", text: ", roll " },
-    { kind: "method", name: "random", arg: "1-6", raw: "{random:1-6}" },
+    { kind: "variable", name: "random", arg: "1-6", raw: "{random:1-6}" },
     { kind: "text", text: "!" },
   ]);
 });
 
-test("reports unknown methods and argument mistakes", () => {
+test("reports unknown variables and argument mistakes", () => {
   const found = problems(
     parse("{nope} {user:x} {random} {args:two} {args:2} {args}"),
     SPECS,
@@ -36,7 +36,7 @@ test("reports unknown methods and argument mistakes", () => {
   ]);
 });
 
-test("renders resolved methods and blanks the failing ones", async () => {
+test("renders resolved variables and blanks the failing ones", async () => {
   const text = await render(parse("{user} has {count} {broken}"), (name) =>
     name === "broken"
       ? Promise.reject(new Error("boom"))
@@ -45,8 +45,11 @@ test("renders resolved methods and blanks the failing ones", async () => {
   expect(text).toBe("viewer has 3 ");
 });
 
-test("finds the method being typed before the caret", () => {
-  expect(methodQueryAt("hi {fol", 7)).toStrictEqual({ start: 3, query: "fol" });
-  expect(methodQueryAt("hi {", 4)).toStrictEqual({ start: 3, query: "" });
-  expect(methodQueryAt("hi {user} x", 11)).toBeNull();
+test("finds the variable being typed before the caret", () => {
+  expect(variableQueryAt("hi {fol", 7)).toStrictEqual({
+    start: 3,
+    query: "fol",
+  });
+  expect(variableQueryAt("hi {", 4)).toStrictEqual({ start: 3, query: "" });
+  expect(variableQueryAt("hi {user} x", 11)).toBeNull();
 });

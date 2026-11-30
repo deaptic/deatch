@@ -1,5 +1,5 @@
 import { users } from "../../users/index.ts";
-import { typedTarget } from "../methods.ts";
+import { typedTarget } from "../variables.ts";
 import { t } from "../../../shared/i18n/index.ts";
 import type { User, UserRef } from "../../../shared/types/index.ts";
 

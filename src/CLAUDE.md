@@ -3,10 +3,8 @@
 The layout and its rules are in `docs/ARCHITECTURE.md`.
 
 All user-facing text goes through `t()` from `i18n/`, keyed in
-`src/locales/<language>.json`; `en-US.json` is the source and every file has the same keys. Names of things (Deatch, Link, Twitch, Discord, 7TV, BetterTTV,
-FrankerFaceZ, AutoMod, Prime, Bits, Hype Train, VIP, Power-up, badges),
-`KEY_*` values and command syntax (`!followage`, `/clip`, `30s`) stay the
-same in every language.
+`src/locales/<language>.json`; `en-US.json` is the source and every file has the same keys. What the text says (terms, voice, names that stay
+unchanged, Finnish grammar) is in `src/locales/GLOSSARY.md`.
 
 Keys read `WHERE_WHAT_KIND`. `WHERE` is the surface the text shows on (`FEED`,
 `COMPOSER`, `HEADER`, `RAIL`, `MENU`, `SETTINGS_<SECTION>`, `TRIGGER`, `UI` for

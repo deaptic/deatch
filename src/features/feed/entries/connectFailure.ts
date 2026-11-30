@@ -16,9 +16,6 @@ export function connectFailure(state: ConnectFailure): string {
         error: errorMessage(state.error),
       });
     case "capped":
-      return t("FEED_CONNECT_CAPPED_LINE", {
-        connections: state.connections,
-        perConnection: state.perConnection,
-      });
+      return t("FEED_CONNECT_CAPPED_LINE");
   }
 }

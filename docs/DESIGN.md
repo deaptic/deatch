@@ -193,10 +193,7 @@ outline. When a floating layer closes, focus returns to the primary input.
 
 ## Voice
 
-Sentence case. Buttons say what happens ("Save draft", never "OK"), and the
-result keeps the word ("Saved"). Errors are direct and say what to do, without
-apology. Empty states invite the user in, in one line. Keep a fixed vocabulary:
-one word per concept, everywhere.
+See `src/locales/GLOSSARY.md` for terms and voice.
 
 ## Accessibility
 

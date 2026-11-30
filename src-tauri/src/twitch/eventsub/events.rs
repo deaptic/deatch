@@ -19,17 +19,9 @@ pub struct EventSubRecovered {
 pub enum ChatState {
     Connected,
     Disconnected,
-    Rejected {
-        message: String,
-    },
-    Failed {
-        error: Error,
-    },
-    Capped {
-        connections: usize,
-        #[serde(rename = "perConnection")]
-        per_connection: usize,
-    },
+    Rejected { message: String },
+    Failed { error: Error },
+    Capped,
 }
 
 #[derive(Clone, Serialize, specta::Type, tauri_specta::Event)]

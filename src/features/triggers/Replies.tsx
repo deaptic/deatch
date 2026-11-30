@@ -2,7 +2,7 @@ import { Index, Show } from "solid-js";
 import { Plus } from "lucide-solid";
 import Button from "../../kit/Button.tsx";
 import ReplyEditor from "./ReplyEditor.tsx";
-import MethodChips from "./ui/MethodChips.tsx";
+import VariableChips from "./ui/VariableChips.tsx";
 import ResponseField, {
   type Insert,
   type Targeting,
@@ -84,8 +84,8 @@ export default function Replies(props: Props) {
           onRelease={targeting.onRelease}
         />
       </div>
-      <MethodChips
-        onPick={(method) => (focused ?? otherwiseInsert)?.(method)}
+      <VariableChips
+        onPick={(variable) => (focused ?? otherwiseInsert)?.(variable)}
       />
       <div>
         <Button

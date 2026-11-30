@@ -1,10 +1,10 @@
 export type Piece =
   | { kind: "text"; text: string }
-  | { kind: "method"; name: string; arg: string | null; raw: string };
+  | { kind: "variable"; name: string; arg: string | null; raw: string };
 
 export type ArgRule = "none" | "optional" | "required";
 
-export type MethodSpec = {
+export type VariableSpec = {
   name: string;
   arg: ArgRule;
   validArg?: (arg: string) => boolean;
@@ -15,18 +15,18 @@ export type Problem = {
   raw: string;
 };
 
-const METHOD = /\{([a-z]+)(?::([^{}]*))?\}/g;
+const VARIABLE = /\{([a-z]+)(?::([^{}]*))?\}/g;
 const QUERY = /\{([a-z]*)$/;
 
 export function parse(template: string): Piece[] {
   const pieces: Piece[] = [];
   let last = 0;
-  for (const match of template.matchAll(METHOD)) {
+  for (const match of template.matchAll(VARIABLE)) {
     const [raw, name = "", arg] = match;
     if (match.index > last) {
       pieces.push({ kind: "text", text: template.slice(last, match.index) });
     }
-    pieces.push({ kind: "method", name, arg: arg ?? null, raw });
+    pieces.push({ kind: "variable", name, arg: arg ?? null, raw });
     last = match.index + raw.length;
   }
   if (last < template.length) {
@@ -36,8 +36,8 @@ export function parse(template: string): Piece[] {
 }
 
 function problemOf(
-  piece: Extract<Piece, { kind: "method" }>,
-  specs: readonly MethodSpec[],
+  piece: Extract<Piece, { kind: "variable" }>,
+  specs: readonly VariableSpec[],
 ): Problem["kind"] | null {
   const spec = specs.find((s) => s.name === piece.name);
   if (!spec) return "unknown";
@@ -48,7 +48,7 @@ function problemOf(
 
 export function problems(
   pieces: Piece[],
-  specs: readonly MethodSpec[],
+  specs: readonly VariableSpec[],
 ): Problem[] {
   return pieces.flatMap((piece) => {
     if (piece.kind === "text") return [];
@@ -66,7 +66,7 @@ export async function render(
       piece.kind === "text"
         ? Promise.resolve(piece.text)
         : resolve(piece.name, piece.arg).catch((e: unknown) => {
-            console.warn(`trigger method ${piece.raw} failed`, e);
+            console.warn(`trigger variable ${piece.raw} failed`, e);
             return "";
           }),
     ),
@@ -74,7 +74,7 @@ export async function render(
   return parts.join("");
 }
 
-export function methodQueryAt(
+export function variableQueryAt(
   text: string,
   caret: number,
 ): { start: number; query: string } | null {

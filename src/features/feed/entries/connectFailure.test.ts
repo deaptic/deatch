@@ -16,10 +16,8 @@ test("an app error shows its translated message, not its detail", () => {
   ).toBe("Couldn't connect to chat: Network error. Check your connection.");
 });
 
-test("full connections name Twitch's limits", () => {
-  expect(
-    connectFailure({ type: "capped", connections: 3, perConnection: 300 }),
-  ).toBe(
-    "Couldn't connect to chat: Twitch allows 3 connections with 300 subscriptions each",
+test("full connections say too many chats are open", () => {
+  expect(connectFailure({ type: "capped" })).toBe(
+    "Couldn't connect to chat: too many chats are open",
   );
 });

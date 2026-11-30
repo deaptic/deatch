@@ -50,7 +50,21 @@ test("counts the viewers sent on a raid", () => {
     raid: { ...user, viewer_count: 1200 },
   };
   expect(said(p)).toStrictEqual({
-    text: "Started a raid to Viewer1 with 1,200 viewers",
+    text: "Started a raid on Viewer1 with 1,200 viewers",
+  });
+});
+
+test("gives the followers-only age only when there is one", () => {
+  const on = (minutes: number): RawModerate => ({
+    ...base,
+    action: "followers",
+    followers: { follow_duration_minutes: minutes },
+  });
+  expect(said(on(0))).toStrictEqual({
+    text: "Turned on followers-only mode",
+  });
+  expect(said(on(60))).toStrictEqual({
+    text: "Turned on followers-only mode (1h)",
   });
 });
 
@@ -66,7 +80,7 @@ test("lists the AutoMod terms a mod changed", () => {
     },
   };
   expect(said(p)).toStrictEqual({
-    text: "Added blocked terms",
+    text: "Added 2 blocked terms",
     detail: "foo and bar",
   });
 });

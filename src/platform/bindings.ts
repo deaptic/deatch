@@ -393,7 +393,7 @@ export type ChatSettings = {
 	uniqueChatMode: boolean,
 };
 
-export type ChatState = { type: "connected" } | { type: "disconnected" } | { type: "rejected"; message: string } | { type: "failed"; error: Error } | { type: "capped"; connections: number; perConnection: number };
+export type ChatState = { type: "connected" } | { type: "disconnected" } | { type: "rejected"; message: string } | { type: "failed"; error: Error } | { type: "capped" };
 
 export type ChatStatus = {
 	broadcasterId: UserId,

@@ -355,13 +355,7 @@ impl Coordinator<'_> {
             capped.len()
         );
         for subscription in &capped {
-            self.chat_status(
-                subscription,
-                ChatState::Capped {
-                    connections: MAX_CONNECTIONS,
-                    per_connection: PER_CONNECTION,
-                },
-            );
+            self.chat_status(subscription, ChatState::Capped);
         }
     }
 

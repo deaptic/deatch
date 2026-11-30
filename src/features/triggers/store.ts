@@ -4,7 +4,7 @@ import { phraseOf, BUILT_INS } from "./builtIns/index.ts";
 import { failed } from "./builtIns/context.ts";
 import { matchEnd } from "../../shared/wordMatch.ts";
 import { parse, render } from "./template.ts";
-import { type Resolve, resolverFor, templateProblems } from "./methods.ts";
+import { type Resolve, resolverFor, templateProblems } from "./variables.ts";
 import { holds, needsValue, satisfied } from "./conditions.ts";
 import type { UserRef } from "../../shared/types/index.ts";
 import { knownUser, user } from "../users/index.ts";

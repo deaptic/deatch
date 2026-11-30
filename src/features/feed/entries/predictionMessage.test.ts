@@ -35,7 +35,7 @@ test("names the winner and the pot, or the refund", () => {
     predictionEnd(prediction({ status: "resolved", winning_outcome_id: "a" })),
   ).toStrictEqual({
     text: "“Win?”: Yes won",
-    detail: "1,500 points split between 4 viewers",
+    detail: "1,500 points went to 4 viewers",
   });
   expect(predictionEnd(prediction({ status: "canceled" }))).toStrictEqual({
     text: "“Win?” cancelled, points refunded",
