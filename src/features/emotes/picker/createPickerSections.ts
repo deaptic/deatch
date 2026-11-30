@@ -3,6 +3,7 @@ import {
   computeChannelSections,
   computeGlobalSections,
   emoteUses,
+  shownByProvider,
   favorites,
   usableUserEmotes,
 } from "../store.ts";
@@ -88,13 +89,13 @@ export function createPickerSections() {
       "favorites",
       t("EMOTES_FAVORITES_TITLE"),
       t("EMOTES_FAVORITES_EMPTY"),
-      favorites(),
+      shownByProvider(favorites()),
     ),
     saved(
       "frequent",
       t("EMOTES_FREQUENT_TITLE"),
       t("EMOTES_FREQUENT_EMPTY"),
-      mostUsed(emoteUses()),
+      mostUsed(shownByProvider(emoteUses())),
     ),
     ...emoteSections(),
   ]);

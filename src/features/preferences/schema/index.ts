@@ -2,6 +2,7 @@ import { RECENT_LIMIT } from "../recentChannels.ts";
 import { APPEARANCE } from "./appearance.ts";
 import { FEED } from "./feed.ts";
 import { LINK } from "./link.ts";
+import { PROVIDERS } from "./providers.ts";
 import { TRIGGERS } from "./triggers.ts";
 import { TIMERS } from "./timers.ts";
 import { WIDGETS } from "./widgets.ts";
@@ -96,6 +97,7 @@ const SECTIONS = {
   }),
   developer: object({ mode: bool(false) }),
   link: LINK,
+  providers: PROVIDERS,
   menu: object({ channels: object({ pinned: textList() }) }),
   explore: object({
     language: text(),

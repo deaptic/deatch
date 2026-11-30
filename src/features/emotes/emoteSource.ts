@@ -1,4 +1,6 @@
-export type EmoteProvider = "twitch" | "sevenTv" | "betterTtv" | "frankerFaceZ";
+import type { ExternalProvider } from "../../shared/externalProviders.ts";
+
+export type EmoteProvider = "twitch" | ExternalProvider;
 
 export type EmoteSource = {
   provider: EmoteProvider;
@@ -62,4 +64,12 @@ export function emoteScope(
   if (known.channelUrls.has(url)) return "channel";
   if (known.globalUrls.has(url)) return "global";
   return null;
+}
+
+export function isShown(
+  url: string,
+  isOn: (provider: ExternalProvider) => boolean,
+): boolean {
+  const provider = emoteSource(url)?.provider;
+  return !provider || provider === "twitch" || isOn(provider);
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { emoteScope, emoteSource } from "./emoteSource.ts";
+import { emoteScope, emoteSource, isShown } from "./emoteSource.ts";
 
 const SEVEN_TV = "https://cdn.7tv.app/emote/abc123/1x.webp";
 const TWITCH = "https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/1.0";
@@ -47,4 +47,12 @@ test("tells channel emotes from global ones", () => {
   expect(
     emoteScope(sevenTv, SEVEN_TV, { ...known, channelUrls: new Set() }),
   ).toBeNull();
+});
+
+test("hides only emotes from providers that are off", () => {
+  const off = () => false;
+  expect(isShown(SEVEN_TV, off)).toBe(false);
+  expect(isShown(SEVEN_TV, () => true)).toBe(true);
+  expect(isShown(TWITCH, off)).toBe(true);
+  expect(isShown("https://example.com/kekw.png", off)).toBe(true);
 });

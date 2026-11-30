@@ -23,3 +23,4 @@ export {
 } from "./store.ts";
 export type { EmoteProvider } from "./typeable.ts";
 export const loadEmotePicker = () => import("./picker/EmotePicker.tsx");
+export { PROVIDER_NAMES } from "./emoteSource.ts";

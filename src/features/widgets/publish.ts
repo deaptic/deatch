@@ -9,7 +9,8 @@ import {
 import { badgeMapFor } from "../badges/index.ts";
 import { type FeedEntry, feeds } from "../feed/index.ts";
 import { isBlocked } from "../blocks/index.ts";
-import { savedWidgets } from "../preferences/index.ts";
+import { providerEmotes, savedWidgets } from "../preferences/index.ts";
+import { EXTERNAL_PROVIDERS } from "../../shared/externalProviders.ts";
 import { knownUser, user, users } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
 import type { Frame } from "./frames.ts";
@@ -62,7 +63,13 @@ export function start(): () => void {
     };
     const [ownEmotes] = createResource(() => {
       const channel = ownChannel();
-      return channel && { ...channel, changes: channelEmoteChanges() };
+      return (
+        channel && {
+          ...channel,
+          changes: channelEmoteChanges(),
+          shown: EXTERNAL_PROVIDERS.map(providerEmotes),
+        }
+      );
     }, emoteMapFor);
     const [ownBadges] = createResource(ownChannel, badgeMapFor);
     const [ownColor] = createResource(() => user()?.id, users.chatColor);

@@ -832,6 +832,8 @@
   "SETTINGS_INTEGRATIONS_DISCORD_PRESENCE_DESCRIPTION": "Näytä Discordissa, mitä katsot.",
   "SETTINGS_INTEGRATIONS_DISCORD_PRESENCE_LABEL": "Discord-tila",
   "SETTINGS_INTEGRATIONS_DISCORD_TITLE": "Discord",
+  "SETTINGS_INTEGRATIONS_EMOTES_DESCRIPTION": "Keskustelussa ja hymiövalitsimessa.",
+  "SETTINGS_INTEGRATIONS_EMOTES_LABEL": "Hymiöt",
   "SETTINGS_INTEGRATIONS_LINK_DESCRIPTION": "Ohjaa Twitch-selainvälilehtiäsi kanavalistasta.",
   "SETTINGS_INTEGRATIONS_LINK_EXTENSION_HINT": "Kompressori, kanavien äänenvoimakkuudet ja kanavapisteet asetetaan Deatch Link -laajennuksessa sen kuvakkeesta selaimen työkalupalkissa.",
   "SETTINGS_INTEGRATIONS_LINK_LABEL": "Link",

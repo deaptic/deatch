@@ -43,6 +43,7 @@ export * from "./channels.ts";
 export * from "./notifications.ts";
 export * from "./moderation.ts";
 export * from "./system.ts";
+export * from "./providers.ts";
 export * from "./language.ts";
 export * from "./developer.ts";
 export * from "./streamer.ts";

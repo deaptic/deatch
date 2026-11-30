@@ -14,7 +14,10 @@ import {
   globalSections,
   usableIn,
 } from "./emoteSections.ts";
+import { isShown } from "./emoteSource.ts";
 import { knownUser } from "../users/index.ts";
+import { providerEmotes } from "../preferences/index.ts";
+import type { ExternalProvider } from "../../shared/externalProviders.ts";
 
 export type { EmoteUse } from "./emoteUsage.ts";
 import type { EmoteUse } from "./emoteUsage.ts";
@@ -33,14 +36,22 @@ export const [followerEmotes, setFollowerEmotes] = createSignal<UserEmote[]>(
 export function usableUserEmotes(): UserEmote[] {
   return dedupeById([...userEmotes(), ...followerEmotes()]);
 }
-export const [sevenTvGlobal, setSevenTvGlobal] = createSignal<EmoteEntry[]>([]);
-export const [bttvGlobal, setBttvGlobal] = createSignal<EmoteEntry[]>([]);
-export const [ffzGlobal, setFfzGlobal] = createSignal<EmoteEntry[]>([]);
-export const [sevenTvChannel, setSevenTvChannel] = createSignal<EmoteEntry[]>(
-  [],
-);
-export const [bttvChannel, setBttvChannel] = createSignal<EmoteEntry[]>([]);
-export const [ffzChannel, setFfzChannel] = createSignal<EmoteEntry[]>([]);
+export const shownEmotes = (
+  provider: ExternalProvider,
+  emotes: EmoteEntry[],
+): EmoteEntry[] => (providerEmotes(provider) ? emotes : []);
+
+function providerSignal(provider: ExternalProvider) {
+  const [all, set] = createSignal<EmoteEntry[]>([]);
+  return [() => shownEmotes(provider, all()), set] as const;
+}
+
+export const [sevenTvGlobal, setSevenTvGlobal] = providerSignal("sevenTv");
+export const [bttvGlobal, setBttvGlobal] = providerSignal("betterTtv");
+export const [ffzGlobal, setFfzGlobal] = providerSignal("frankerFaceZ");
+export const [sevenTvChannel, setSevenTvChannel] = providerSignal("sevenTv");
+export const [bttvChannel, setBttvChannel] = providerSignal("betterTtv");
+export const [ffzChannel, setFfzChannel] = providerSignal("frankerFaceZ");
 
 export const [thirdPartyEmoteMap, setThirdPartyEmoteMap] =
   createSignal<EmoteMap>(emoteMap([]));
@@ -94,3 +105,6 @@ export function typeableEmotes(): Record<string, TypeableEmote> {
     ["Twitch", globalEmotes()],
   ]);
 }
+
+export const shownByProvider = <T extends { url: string }>(list: T[]): T[] =>
+  list.filter((item) => isShown(item.url, providerEmotes));

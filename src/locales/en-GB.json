@@ -832,6 +832,8 @@
   "SETTINGS_INTEGRATIONS_DISCORD_PRESENCE_DESCRIPTION": "Show what you're watching on Discord.",
   "SETTINGS_INTEGRATIONS_DISCORD_PRESENCE_LABEL": "Discord status",
   "SETTINGS_INTEGRATIONS_DISCORD_TITLE": "Discord",
+  "SETTINGS_INTEGRATIONS_EMOTES_DESCRIPTION": "In chat and the emote picker.",
+  "SETTINGS_INTEGRATIONS_EMOTES_LABEL": "Emotes",
   "SETTINGS_INTEGRATIONS_LINK_DESCRIPTION": "Control your Twitch browser tabs from the channel list.",
   "SETTINGS_INTEGRATIONS_LINK_EXTENSION_HINT": "Set the compressor, channel volumes and channel points in the Deatch Link extension from its toolbar icon.",
   "SETTINGS_INTEGRATIONS_LINK_LABEL": "Link",

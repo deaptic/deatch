@@ -41,6 +41,7 @@ import {
   setUserEmotes,
   sevenTvChannel,
   sevenTvGlobal,
+  shownEmotes,
   typeableEmotes,
 } from "./store.ts";
 import { user } from "../users/index.ts";
@@ -205,9 +206,9 @@ export async function emoteMapFor(channel: ChannelRef): Promise<EmoteMap> {
     sevenTvGlobal(),
     bttvGlobal(),
     ffzGlobal(),
-    sevenTv.emotesOf(channel.id),
-    bttvEmotes,
-    ffzEmotes,
+    shownEmotes("sevenTv", sevenTv.emotesOf(channel.id)),
+    shownEmotes("betterTtv", bttvEmotes),
+    shownEmotes("frankerFaceZ", ffzEmotes),
   ]);
 }
 
