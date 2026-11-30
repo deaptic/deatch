@@ -2,7 +2,7 @@ import { For, Show } from "solid-js";
 import { t } from "../../shared/i18n/index.ts";
 import Card from "../../kit/Card.tsx";
 import CardTitle from "./CardTitle.tsx";
-import ListRow from "../../kit/ListRow.tsx";
+import ChannelListRow from "./ChannelListRow.tsx";
 import Avatar from "../../kit/Avatar.tsx";
 import Text from "../../kit/Text.tsx";
 import Timestamp from "../../kit/Timestamp.tsx";
@@ -32,7 +32,7 @@ export default function JustWentLiveCard(props: Props) {
             {(stream) => {
               const channel = () => resolveUser(stream.user);
               return (
-                <ListRow onClick={() => props.onSelect(channel())}>
+                <ChannelListRow channel={channel()} onSelect={props.onSelect}>
                   <Avatar
                     src={channel().profileImageUrl}
                     alt={channel().displayName}
@@ -55,7 +55,7 @@ export default function JustWentLiveCard(props: Props) {
                       {stream.game.name || t("HOME_NO_DETAILS_VALUE")}
                     </Text>
                   </div>
-                </ListRow>
+                </ChannelListRow>
               );
             }}
           </For>

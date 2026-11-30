@@ -7,6 +7,8 @@ type Props = {
   revealActions?: boolean;
   onClick?: (e: MouseEvent) => void;
   onContextMenu?: (e: MouseEvent) => void;
+  onAuxClick?: (e: MouseEvent) => void;
+  onMouseDown?: (e: MouseEvent) => void;
   children: JSX.Element;
 };
 
@@ -32,6 +34,8 @@ export default function ListRow(props: Props) {
             disabled={props.disabled}
             class={`${MAIN} text-left cursor-pointer disabled:cursor-not-allowed`}
             onClick={(e) => onClick()(e)}
+            onAuxClick={(e) => props.onAuxClick?.(e)}
+            onMouseDown={(e) => props.onMouseDown?.(e)}
             onContextMenu={(e) => {
               if (!props.onContextMenu) return;
               e.preventDefault();

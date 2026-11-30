@@ -4,7 +4,8 @@ import Button from "../../kit/Button.tsx";
 import { createGridColumns } from "./createGridColumns.ts";
 import { t } from "../../shared/i18n/index.ts";
 import { formatCount } from "../../shared/format/stream.ts";
-import { openUrl } from "../../platform/opener.ts";
+import * as browser from "../../platform/browser.ts";
+import { onMiddleClick, preventAutoscroll } from "../../kit/middleClick.ts";
 import Card from "../../kit/Card.tsx";
 import CardTitle from "./CardTitle.tsx";
 import { moveGridFocus } from "../../kit/gridKeys.ts";
@@ -60,7 +61,9 @@ export default function TopClipsCard(props: Props) {
             <For each={ranked().slice(0, shown())}>
               {(clip) => (
                 <PreviewTile
-                  onClick={() => void openUrl(clip.url).catch(() => {})}
+                  onClick={() => browser.open(clip.url)}
+                  onAuxClick={onMiddleClick(() => browser.open(clip.url))}
+                  onMouseDown={preventAutoscroll}
                   src={clip.thumbnailUrl}
                   icon={<Eye />}
                   value={formatCount(clip.views)}
