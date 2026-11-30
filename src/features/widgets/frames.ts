@@ -1,6 +1,7 @@
 import type {
   BttvUserUpdated,
   ExternalBadge,
+  FfzRoomBadges,
   User,
 } from "../../shared/types/index.ts";
 import type { CheermoteMap, EmoteMap } from "../emotes/index.ts";
@@ -18,6 +19,7 @@ export type Frame =
       badges: BadgeMap;
       me: Me | null;
       providers: ProvidersPreferences;
+      ffzRoom: FfzRoomBadges | null;
     }
   | {
       topic: "entries";
@@ -25,4 +27,5 @@ export type Frame =
       users: User[];
       bttv: { users: BttvUserUpdated[]; badges: ExternalBadge[] };
       sevenTv: SevenTvWidgetUser[];
+      ffzBadges: ExternalBadge[];
     };

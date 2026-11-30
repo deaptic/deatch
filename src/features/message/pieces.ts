@@ -2,7 +2,7 @@ import type { EmoteEntry } from "../../shared/types/index.ts";
 import { emoteUrl } from "../../shared/twitchUrl.ts";
 import type { Fragment } from "../feed/index.ts";
 import { joinLinkMentions } from "./linkMentions.ts";
-import type { Modifier } from "./modifiers.ts";
+import { ffzModifier, type Modifier } from "./modifiers.ts";
 import { type Segment, textSegments } from "./textSegments.ts";
 
 type EmotePiece = {
@@ -99,8 +99,10 @@ export function messagePieces(
         pieces.push(part);
         continue;
       }
-      const base = part.emote.overlay ? stackUnder(pieces) : null;
-      if (base) base.overlays.push(part.emote);
+      const modifier = ffzModifier(part.emote);
+      const base = part.emote.overlay || modifier ? stackUnder(pieces) : null;
+      if (base && modifier) base.modifiers.push(modifier);
+      else if (base) base.overlays.push(part.emote);
       else {
         pieces.push({
           kind: "emote",

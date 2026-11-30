@@ -6,4 +6,14 @@ export {
   resetChannelCache,
 } from "./store.ts";
 export { sharedChatBadges } from "./sharedChatBadges.ts";
-export { addListedBadges, externalBadges, listedBadge } from "./external.ts";
+export {
+  addFfzListedBadges,
+  addListedBadges,
+  externalBadges,
+  ffzListedBadges,
+  ffzRoom,
+  ffzRoomBadge,
+  listedBadge,
+  loadFfzRoom,
+  rememberFfzRoom,
+} from "./external.ts";

@@ -164,6 +164,8 @@ export const commands = {
 	bttvGetChannelEmotes: (params: BroadcasterParams) => __TAURI_INVOKE<EmoteEntry[]>("bttv_get_channel_emotes", { params }),
 	ffzGetGlobalEmotes: () => __TAURI_INVOKE<EmoteEntry[]>("ffz_get_global_emotes"),
 	ffzGetChannelEmotes: (params: BroadcasterLoginParams) => __TAURI_INVOKE<EmoteEntry[]>("ffz_get_channel_emotes", { params }),
+	ffzGetRoomBadges: (params: BroadcasterParams) => __TAURI_INVOKE<FfzRoomBadges>("ffz_get_room_badges", { params }),
+	ffzGetBadges: () => __TAURI_INVOKE<FfzBadges>("ffz_get_badges"),
 	seventvGetGlobalEmotes: () => __TAURI_INVOKE<EmoteEntry[]>("seventv_get_global_emotes"),
 	seventvGetChannelEmotes: (params: BroadcasterParams) => __TAURI_INVOKE<ChannelResult>("seventv_get_channel_emotes", { params }),
 	seventvJoin: (params: SevenTvTopicParams) => __TAURI_INVOKE<null>("seventv_join", { params }),
@@ -660,6 +662,22 @@ export type FeedlogSearchParams = {
 	query: string,
 	broadcasterId?: UserId | null,
 	limit: number,
+};
+
+export type FfzBadge = {
+	id: number,
+	title: string,
+	url: string,
+};
+
+export type FfzBadges = {
+	badges: FfzBadge[],
+	users: { [key in string]: UserId[] },
+};
+
+export type FfzRoomBadges = {
+	moderator: string | null,
+	vip: string | null,
 };
 
 export type Focus = "focused" | "background";

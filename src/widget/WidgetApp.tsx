@@ -5,7 +5,11 @@ import { appearance } from "../features/appearance/index.ts";
 import { type FeedMessage, getEntryId } from "../features/feed/index.ts";
 import { users } from "../features/users/index.ts";
 import { rememberBttvUser } from "../features/cosmetics/index.ts";
-import { addListedBadges } from "../features/badges/index.ts";
+import {
+  addFfzListedBadges,
+  addListedBadges,
+  rememberFfzRoom,
+} from "../features/badges/index.ts";
 import {
   setAppearanceTheme,
   providerSettings,
@@ -37,6 +41,7 @@ const NO_ASSETS: Assets = {
   badges: {},
   me: null,
   providers: providerSettings(),
+  ffzRoom: null,
 };
 
 export default function WidgetApp(props: {
@@ -60,6 +65,9 @@ export default function WidgetApp(props: {
         return setStyle(frame);
       case "assets":
         setProviderSettings(frame.providers);
+        if (frame.me && frame.ffzRoom) {
+          rememberFfzRoom(frame.me.user.id, frame.ffzRoom);
+        }
         return setAssets(frame);
       case "entries":
         if (props.preview) return;
@@ -67,6 +75,7 @@ export default function WidgetApp(props: {
         for (const bttvUser of frame.bttv.users) rememberBttvUser(bttvUser);
         addListedBadges(frame.bttv.badges);
         for (const user of frame.sevenTv) rememberSevenTvUser(user);
+        addFfzListedBadges(frame.ffzBadges);
         return showRows(toRows(frame.entries));
     }
   }
@@ -135,6 +144,7 @@ export default function WidgetApp(props: {
             rows={feed.rows}
             {...assets()}
             now={clock.now()}
+            channelId={assets().me?.user.id}
           />
         </ImageScale.Provider>
       )}

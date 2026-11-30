@@ -15,7 +15,7 @@ import {
 const OPTIONS: { [P in ExternalProvider]: ProviderOption<P>[] } = {
   sevenTv: ["emotes", "badges", "paints"],
   betterTtv: ["emotes", "badges", "nameEffects", "personalEmotes"],
-  frankerFaceZ: ["emotes"],
+  frankerFaceZ: ["emotes", "badges"],
 };
 
 const TEXT: Record<string, [MessageKey, MessageKey]> = {

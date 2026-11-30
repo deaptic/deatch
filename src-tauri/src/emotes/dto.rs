@@ -1,5 +1,6 @@
 use crate::twitch::client::ids::{SevenTvEmoteSetId, SevenTvUserId, UserId};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::collections::HashMap;
 
 #[derive(Serialize, Clone, specta::Type)]
@@ -101,6 +102,8 @@ impl BttvEmote {
 struct FfzEmote {
     id: u64,
     name: String,
+    #[serde(default)]
+    animated: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -122,7 +125,11 @@ impl From<FfzResponse> for Vec<EmoteEntry> {
             .flat_map(|s| s.emoticons)
             .map(|e| EmoteEntry {
                 name: e.name,
-                url: format!("https://cdn.frankerfacez.com/emote/{}/1", e.id),
+                url: if e.animated.is_some() {
+                    format!("https://cdn.frankerfacez.com/emote/{}/animated/1", e.id)
+                } else {
+                    format!("https://cdn.frankerfacez.com/emote/{}/1", e.id)
+                },
                 overlay: false,
             })
             .collect()
@@ -130,6 +137,107 @@ impl From<FfzResponse> for Vec<EmoteEntry> {
 }
 
 const STV_ZERO_WIDTH: u32 = 1;
+
+#[derive(Serialize, specta::Type)]
+pub struct FfzRoomBadges {
+    pub moderator: Option<String>,
+    pub vip: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct FfzRoomResponse {
+    room: FfzRoom,
+}
+
+#[derive(Deserialize)]
+struct FfzRoom {
+    #[serde(default)]
+    mod_urls: Option<Value>,
+    #[serde(default)]
+    moderator_badge: Option<Value>,
+    #[serde(default)]
+    vip_badge: Option<Value>,
+}
+
+fn ffz_image(value: Option<Value>) -> Option<String> {
+    match value? {
+        Value::String(url) => Some(url),
+        Value::Object(sizes) => ["2", "1", "4"]
+            .into_iter()
+            .find_map(|size| sizes.get(size)?.as_str().map(str::to_string)),
+        _ => None,
+    }
+}
+
+fn ffz_cdn(url: String) -> Option<String> {
+    url.starts_with("https://cdn.frankerfacez.com/")
+        .then_some(url)
+}
+
+impl From<FfzRoomResponse> for FfzRoomBadges {
+    fn from(response: FfzRoomResponse) -> Self {
+        let room = response.room;
+        Self {
+            moderator: ffz_image(room.mod_urls)
+                .or_else(|| ffz_image(room.moderator_badge))
+                .and_then(ffz_cdn),
+            vip: ffz_image(room.vip_badge).and_then(ffz_cdn),
+        }
+    }
+}
+
+#[derive(Serialize, specta::Type)]
+pub struct FfzBadge {
+    pub id: u32,
+    pub title: String,
+    pub url: String,
+}
+
+#[derive(Serialize, specta::Type)]
+pub struct FfzBadges {
+    pub badges: Vec<FfzBadge>,
+    pub users: HashMap<String, Vec<UserId>>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct FfzBadgesResponse {
+    badges: Vec<FfzBadgeData>,
+    users: HashMap<String, Vec<u64>>,
+}
+
+#[derive(Deserialize)]
+struct FfzBadgeData {
+    id: u32,
+    title: String,
+    #[serde(default)]
+    urls: Option<Value>,
+}
+
+impl From<FfzBadgesResponse> for FfzBadges {
+    fn from(response: FfzBadgesResponse) -> Self {
+        Self {
+            badges: response
+                .badges
+                .into_iter()
+                .filter_map(|b| {
+                    Some(FfzBadge {
+                        url: ffz_image(b.urls).and_then(ffz_cdn)?,
+                        id: b.id,
+                        title: b.title,
+                    })
+                })
+                .collect(),
+            users: response
+                .users
+                .into_iter()
+                .map(|(badge, ids)| {
+                    let ids = ids.into_iter().map(|id| id.to_string().into()).collect();
+                    (badge, ids)
+                })
+                .collect(),
+        }
+    }
+}
 
 #[derive(Deserialize)]
 pub(super) struct StvEmote {
@@ -199,9 +307,60 @@ impl From<StvChannelResponse> for ChannelResult {
 #[cfg(test)]
 mod tests {
     use super::{
-        BttvBadgedUser, BttvEmote, ChannelResult, EmoteEntry, ExternalBadge, FfzResponse,
-        StvChannelResponse,
+        BttvBadgedUser, BttvEmote, ChannelResult, EmoteEntry, ExternalBadge, FfzBadges,
+        FfzBadgesResponse, FfzResponse, FfzRoomBadges, FfzRoomResponse, StvChannelResponse,
     };
+
+    #[test]
+    fn ffz_room_badges_prefer_the_sharper_image_and_stay_on_ffz() {
+        let body = r#"{"room":{
+            "moderator_badge":"https://cdn.frankerfacez.com/room-badge/mod/1",
+            "mod_urls":{"1":"https://cdn.frankerfacez.com/m/1","2":"https://cdn.frankerfacez.com/m/2"},
+            "vip_badge":{"1":"https://evil.example/v/1"}
+        }}"#;
+        let badges = FfzRoomBadges::from(serde_json::from_str::<FfzRoomResponse>(body).unwrap());
+        assert_eq!(
+            badges.moderator.as_deref(),
+            Some("https://cdn.frankerfacez.com/m/2")
+        );
+        assert_eq!(badges.vip, None);
+        let plain = r#"{"room":{"moderator_badge":null,"vip_badge":null}}"#;
+        let none = FfzRoomBadges::from(serde_json::from_str::<FfzRoomResponse>(plain).unwrap());
+        assert!(none.moderator.is_none() && none.vip.is_none());
+    }
+
+    #[test]
+    fn ffz_badges_list_their_users_by_twitch_id() {
+        let body = r#"{"badges":[{"id":3,"title":"FFZ Supporter","urls":{"1":"https://cdn.frankerfacez.com/badge/3/1","2":"https://cdn.frankerfacez.com/badge/3/2"}}],"users":{"3":[123,456]}}"#;
+        let badges = FfzBadges::from(serde_json::from_str::<FfzBadgesResponse>(body).unwrap());
+        assert_eq!(
+            badges.badges[0].url,
+            "https://cdn.frankerfacez.com/badge/3/2"
+        );
+        let ids: Vec<_> = badges.users["3"].iter().map(|id| id.as_str()).collect();
+        assert_eq!(ids, ["123", "456"]);
+    }
+
+    #[test]
+    fn animated_ffz_emotes_use_their_moving_image() {
+        let body = r#"{"sets":{"1":{"emoticons":[
+            {"id":7,"name":"Still","animated":null},
+            {"id":8,"name":"Moving","animated":{"1":"https://cdn.frankerfacez.com/emote/8/animated/1"}}
+        ]}}}"#;
+        let response: FfzResponse = serde_json::from_str(body).unwrap();
+        let mut urls: Vec<_> = Vec::<EmoteEntry>::from(response)
+            .into_iter()
+            .map(|e| e.url)
+            .collect();
+        urls.sort();
+        assert_eq!(
+            urls,
+            [
+                "https://cdn.frankerfacez.com/emote/7/1",
+                "https://cdn.frankerfacez.com/emote/8/animated/1",
+            ]
+        );
+    }
 
     #[test]
     fn missing_ffz_room_body_parses_as_no_emotes() {

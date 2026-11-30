@@ -392,6 +392,7 @@ export default function Feed(props: Props) {
       linkPreviews={feedLinkPreviews()}
       emotes={thirdPartyEmoteMap()}
       cheermotes={cheermotes.forChannel(props.broadcasterId)}
+      channelId={props.broadcasterId}
       badges={badges()}
       userLogin={props.userLogin ?? ""}
       reactions={reactions()}

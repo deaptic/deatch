@@ -299,3 +299,56 @@
   -webkit-text-fill-color: transparent;
   filter: var(--name-paint-shadow, none);
 }
+
+@theme {
+  --animate-emote-spin: emote-spin 2s linear infinite;
+  --animate-emote-bounce: emote-bounce 1s ease-in-out infinite;
+  --animate-emote-jam: emote-jam 600ms ease-in-out infinite;
+  --animate-emote-slide: emote-slide 2s linear infinite;
+
+  @keyframes emote-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes emote-bounce {
+    50% {
+      translate: 0 -25%;
+    }
+  }
+
+  @keyframes emote-jam {
+    25% {
+      rotate: -10deg;
+    }
+    75% {
+      rotate: 10deg;
+    }
+  }
+
+  @keyframes emote-slide {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
+}
+
+@utility emote-spin {
+  animation: var(--animate-emote-spin);
+}
+
+@utility emote-bounce {
+  animation: var(--animate-emote-bounce);
+}
+
+@utility emote-jam {
+  animation: var(--animate-emote-jam);
+}
+
+@utility emote-slide {
+  animation: var(--animate-emote-slide);
+}

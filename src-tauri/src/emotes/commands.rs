@@ -1,4 +1,4 @@
-use super::dto::{ChannelResult, EmoteEntry, ExternalBadge};
+use super::dto::{ChannelResult, EmoteEntry, ExternalBadge, FfzBadges, FfzRoomBadges};
 use super::seventv_events::SevenTvTopic;
 use super::{bttv, ffz, seventv};
 use super::{bttv_events, BroadcastMeParams, BroadcasterLoginParams, SevenTvTopicParams};
@@ -107,4 +107,19 @@ pub fn bttv_broadcast_me(
         &params.broadcaster_id,
         &params.user_id,
     )))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn ffz_get_room_badges(
+    http: State<'_, reqwest::Client>,
+    params: BroadcasterParams,
+) -> Result<FfzRoomBadges> {
+    ffz::get_room_badges(&http, params.broadcaster_id).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn ffz_get_badges(http: State<'_, reqwest::Client>) -> Result<FfzBadges> {
+    ffz::get_badges(&http).await
 }

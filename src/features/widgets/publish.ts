@@ -7,7 +7,13 @@ import {
   emoteMapFor,
   sevenTvPersonalEmotes,
 } from "../emotes/index.ts";
-import { badgeMapFor, listedBadge } from "../badges/index.ts";
+import {
+  badgeMapFor,
+  ffzListedBadges,
+  ffzRoom,
+  listedBadge,
+  loadFfzRoom,
+} from "../badges/index.ts";
 import { bttvUser, sevenTvBadge, sevenTvPaint } from "../cosmetics/index.ts";
 import { type FeedEntry, feeds } from "../feed/index.ts";
 import { isBlocked } from "../blocks/index.ts";
@@ -99,6 +105,10 @@ export function start(): () => void {
       return own ? { user: own, color: ownColor() ?? "" } : null;
     };
     createEffect(() => {
+      const own = user()?.id;
+      if (own) loadFfzRoom(own);
+    });
+    createEffect(() => {
       const widgets = savedWidgets().map((w) => w.id);
       widgetsRetain({ widgets }).catch(() => {});
     });
@@ -116,6 +126,7 @@ export function start(): () => void {
         badges: ownBadges() ?? {},
         me: me(),
         providers: providerSettings(),
+        ffzRoom: own ? (ffzRoom(own) ?? null) : null,
       }));
     });
     createEffect(() => {
@@ -130,6 +141,7 @@ export function start(): () => void {
           users: w.style.showAvatars ? pictured(ids) : [],
           bttv: bttvExtras(ids),
           sevenTv: sevenTvExtras(ids),
+          ffzBadges: ids.flatMap(ffzListedBadges),
         });
       }
     });

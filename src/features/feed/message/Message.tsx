@@ -39,6 +39,7 @@ export type MessageOptions = UserActions & {
   emotes: EmoteMap;
   cheermotes: CheermoteMap;
   badges: BadgeMap;
+  channelId?: string;
   userLogin: string;
   reactions: Reaction[];
   keywords?: string[];
@@ -105,6 +106,7 @@ export default function Message(props: Props) {
       badges={props.showBadges !== false ? details.chatterBadges(item) : []}
       channelBadges={details.badgeMap(item, props.badges)}
       userId={props.showBadges !== false ? item.chatter_user_id : undefined}
+      channelId={item.source?.id ?? props.channelId}
       placement={placement}
       newAccount={newAccountTip()}
     >
@@ -119,7 +121,7 @@ export default function Message(props: Props) {
       login={item.chatter_login}
       displayName={item.chatter_name}
       color={item.color}
-      userId={props.showBadges !== false ? item.chatter_user_id : undefined}
+      userId={item.chatter_user_id}
       onShowUserCard={props.onShowUserCard}
       onUserContextMenu={props.onUserContextMenu}
     />

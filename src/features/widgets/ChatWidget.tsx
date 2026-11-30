@@ -25,6 +25,7 @@ type Props = {
   emotes: EmoteMap;
   cheermotes: CheermoteMap;
   badges: BadgeMap;
+  channelId?: string;
   now: number;
 };
 
@@ -205,6 +206,7 @@ export default function ChatWidget(props: Props) {
                 emotes={props.emotes}
                 cheermotes={props.cheermotes}
                 badges={props.badges}
+                channelId={props.channelId}
                 userLogin=""
                 reactions={[]}
               />

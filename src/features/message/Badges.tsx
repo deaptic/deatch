@@ -5,7 +5,7 @@ import { t } from "../../shared/i18n/index.ts";
 import Text from "../../kit/Text.tsx";
 import { feedBadges, feedShowBadges } from "../preferences/index.ts";
 import type { BadgeMap } from "../feed/index.ts";
-import { externalBadges } from "../badges/index.ts";
+import { externalBadges, ffzRoomBadge } from "../badges/index.ts";
 
 type Badge = { set_id: string; id: string; info?: string };
 
@@ -23,6 +23,7 @@ type Props = {
   badges: Badge[];
   channelBadges: BadgeMap;
   userId?: string;
+  channelId?: string;
   placement?: BadgePlacement;
   newAccount?: string;
   children?: JSX.Element;
@@ -47,7 +48,11 @@ export default function Badges(props: Props) {
     props.badges.flatMap((b) => {
       if (feedBadges()[badgeCategoryFor(b.set_id)].show === false) return [];
       const badge = props.channelBadges[`${b.set_id}/${b.id}`];
-      return badge ? [{ ...badge, info: b.info }] : [];
+      if (!badge) return [];
+      const ffz = props.channelId
+        ? ffzRoomBadge(props.channelId, b.set_id)
+        : undefined;
+      return [{ ...badge, url: ffz ?? badge.url, info: b.info }];
     });
   const externalItems = (): Item[] =>
     props.userId

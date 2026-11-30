@@ -153,6 +153,8 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             emotes::commands::bttv_get_channel_emotes,
             emotes::commands::ffz_get_global_emotes,
             emotes::commands::ffz_get_channel_emotes,
+            emotes::commands::ffz_get_room_badges,
+            emotes::commands::ffz_get_badges,
             emotes::commands::seventv_get_global_emotes,
             emotes::commands::seventv_get_channel_emotes,
             emotes::commands::seventv_join,

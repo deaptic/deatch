@@ -1,17 +1,25 @@
-import { createEffect, createRoot, createSignal, untrack } from "solid-js";
+import { createSignal, untrack } from "solid-js";
+import { createStore } from "solid-js/store";
 import { bttvGetBadges } from "../../platform/emotes/bttv.ts";
-import type { ExternalBadge } from "../../shared/types/index.ts";
-import { createBackoff } from "../../shared/backoff.ts";
+import { ffzGetBadges, ffzGetRoomBadges } from "../../platform/emotes/ffz.ts";
+import type { ExternalBadge, FfzRoomBadges } from "../../shared/types/index.ts";
 import { bttvUser, sevenTvBadge } from "../cosmetics/index.ts";
 import { providerSetting } from "../preferences/index.ts";
+import { loadWhileOn } from "./loadWhileOn.ts";
+import { ffzBadgesByUser } from "./ffzBadges.ts";
 
-const RETRY_MIN_MS = 30_000;
-const RETRY_MAX_MS = 300_000;
 const PRO_TITLE = "BetterTTV Pro";
 
 const [listed, setListed] = createSignal<ReadonlyMap<string, ExternalBadge>>(
   new Map(),
 );
+const [ffzListed, setFfzListed] = createSignal<
+  ReadonlyMap<string, ExternalBadge[]>
+>(new Map());
+const [rooms, setRooms] = createStore<
+  Record<string, FfzRoomBadges | undefined>
+>({});
+const roomsAsked = new Set<string>();
 
 export const listedBadge = (userId: string): ExternalBadge | undefined =>
   listed().get(userId);
@@ -20,6 +28,53 @@ export function addListedBadges(badges: readonly ExternalBadge[]): void {
   setListed(
     (all) => new Map([...all, ...badges.map((b) => [b.userId, b] as const)]),
   );
+}
+
+export const ffzListedBadges = (userId: string): ExternalBadge[] =>
+  ffzListed().get(userId) ?? [];
+
+export function addFfzListedBadges(badges: readonly ExternalBadge[]): void {
+  setFfzListed((all) => {
+    const next = new Map(all);
+    for (const badge of badges) {
+      const own = next.get(badge.userId) ?? [];
+      if (!own.some((b) => b.url === badge.url)) {
+        next.set(badge.userId, [...own, badge]);
+      }
+    }
+    return next;
+  });
+}
+
+export const ffzRoom = (channelId: string): FfzRoomBadges | undefined =>
+  rooms[channelId];
+
+export function rememberFfzRoom(channelId: string, room: FfzRoomBadges): void {
+  setRooms(channelId, room);
+}
+
+export function loadFfzRoom(channelId: string): void {
+  if (!providerSetting("frankerFaceZ", "badges") || roomsAsked.has(channelId))
+    return;
+  roomsAsked.add(channelId);
+  ffzGetRoomBadges({ broadcasterId: channelId }).then(
+    (room) => setRooms(channelId, room),
+    () => roomsAsked.delete(channelId),
+  );
+}
+
+const ROOM_SETS: Record<string, keyof FfzRoomBadges> = {
+  moderator: "moderator",
+  vip: "vip",
+};
+
+export function ffzRoomBadge(
+  channelId: string,
+  setId: string,
+): string | undefined {
+  const kind = ROOM_SETS[setId];
+  if (!kind || !providerSetting("frankerFaceZ", "badges")) return undefined;
+  return rooms[channelId]?.[kind] ?? undefined;
 }
 
 const bttvBadges = (userId: string): ExternalBadge[] => {
@@ -38,39 +93,30 @@ const sevenTvBadges = (userId: string): ExternalBadge[] => {
   return badge ? [{ userId, ...badge }] : [];
 };
 
+const ffzBadges = (userId: string): ExternalBadge[] =>
+  providerSetting("frankerFaceZ", "badges") ? ffzListedBadges(userId) : [];
+
 export const externalBadges = (userId: string): ExternalBadge[] => [
   ...bttvBadges(userId),
   ...sevenTvBadges(userId),
+  ...ffzBadges(userId),
 ];
 
 export function start(): () => void {
-  const retry = createBackoff(RETRY_MIN_MS, RETRY_MAX_MS);
-  let stopped = false;
-
-  function load() {
-    if (stopped || !providerSetting("betterTtv", "badges")) return;
-    bttvGetBadges().then(
-      (badges) => {
-        retry.succeeded();
-        addListedBadges(badges);
-      },
-      () => {
-        if (!stopped) retry.schedule(load);
-      },
-    );
-  }
-
-  const dispose = createRoot((dispose) => {
-    createEffect(() => {
-      if (!providerSetting("betterTtv", "badges")) return retry.reset();
-      if (untrack(listed).size === 0) load();
-    });
-    return dispose;
-  });
-
+  const stops = [
+    loadWhileOn(
+      () => providerSetting("betterTtv", "badges"),
+      () => untrack(listed).size > 0,
+      () => bttvGetBadges().then(addListedBadges),
+    ),
+    loadWhileOn(
+      () => providerSetting("frankerFaceZ", "badges"),
+      () => untrack(ffzListed).size > 0,
+      () =>
+        ffzGetBadges().then((all) => addFfzListedBadges(ffzBadgesByUser(all))),
+    ),
+  ];
   return () => {
-    stopped = true;
-    dispose();
-    retry.reset();
+    for (const stop of stops) stop();
   };
 }

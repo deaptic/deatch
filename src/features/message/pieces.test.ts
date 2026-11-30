@@ -59,3 +59,19 @@ test("a modifier with no emote after it stays as text", () => {
     { kind: "emote", emote: POG, overlays: [], modifiers: [] },
   ]);
 });
+
+test("an FFZ modifier emote changes the emote before it", () => {
+  const wide = {
+    name: "ffzW",
+    url: "https://cdn.frankerfacez.com/emote/1/1",
+    overlay: false,
+  };
+  const withWide = { ...emotes, ffzW: wide };
+  expect(messagePieces(text("Pog ffzW ok"), withWide)).toStrictEqual([
+    { kind: "emote", emote: POG, overlays: [], modifiers: ["ffzW"] },
+    { kind: "text", text: " ok" },
+  ]);
+  expect(messagePieces(text("ffzW"), withWide)).toStrictEqual([
+    { kind: "emote", emote: wide, overlays: [], modifiers: [] },
+  ]);
+});
