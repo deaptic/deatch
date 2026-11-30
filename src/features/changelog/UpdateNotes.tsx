@@ -4,7 +4,6 @@ import Button from "../../kit/Button.tsx";
 import Dialog from "../../kit/Dialog.tsx";
 import Notes from "./Notes.tsx";
 import { dismiss, openAll, update } from "./store.ts";
-import { feedback } from "../feedback/index.ts";
 
 export default function UpdateNotes() {
   return (
@@ -16,16 +15,6 @@ export default function UpdateNotes() {
           onSubmit={dismiss}
           actions={
             <>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  dismiss();
-                  feedback.open();
-                }}
-              >
-                {t("FEEDBACK_TITLE")}
-              </Button>
               <Button type="button" variant="ghost" onClick={openAll}>
                 {t("CHANGELOG_ALL_CHANGES_LABEL")}
               </Button>
