@@ -1,15 +1,11 @@
 import { commands } from "../bindings.ts";
-import type { EmoteSetParams } from "../../shared/types/index.ts";
+import type { SevenTvTopicParams } from "../../shared/types/index.ts";
 import { invokeCommand } from "../invoke.ts";
 
-export async function seventvSubscribeEmoteSet(
-  params: EmoteSetParams,
-): Promise<void> {
-  await invokeCommand(commands.seventvSubscribeEmoteSet, [params]);
+export async function seventvJoin(params: SevenTvTopicParams): Promise<void> {
+  await invokeCommand(commands.seventvJoin, [params]);
 }
 
-export async function seventvUnsubscribeEmoteSet(
-  params: EmoteSetParams,
-): Promise<void> {
-  await invokeCommand(commands.seventvUnsubscribeEmoteSet, [params]);
+export async function seventvLeave(params: SevenTvTopicParams): Promise<void> {
+  await invokeCommand(commands.seventvLeave, [params]);
 }

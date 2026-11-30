@@ -47,7 +47,3 @@ test("describes each change", () => {
     "Renamed the emote C to D",
   ]);
 });
-
-test("credits Someone without an actor", () => {
-  expect(emoteSetUpdate.actor(update({ actor: null }))).toBe("Someone");
-});

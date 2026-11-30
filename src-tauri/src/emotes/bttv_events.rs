@@ -14,12 +14,12 @@ impl Feed for Bttv {
     const NAME: &'static str = "bttv";
     const URL: &'static str = "wss://sockets.betterttv.net/ws";
 
-    fn join(topic: &UserId) -> String {
-        request("join_channel", topic)
+    fn join(topic: &UserId) -> Vec<String> {
+        vec![request("join_channel", topic)]
     }
 
-    fn leave(topic: &UserId) -> String {
-        request("part_channel", topic)
+    fn leave(topic: &UserId) -> Vec<String> {
+        vec![request("part_channel", topic)]
     }
 
     fn receive(app: &tauri::AppHandle, text: &str) {

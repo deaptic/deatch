@@ -337,6 +337,7 @@
   "FEED_EMOTE_ONLY_ON_LINE": "Otti vain hymiöt -tilan käyttöön",
   "FEED_EMOTE_REMOVED_LINE": "Poisti hymiön {emote}",
   "FEED_EMOTE_RENAMED_LINE": "Nimesi hymiön {from} uudelleen: {to}",
+  "FEED_EMOTE_SET_SWITCHED_LINE": "Vaihtoi hymiösarjaan {name}",
   "FEED_EMPTY": "Valitse kanava",
   "FEED_EMPTY_DESCRIPTION": "Valitse kanava kanavalistasta tai Selaa-sivulta.",
   "FEED_EMPTY_EXPLORE_LABEL": "Selaa",

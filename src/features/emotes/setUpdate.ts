@@ -27,7 +27,3 @@ export function describe(update: EmoteSetUpdated): string[] {
     ),
   ];
 }
-
-export function actor(update: EmoteSetUpdated): string {
-  return update.actor ?? t("FEED_SEVENTV_SOMEONE_VALUE");
-}

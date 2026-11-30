@@ -1,17 +1,29 @@
 import { createSignal } from "solid-js";
 import { seventvGetChannelEmotes } from "../../platform/emotes/seventv.ts";
 import {
-  seventvSubscribeEmoteSet,
-  seventvUnsubscribeEmoteSet,
+  seventvJoin,
+  seventvLeave,
 } from "../../platform/emotes/seventvEvents.ts";
 import * as emoteSetUpdate from "./setUpdate.ts";
 import { setSevenTvChannel } from "./store.ts";
 import { appendItem, feedEvent } from "../feed/index.ts";
 import { SEVENTV_UPDATE } from "../../shared/moderateActions.ts";
+import { t } from "../../shared/i18n/index.ts";
 import { providerEmotes } from "../preferences/index.ts";
-import type { EmoteEntry, EmoteSetUpdated } from "../../shared/types/index.ts";
+import type {
+  ChannelResult,
+  EmoteEntry,
+  EmoteSetSwitched,
+  EmoteSetUpdated,
+  SevenTvTopic,
+} from "../../shared/types/index.ts";
 
-type Entry = { broadcasterId: string; setId: string; emotes: EmoteEntry[] };
+type Entry = {
+  broadcasterId: string;
+  setId: string | null;
+  userId: string | null;
+  emotes: EmoteEntry[];
+};
 
 const requests = new Map<string, symbol>();
 const retries = new Map<string, ReturnType<typeof setTimeout>>();
@@ -21,6 +33,25 @@ let activeBroadcasterId: string | null = null;
 const [changes, setChanges] = createSignal(0);
 
 export { changes };
+
+function join(topic: SevenTvTopic): void {
+  seventvJoin({ topic }).catch(() => {});
+}
+
+function leave(topic: SevenTvTopic): void {
+  seventvLeave({ topic }).catch(() => {});
+}
+
+function joinSet(setId: string | null): void {
+  if (setId && usingSet(setId).length === 1)
+    join({ kind: "emoteSet", id: setId });
+}
+
+function leaveSet(setId: string | null): void {
+  if (setId && usingSet(setId).length === 0) {
+    leave({ kind: "emoteSet", id: setId });
+  }
+}
 
 export async function subscribe(broadcasterId: string): Promise<void> {
   if (requests.has(broadcasterId)) return;
@@ -41,17 +72,16 @@ export async function subscribe(broadcasterId: string): Promise<void> {
     );
     return;
   }
-  if (!channel.emoteSetId) return;
   const entry: Entry = {
     broadcasterId,
     setId: channel.emoteSetId,
+    userId: channel.userId,
     emotes: channel.emotes,
   };
-  const shared = usingSet(entry.setId).length > 0;
   byBroadcaster.set(broadcasterId, entry);
+  joinSet(entry.setId);
+  if (entry.userId) join({ kind: "user", id: entry.userId });
   changed(entry);
-  if (shared) return;
-  seventvSubscribeEmoteSet({ emoteSetId: entry.setId }).catch(() => {});
 }
 
 export function unsubscribe(broadcasterId: string): void {
@@ -63,8 +93,8 @@ export function unsubscribe(broadcasterId: string): void {
   byBroadcaster.delete(broadcasterId);
   setChanges((n) => n + 1);
   if (broadcasterId === activeBroadcasterId) setSevenTvChannel([]);
-  if (usingSet(entry.setId).length > 0) return;
-  seventvUnsubscribeEmoteSet({ emoteSetId: entry.setId }).catch(() => {});
+  leaveSet(entry.setId);
+  if (entry.userId) leave({ kind: "user", id: entry.userId });
 }
 
 export function emotesOf(broadcasterId: string): EmoteEntry[] {
@@ -82,21 +112,49 @@ export function applyUpdate(update: EmoteSetUpdated): void {
   for (const entry of usingSet(update.id)) {
     entry.emotes = emoteSetUpdate.apply(entry.emotes, update);
     changed(entry);
-    announce(entry.broadcasterId, update);
+    announce(
+      entry.broadcasterId,
+      emoteSetUpdate.describe(update),
+      update.actor,
+    );
+  }
+}
+
+export function applySwitch(switched: EmoteSetSwitched): void {
+  for (const entry of byBroadcaster.values()) {
+    if (entry.userId !== switched.userId) continue;
+    void reload(entry).then((moved) => {
+      if (!moved || !switched.name) return;
+      const line = t("FEED_EMOTE_SET_SWITCHED_LINE", { name: switched.name });
+      announce(entry.broadcasterId, [line], switched.actor);
+    });
   }
 }
 
 export function refresh(): void {
-  for (const entry of byBroadcaster.values()) {
-    seventvGetChannelEmotes({ broadcasterId: entry.broadcasterId })
-      .then((channel) => {
-        if (byBroadcaster.get(entry.broadcasterId) !== entry) return;
-        if (channel.emoteSetId !== entry.setId) return;
-        entry.emotes = channel.emotes;
-        changed(entry);
-      })
-      .catch(() => {});
+  for (const entry of byBroadcaster.values()) void reload(entry);
+}
+
+function reload(entry: Entry): Promise<boolean> {
+  return seventvGetChannelEmotes({ broadcasterId: entry.broadcasterId })
+    .then((channel) => {
+      if (byBroadcaster.get(entry.broadcasterId) !== entry) return false;
+      return replaceSet(entry, channel);
+    })
+    .catch(() => false);
+}
+
+function replaceSet(entry: Entry, channel: ChannelResult): boolean {
+  const previous = entry.setId;
+  entry.setId = channel.emoteSetId;
+  entry.emotes = channel.emotes;
+  const moved = previous !== entry.setId;
+  if (moved) {
+    leaveSet(previous);
+    joinSet(entry.setId);
   }
+  changed(entry);
+  return moved;
 }
 
 function usingSet(setId: string): Entry[] {
@@ -109,14 +167,18 @@ function changed(entry: Entry): void {
     setSevenTvChannel(entry.emotes);
 }
 
-function announce(broadcasterId: string, update: EmoteSetUpdated): void {
+function announce(
+  broadcasterId: string,
+  lines: string[],
+  actor: string | null,
+): void {
   if (!providerEmotes("sevenTv")) return;
-  const actor = emoteSetUpdate.actor(update);
+  const name = actor ?? t("FEED_SEVENTV_SOMEONE_VALUE");
   const timestamp = Date.now();
-  for (const message of emoteSetUpdate.describe(update)) {
+  for (const line of lines) {
     appendItem(
       broadcasterId,
-      feedEvent(SEVENTV_UPDATE, message, timestamp, { chatter_name: actor }),
+      feedEvent(SEVENTV_UPDATE, line, timestamp, { chatter_name: name }),
     );
   }
 }

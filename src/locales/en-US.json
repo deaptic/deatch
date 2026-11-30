@@ -337,6 +337,7 @@
   "FEED_EMOTE_ONLY_ON_LINE": "Turned on emote-only mode",
   "FEED_EMOTE_REMOVED_LINE": "Removed the emote {emote}",
   "FEED_EMOTE_RENAMED_LINE": "Renamed the emote {from} to {to}",
+  "FEED_EMOTE_SET_SWITCHED_LINE": "Switched to the {name} emote set",
   "FEED_EMPTY": "Pick a channel",
   "FEED_EMPTY_DESCRIPTION": "Choose from the channel list or Explore.",
   "FEED_EMPTY_EXPLORE_LABEL": "Explore",

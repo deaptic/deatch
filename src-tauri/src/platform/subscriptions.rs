@@ -22,8 +22,8 @@ pub trait Feed: Send + 'static {
     type Topic: Clone + Eq + Hash + Display + Send + Sync + 'static;
     const NAME: &'static str;
     const URL: &'static str;
-    fn join(topic: &Self::Topic) -> String;
-    fn leave(topic: &Self::Topic) -> String;
+    fn join(topic: &Self::Topic) -> Vec<String>;
+    fn leave(topic: &Self::Topic) -> Vec<String>;
     fn receive(app: &tauri::AppHandle, text: &str);
     fn reconnected(app: &tauri::AppHandle);
 }
@@ -77,10 +77,7 @@ async fn serve<F: Feed>(
     log::info!("{} connected, rejoining {} topics", F::NAME, active.len());
     let (mut write, mut read) = socket.split();
     for topic in active.iter() {
-        if send::<F>(&mut write, Message::Text(F::join(topic).into()))
-            .await
-            .is_err()
-        {
+        if send_all::<F>(&mut write, F::join(topic)).await.is_err() {
             return End::Lost;
         }
     }
@@ -141,13 +138,13 @@ async fn apply<F: Feed>(
         Op::Join(topic) => {
             if active.insert(topic.clone()) {
                 log::info!("{} join {topic}", F::NAME);
-                send::<F>(write, Message::Text(F::join(&topic).into())).await?;
+                send_all::<F>(write, F::join(&topic)).await?;
             }
         }
         Op::Leave(topic) => {
             if active.remove(&topic) {
                 log::info!("{} leave {topic}", F::NAME);
-                send::<F>(write, Message::Text(F::leave(&topic).into())).await?;
+                send_all::<F>(write, F::leave(&topic)).await?;
             }
         }
         Op::Send(text) => send::<F>(write, Message::Text(text.into())).await?,
@@ -160,4 +157,14 @@ async fn send<F: Feed>(write: &mut Writer, message: Message) -> std::result::Res
         .send(message)
         .await
         .inspect_err(|e| log::warn!("{} send failed: {e}", F::NAME))
+}
+
+async fn send_all<F: Feed>(
+    write: &mut Writer,
+    texts: Vec<String>,
+) -> std::result::Result<(), WsError> {
+    for text in texts {
+        send::<F>(write, Message::Text(text.into())).await?;
+    }
+    Ok(())
 }

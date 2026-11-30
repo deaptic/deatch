@@ -166,8 +166,8 @@ export const commands = {
 	ffzGetChannelEmotes: (params: BroadcasterLoginParams) => __TAURI_INVOKE<EmoteEntry[]>("ffz_get_channel_emotes", { params }),
 	seventvGetGlobalEmotes: () => __TAURI_INVOKE<EmoteEntry[]>("seventv_get_global_emotes"),
 	seventvGetChannelEmotes: (params: BroadcasterParams) => __TAURI_INVOKE<ChannelResult>("seventv_get_channel_emotes", { params }),
-	seventvSubscribeEmoteSet: (params: EmoteSetParams) => __TAURI_INVOKE<null>("seventv_subscribe_emote_set", { params }),
-	seventvUnsubscribeEmoteSet: (params: EmoteSetParams) => __TAURI_INVOKE<null>("seventv_unsubscribe_emote_set", { params }),
+	seventvJoin: (params: SevenTvTopicParams) => __TAURI_INVOKE<null>("seventv_join", { params }),
+	seventvLeave: (params: SevenTvTopicParams) => __TAURI_INVOKE<null>("seventv_leave", { params }),
 	bttvGetBadges: () => __TAURI_INVOKE<ExternalBadge[]>("bttv_get_badges"),
 	bttvJoinChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_join_channel", { params }),
 	bttvLeaveChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_leave_channel", { params }),
@@ -201,6 +201,7 @@ export const events = {
 	bttvReconnected: makeEvent<BttvReconnected>("bttv-reconnected"),
 	bttvUserUpdated: makeEvent<BttvUserUpdated>("bttv-user-updated"),
 	chatStatus: makeEvent<ChatStatus>("chat-status"),
+	emoteSetSwitched: makeEvent<EmoteSetSwitched>("emote-set-switched"),
 	emoteSetUpdated: makeEvent<EmoteSetUpdated>("emote-set-updated"),
 	eventSubConnection: makeEvent<EventSubConnection>("event-sub-connection"),
 	eventSubRecovered: makeEvent<EventSubRecovered>("event-sub-recovered"),
@@ -394,6 +395,7 @@ export type ChannelInfo = {
 export type ChannelResult = {
 	emotes: EmoteEntry[],
 	emoteSetId: SevenTvEmoteSetId | null,
+	userId: SevenTvUserId | null,
 };
 
 export type CharityAmount = {
@@ -582,8 +584,10 @@ export type EmoteRef = {
 
 export type EmoteSetId = string;
 
-export type EmoteSetParams = {
-	emoteSetId: SevenTvEmoteSetId,
+export type EmoteSetSwitched = {
+	userId: SevenTvUserId,
+	name: string | null,
+	actor: string | null,
 };
 
 export type EmoteSetUpdated = {
@@ -1168,6 +1172,14 @@ export type SetTaskbarBadgeParams = {
 export type SevenTvEmoteSetId = string;
 
 export type SevenTvReconnected = null;
+
+export type SevenTvTopic = { kind: "emoteSet"; id: SevenTvEmoteSetId } | { kind: "user"; id: SevenTvUserId } | { kind: "channel"; id: UserId };
+
+export type SevenTvTopicParams = {
+	topic: SevenTvTopic,
+};
+
+export type SevenTvUserId = string;
 
 export type Side = "before" | "after";
 

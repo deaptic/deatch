@@ -1,5 +1,5 @@
 use super::dto::EmoteEntry;
-use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
+use crate::twitch::client::ids::{SevenTvEmoteSetId, SevenTvUserId, UserId};
 use serde::Serialize;
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
@@ -46,4 +46,12 @@ pub struct BttvUserUpdated {
     pub badge_url: Option<String>,
     pub name_effect: Option<String>,
     pub name_font: Option<String>,
+}
+
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+#[serde(rename_all = "camelCase")]
+pub struct EmoteSetSwitched {
+    pub user_id: SevenTvUserId,
+    pub name: Option<String>,
+    pub actor: Option<String>,
 }

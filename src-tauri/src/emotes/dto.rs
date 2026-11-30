@@ -1,4 +1,4 @@
-use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
+use crate::twitch::client::ids::{SevenTvEmoteSetId, SevenTvUserId, UserId};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -14,6 +14,7 @@ pub struct EmoteEntry {
 pub struct ChannelResult {
     pub emotes: Vec<EmoteEntry>,
     pub emote_set_id: Option<SevenTvEmoteSetId>,
+    pub user_id: Option<SevenTvUserId>,
 }
 
 #[derive(Deserialize)]
@@ -153,6 +154,13 @@ struct StvEmoteSet {
 #[derive(Deserialize)]
 pub(super) struct StvChannelResponse {
     emote_set: Option<StvEmoteSet>,
+    #[serde(default)]
+    user: Option<StvUser>,
+}
+
+#[derive(Deserialize)]
+struct StvUser {
+    id: SevenTvUserId,
 }
 
 impl From<StvEmote> for EmoteEntry {
@@ -167,6 +175,7 @@ impl From<StvEmote> for EmoteEntry {
 
 impl From<StvChannelResponse> for ChannelResult {
     fn from(response: StvChannelResponse) -> Self {
+        let user_id = response.user.map(|u| u.id);
         match response.emote_set {
             Some(set) => Self {
                 emotes: set
@@ -176,10 +185,12 @@ impl From<StvChannelResponse> for ChannelResult {
                     .map(EmoteEntry::from)
                     .collect(),
                 emote_set_id: Some(set.id),
+                user_id,
             },
             None => Self {
                 emotes: Vec::new(),
                 emote_set_id: None,
+                user_id,
             },
         }
     }

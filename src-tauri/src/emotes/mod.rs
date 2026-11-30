@@ -7,7 +7,7 @@ mod ffz;
 mod seventv;
 pub mod seventv_events;
 
-use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
+use crate::twitch::client::ids::UserId;
 use serde::Deserialize;
 
 #[derive(Deserialize, specta::Type)]
@@ -18,8 +18,8 @@ pub struct BroadcasterLoginParams {
 
 #[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
-pub struct EmoteSetParams {
-    pub emote_set_id: SevenTvEmoteSetId,
+pub struct SevenTvTopicParams {
+    pub topic: seventv_events::SevenTvTopic,
 }
 
 #[derive(Deserialize, specta::Type)]

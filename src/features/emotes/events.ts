@@ -6,6 +6,7 @@ export function start(): () => void {
   return unlistenAll([
     listenApp("emoteSetUpdated", sevenTv.applyUpdate),
     listenApp("sevenTvReconnected", sevenTv.refresh),
+    listenApp("emoteSetSwitched", sevenTv.applySwitch),
     listenApp("bttvEmotesChanged", load.applyBttvChange),
     listenApp("bttvReconnected", load.refreshBttv),
   ]);
