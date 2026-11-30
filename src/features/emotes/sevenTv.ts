@@ -9,7 +9,7 @@ import { setSevenTvChannel } from "./store.ts";
 import { appendItem, feedEvent } from "../feed/index.ts";
 import { SEVENTV_UPDATE } from "../../shared/moderateActions.ts";
 import { t } from "../../shared/i18n/index.ts";
-import { providerEmotes } from "../preferences/index.ts";
+import { providerSetting } from "../preferences/index.ts";
 import type {
   ChannelResult,
   EmoteEntry,
@@ -57,6 +57,7 @@ export async function subscribe(broadcasterId: string): Promise<void> {
   if (requests.has(broadcasterId)) return;
   const request = Symbol(broadcasterId);
   requests.set(broadcasterId, request);
+  join({ kind: "channel", id: broadcasterId });
   const channel = await seventvGetChannelEmotes({ broadcasterId }).catch(
     () => undefined,
   );
@@ -86,6 +87,7 @@ export async function subscribe(broadcasterId: string): Promise<void> {
 
 export function unsubscribe(broadcasterId: string): void {
   requests.delete(broadcasterId);
+  leave({ kind: "channel", id: broadcasterId });
   clearTimeout(retries.get(broadcasterId));
   retries.delete(broadcasterId);
   const entry = byBroadcaster.get(broadcasterId);
@@ -172,7 +174,7 @@ function announce(
   lines: string[],
   actor: string | null,
 ): void {
-  if (!providerEmotes("sevenTv")) return;
+  if (!providerSetting("sevenTv", "emotes")) return;
   const name = actor ?? t("FEED_SEVENTV_SOMEONE_VALUE");
   const timestamp = Date.now();
   for (const line of lines) {

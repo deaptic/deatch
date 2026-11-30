@@ -10,11 +10,7 @@ import { badgeMapFor, listedBadge } from "../badges/index.ts";
 import { bttvUser } from "../cosmetics/index.ts";
 import { type FeedEntry, feeds } from "../feed/index.ts";
 import { isBlocked } from "../blocks/index.ts";
-import {
-  betterTtv,
-  providerEmotes,
-  savedWidgets,
-} from "../preferences/index.ts";
+import { providerSetting, savedWidgets } from "../preferences/index.ts";
 import { EXTERNAL_PROVIDERS } from "../../shared/externalProviders.ts";
 import { knownUser, user, users } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
@@ -38,9 +34,9 @@ function pictured(ids: string[]): User[] {
 
 function bttvExtras(ids: string[]) {
   const shown: BttvShown = {
-    emotes: providerEmotes("betterTtv"),
-    badges: betterTtv("badges"),
-    nameEffects: betterTtv("nameEffects"),
+    emotes: providerSetting("betterTtv", "emotes"),
+    badges: providerSetting("betterTtv", "badges"),
+    nameEffects: providerSetting("betterTtv", "nameEffects"),
   };
   return {
     users: ids.flatMap((id) => {
@@ -92,7 +88,7 @@ export function start(): () => void {
         channel && {
           ...channel,
           changes: channelEmoteChanges(),
-          shown: EXTERNAL_PROVIDERS.map(providerEmotes),
+          shown: EXTERNAL_PROVIDERS.map((p) => providerSetting(p, "emotes")),
         }
       );
     }, emoteMapFor);
@@ -119,7 +115,7 @@ export function start(): () => void {
         cheermotes: own ? cheermotes.forChannel(own) : {},
         badges: ownBadges() ?? {},
         me: me(),
-        bttvEmotes: providerEmotes("betterTtv"),
+        bttvEmotes: providerSetting("betterTtv", "emotes"),
       }));
     });
     createEffect(() => {

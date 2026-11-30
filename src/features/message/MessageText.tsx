@@ -1,6 +1,6 @@
 import { For } from "solid-js";
 import type { Fragment } from "../feed/index.ts";
-import { providerEmotes } from "../preferences/index.ts";
+import { providerSetting } from "../preferences/index.ts";
 import { messagePieces } from "./pieces.ts";
 import MessagePart, { type MessagePartContext } from "./MessagePart.tsx";
 
@@ -12,7 +12,7 @@ export default function MessageText(props: Props) {
       each={messagePieces(
         props.fragments,
         props.emotes,
-        providerEmotes("betterTtv"),
+        providerSetting("betterTtv", "emotes"),
       )}
     >
       {(piece) => <MessagePart piece={piece} {...props} />}

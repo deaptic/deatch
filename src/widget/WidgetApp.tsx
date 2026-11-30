@@ -8,8 +8,7 @@ import { rememberBttvUser } from "../features/cosmetics/index.ts";
 import { addListedBadges } from "../features/badges/index.ts";
 import {
   setAppearanceTheme,
-  setBetterTtv,
-  setProviderEmotes,
+  setProviderSetting,
   setFeedUserOverrideNameColor,
 } from "../features/preferences/index.ts";
 import {
@@ -58,7 +57,7 @@ export default function WidgetApp(props: {
       case "style":
         return setStyle(frame);
       case "assets":
-        setProviderEmotes("betterTtv", frame.bttvEmotes);
+        setProviderSetting("betterTtv", "emotes", frame.bttvEmotes);
         return setAssets(frame);
       case "entries":
         if (props.preview) return;
@@ -70,8 +69,8 @@ export default function WidgetApp(props: {
   }
 
   onMount(() => {
-    setBetterTtv("badges", true);
-    setBetterTtv("nameEffects", true);
+    setProviderSetting("betterTtv", "badges", true);
+    setProviderSetting("betterTtv", "nameEffects", true);
     const stopClock = clock.start();
     const disconnect = connect(props.socketUrl, {
       frame: apply,

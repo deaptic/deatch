@@ -5,6 +5,7 @@ pub mod dto;
 pub mod events;
 mod ffz;
 mod seventv;
+pub mod seventv_cosmetics;
 pub mod seventv_events;
 
 use crate::twitch::client::ids::UserId;

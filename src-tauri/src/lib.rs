@@ -41,6 +41,8 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             emotes::events::EmoteSetUpdated,
             emotes::events::SevenTvReconnected,
             emotes::events::EmoteSetSwitched,
+            emotes::events::SevenTvCosmeticCreated,
+            emotes::events::SevenTvEntitlement,
             emotes::events::BttvEmotesChanged,
             emotes::events::BttvReconnected,
             emotes::events::BttvUserUpdated,

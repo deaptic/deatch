@@ -7,75 +7,61 @@ import Toggle from "../../../kit/Toggle.tsx";
 import type { ExternalProvider } from "../../../shared/externalProviders.ts";
 import { PROVIDER_NAMES } from "../../emotes/index.ts";
 import {
-  betterTtv,
-  type BetterTtvOption,
-  providerEmotes,
-  setBetterTtv,
-  setProviderEmotes,
+  type ProviderOption,
+  providerSetting,
+  setProviderSetting,
 } from "../../preferences/index.ts";
 
-type Row = {
-  label: MessageKey;
-  description: MessageKey;
-  checked: () => boolean;
-  onChange: (on: boolean) => void;
+const OPTIONS: { [P in ExternalProvider]: ProviderOption<P>[] } = {
+  sevenTv: ["emotes", "badges"],
+  betterTtv: ["emotes", "badges", "nameEffects", "personalEmotes"],
+  frankerFaceZ: ["emotes"],
 };
 
-const BETTER_TTV_ROWS: [BetterTtvOption, MessageKey, MessageKey][] = [
-  [
-    "badges",
+const TEXT: Record<string, [MessageKey, MessageKey]> = {
+  emotes: [
+    "SETTINGS_INTEGRATIONS_EMOTES_LABEL",
+    "SETTINGS_INTEGRATIONS_EMOTES_DESCRIPTION",
+  ],
+  badges: [
     "SETTINGS_INTEGRATIONS_BADGES_LABEL",
     "SETTINGS_INTEGRATIONS_BADGES_DESCRIPTION",
   ],
-  [
-    "nameEffects",
+  nameEffects: [
     "SETTINGS_INTEGRATIONS_NAME_EFFECTS_LABEL",
     "SETTINGS_INTEGRATIONS_NAME_EFFECTS_DESCRIPTION",
   ],
-  [
-    "personalEmotes",
+  personalEmotes: [
     "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_LABEL",
     "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_DESCRIPTION",
   ],
-];
+};
 
-function rows(provider: ExternalProvider): Row[] {
-  const emotes: Row = {
-    label: "SETTINGS_INTEGRATIONS_EMOTES_LABEL",
-    description: "SETTINGS_INTEGRATIONS_EMOTES_DESCRIPTION",
-    checked: () => providerEmotes(provider),
-    onChange: (on) => setProviderEmotes(provider, on),
-  };
-  if (provider !== "betterTtv") return [emotes];
-  return [
-    emotes,
-    ...BETTER_TTV_ROWS.map(([option, label, description]) => ({
-      label,
-      description,
-      checked: () => betterTtv(option),
-      onChange: (on: boolean) => setBetterTtv(option, on),
-    })),
-  ];
-}
-
-export default function ProviderCard(props: { provider: ExternalProvider }) {
+export default function ProviderCard<P extends ExternalProvider>(props: {
+  provider: P;
+}) {
   return (
     <Card>
       <CardLabel>{PROVIDER_NAMES[props.provider]}</CardLabel>
-      <For each={rows(props.provider)}>
-        {(row) => (
-          <FormRow
-            label={t(row.label)}
-            description={t(row.description)}
-            keywords={[PROVIDER_NAMES[props.provider]]}
-          >
-            <Toggle
-              label={t(row.label)}
-              checked={row.checked()}
-              onChange={row.onChange}
-            />
-          </FormRow>
-        )}
+      <For each={OPTIONS[props.provider] as ProviderOption<P>[]}>
+        {(option) => {
+          const [label, description] = TEXT[option]!;
+          return (
+            <FormRow
+              label={t(label)}
+              description={t(description)}
+              keywords={[PROVIDER_NAMES[props.provider]]}
+            >
+              <Toggle
+                label={t(label)}
+                checked={providerSetting(props.provider, option)}
+                onChange={(on) =>
+                  setProviderSetting(props.provider, option, on)
+                }
+              />
+            </FormRow>
+          );
+        }}
       </For>
     </Card>
   );

@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 
 use super::dto::{EmoteEntry, StvEmote};
 use super::events::{EmoteSetSwitched, EmoteSetUpdated, Rename, SevenTvReconnected};
+use super::seventv_cosmetics;
 use crate::platform::emit::emit;
 use crate::platform::subscriptions::Feed;
 use crate::twitch::client::ids::{SevenTvEmoteSetId, SevenTvUserId, UserId};
@@ -80,6 +81,17 @@ impl Feed for SevenTv {
             USER_UPDATE => {
                 if let Some(switched) = emote_set_switch(body) {
                     emit(app, switched);
+                }
+            }
+            "cosmetic.create" => {
+                if let Some(created) = seventv_cosmetics::cosmetic(body) {
+                    emit(app, created);
+                }
+            }
+            "entitlement.create" | "entitlement.delete" => {
+                let granted = kind == "entitlement.create";
+                if let Some(entitled) = seventv_cosmetics::entitlement(body, granted) {
+                    emit(app, entitled);
                 }
             }
             _ => {}

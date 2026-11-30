@@ -5,14 +5,14 @@ import {
   bttvLeaveChannel,
 } from "../../platform/emotes/bttvEvents.ts";
 import { listenApp, unlistenAll } from "../../platform/listen.ts";
-import { betterTtv } from "../preferences/index.ts";
+import { providerSetting } from "../preferences/index.ts";
 import { user } from "../users/index.ts";
 
 const joined = new Set<string>();
 
 function announce(broadcasterId: string): void {
   const me = user();
-  if (!me || !betterTtv("personalEmotes")) return;
+  if (!me || !providerSetting("betterTtv", "personalEmotes")) return;
   bttvBroadcastMe({ broadcasterId, userId: me.id }).catch(() => {});
 }
 
@@ -36,7 +36,8 @@ export function start(): () => void {
   const dispose = createRoot((dispose) => {
     createEffect(
       on(
-        () => [betterTtv("personalEmotes"), user()?.id] as const,
+        () =>
+          [providerSetting("betterTtv", "personalEmotes"), user()?.id] as const,
         announceAll,
         { defer: true },
       ),

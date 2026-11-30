@@ -2,8 +2,8 @@ import { createEffect, createRoot, createSignal, untrack } from "solid-js";
 import { bttvGetBadges } from "../../platform/emotes/bttv.ts";
 import type { ExternalBadge } from "../../shared/types/index.ts";
 import { createBackoff } from "../../shared/backoff.ts";
-import { bttvUser } from "../cosmetics/index.ts";
-import { betterTtv } from "../preferences/index.ts";
+import { bttvUser, sevenTvBadge } from "../cosmetics/index.ts";
+import { providerSetting } from "../preferences/index.ts";
 
 const RETRY_MIN_MS = 30_000;
 const RETRY_MAX_MS = 300_000;
@@ -22,8 +22,8 @@ export function addListedBadges(badges: readonly ExternalBadge[]): void {
   );
 }
 
-export const externalBadges = (userId: string): ExternalBadge[] => {
-  if (!betterTtv("badges")) return [];
+const bttvBadges = (userId: string): ExternalBadge[] => {
+  if (!providerSetting("betterTtv", "badges")) return [];
   const badge = listedBadge(userId);
   const pro = bttvUser(userId)?.badgeUrl;
   return [
@@ -32,12 +32,23 @@ export const externalBadges = (userId: string): ExternalBadge[] => {
   ];
 };
 
+const sevenTvBadges = (userId: string): ExternalBadge[] => {
+  if (!providerSetting("sevenTv", "badges")) return [];
+  const badge = sevenTvBadge(userId);
+  return badge ? [{ userId, ...badge }] : [];
+};
+
+export const externalBadges = (userId: string): ExternalBadge[] => [
+  ...bttvBadges(userId),
+  ...sevenTvBadges(userId),
+];
+
 export function start(): () => void {
   const retry = createBackoff(RETRY_MIN_MS, RETRY_MAX_MS);
   let stopped = false;
 
   function load() {
-    if (stopped || !betterTtv("badges")) return;
+    if (stopped || !providerSetting("betterTtv", "badges")) return;
     bttvGetBadges().then(
       (badges) => {
         retry.succeeded();
@@ -51,7 +62,7 @@ export function start(): () => void {
 
   const dispose = createRoot((dispose) => {
     createEffect(() => {
-      if (!betterTtv("badges")) return retry.reset();
+      if (!providerSetting("betterTtv", "badges")) return retry.reset();
       if (untrack(listed).size === 0) load();
     });
     return dispose;

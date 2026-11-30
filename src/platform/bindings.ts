@@ -210,6 +210,8 @@ export const events = {
 	linkState: makeEvent<LinkState_Deserialize>("link-state"),
 	moderatedChannelsChanged: makeEvent<ModeratedChannelsChanged>("moderated-channels-changed"),
 	sessionEnded: makeEvent<SessionEnded>("session-ended"),
+	sevenTvCosmeticCreated: makeEvent<SevenTvCosmeticCreated>("seven-tv-cosmetic-created"),
+	sevenTvEntitlement: makeEvent<SevenTvEntitlement>("seven-tv-entitlement"),
 	sevenTvReconnected: makeEvent<SevenTvReconnected>("seven-tv-reconnected"),
 };
 
@@ -1169,7 +1171,22 @@ export type SetTaskbarBadgeParams = {
 	iconBytes?: number[] | null,
 };
 
+export type SevenTvCosmetic = { kind: "badge"; id: string; title: string; url: string };
+
+export type SevenTvCosmeticCreated = {
+	cosmetic: SevenTvCosmetic,
+};
+
 export type SevenTvEmoteSetId = string;
+
+export type SevenTvEntitlement = {
+	userId: UserId,
+	kind: SevenTvEntitlementKind,
+	refId: string,
+	granted: boolean,
+};
+
+export type SevenTvEntitlementKind = "badge";
 
 export type SevenTvReconnected = null;
 

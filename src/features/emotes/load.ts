@@ -59,7 +59,7 @@ import { dedupeById } from "./emoteSections.ts";
 import * as storage from "../../platform/storage.ts";
 import * as bttvChange from "./bttvChange.ts";
 import type { BttvEmotesChanged } from "../../shared/types/index.ts";
-import { providerEmotes } from "../preferences/index.ts";
+import { providerSetting } from "../preferences/index.ts";
 import { appendItem, feedEvent } from "../feed/index.ts";
 import { BTTV_UPDATE } from "../../shared/moderateActions.ts";
 
@@ -292,7 +292,8 @@ export function applyBttvChange({
 }: BttvEmotesChanged): void {
   bttv.update(broadcasterId, (emotes) => {
     const line =
-      providerEmotes("betterTtv") && bttvChange.describe(emotes, change);
+      providerSetting("betterTtv", "emotes") &&
+      bttvChange.describe(emotes, change);
     if (line) {
       appendItem(broadcasterId, feedEvent(BTTV_UPDATE, line, Date.now()));
     }

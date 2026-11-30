@@ -17,7 +17,7 @@ import {
 import { isShown } from "./emoteSource.ts";
 import { knownUser, user } from "../users/index.ts";
 import { personalEmotes } from "./personal.ts";
-import { providerEmotes } from "../preferences/index.ts";
+import { providerSetting } from "../preferences/index.ts";
 import type { ExternalProvider } from "../../shared/externalProviders.ts";
 
 export type { EmoteUse } from "./emoteUsage.ts";
@@ -40,7 +40,7 @@ export function usableUserEmotes(): UserEmote[] {
 export const shownEmotes = (
   provider: ExternalProvider,
   emotes: EmoteEntry[],
-): EmoteEntry[] => (providerEmotes(provider) ? emotes : []);
+): EmoteEntry[] => (providerSetting(provider, "emotes") ? emotes : []);
 
 function providerSignal(provider: ExternalProvider) {
   const [all, set] = createSignal<EmoteEntry[]>([]);
@@ -111,4 +111,6 @@ export function typeableEmotes(): Record<string, TypeableEmote> {
 }
 
 export const shownByProvider = <T extends { url: string }>(list: T[]): T[] =>
-  list.filter((item) => isShown(item.url, providerEmotes));
+  list.filter((item) =>
+    isShown(item.url, (provider) => providerSetting(provider, "emotes")),
+  );

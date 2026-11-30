@@ -55,3 +55,33 @@ pub struct EmoteSetSwitched {
     pub name: Option<String>,
     pub actor: Option<String>,
 }
+
+#[derive(Serialize, Clone, specta::Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum SevenTvCosmetic {
+    Badge {
+        id: String,
+        title: String,
+        url: String,
+    },
+}
+
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+pub struct SevenTvCosmeticCreated {
+    pub cosmetic: SevenTvCosmetic,
+}
+
+#[derive(Serialize, Clone, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum SevenTvEntitlementKind {
+    Badge,
+}
+
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+#[serde(rename_all = "camelCase")]
+pub struct SevenTvEntitlement {
+    pub user_id: UserId,
+    pub kind: SevenTvEntitlementKind,
+    pub ref_id: String,
+    pub granted: bool,
+}
