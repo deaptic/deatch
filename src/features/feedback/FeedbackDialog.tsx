@@ -14,6 +14,7 @@ import { dismissPromo } from "../preferences/index.ts";
 import type { Draft } from "./store.ts";
 import { pageOf } from "./page.ts";
 import { activeView, settingsSection } from "../navigation/index.ts";
+import { usage } from "../usage/index.ts";
 
 export default function FeedbackDialog(props: {
   start: Draft;
@@ -31,7 +32,10 @@ export default function FeedbackDialog(props: {
       language: locale(),
       page: pageOf(activeView(), settingsSection()),
       sender: withName() && me ? { id: me.id, login: me.login } : null,
-    }).then(() => dismissPromo("feedback"));
+    }).then(() => {
+      dismissPromo("feedback");
+      usage.mark("feedback.sent");
+    });
   };
 
   return (

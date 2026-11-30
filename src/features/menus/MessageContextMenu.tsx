@@ -20,6 +20,7 @@ import CopyPayloadItem from "./CopyPayloadItem.tsx";
 import type { FeedMessage } from "../feed/index.ts";
 import { noticeOnFailure, textOf } from "../feed/index.ts";
 import * as clipboard from "../../kit/clipboard.ts";
+import { usage } from "../usage/index.ts";
 
 type Props = {
   x: number;
@@ -108,7 +109,9 @@ export default function MessageContextMenu(props: Props) {
             deleteChatMessages({
               broadcasterId: props.broadcasterId,
               messageId: props.msg.message_id,
-            }).catch(noticeOnFailure(props.broadcasterId))
+            })
+              .then(() => usage.mark("moderation.actions"))
+              .catch(noticeOnFailure(props.broadcasterId))
           }
         />
       </Show>

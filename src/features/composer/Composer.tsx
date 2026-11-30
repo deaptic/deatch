@@ -41,6 +41,7 @@ import InputGroupSlot from "../../kit/InputGroupSlot.tsx";
 import Transition from "../../kit/Transition.tsx";
 import { MAX_MESSAGE_LENGTH } from "../../shared/twitch.ts";
 import Text from "../../kit/Text.tsx";
+import { usage } from "../usage/index.ts";
 
 const SEND_ACTION = "chat::send";
 
@@ -124,7 +125,10 @@ export default function Composer(props: Props) {
         }
         return;
       }
-      if (outcome === "sent") emotes.recordSent(text);
+      if (outcome === "sent") {
+        emotes.recordSent(text);
+        usage.mark("chat.messages_sent");
+      }
       pushSentMessage(props.broadcasterId, text);
       if (getDraft(props.broadcasterId) === typed)
         clearDraft(props.broadcasterId);

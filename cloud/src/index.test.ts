@@ -9,6 +9,8 @@ const body = JSON.stringify({
   language: "en-US",
 });
 
+const written = vi.fn();
+
 const memoryStore = (entries: Record<string, string> = {}) => {
   const data = new Map(Object.entries(entries));
   return {
@@ -26,6 +28,8 @@ const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   FEEDBACK_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   ERROR_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   NEW_ERROR_LIMIT: { limit: () => Promise.resolve({ success: newPosts }) },
+  USAGE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  USAGE: { writeDataPoint: written },
   STORE: store,
   TAG_ERROR: "777",
 });
@@ -140,4 +144,43 @@ test("new error posts are limited per caller and per day", async () => {
   );
   expect(capped.status).toBe(429);
   expect(discord).not.toHaveBeenCalled();
+});
+
+test("a day summary becomes two rows, and odd ones are refused", async () => {
+  written.mockClear();
+  const ping = JSON.stringify({
+    ping: { day: "2026-12-01" },
+    client: {
+      app_version: "0.6.0",
+      windows: "Windows 11",
+      language: "en-US",
+      twitch_status: "none",
+      months_since_install: 0,
+    },
+    metrics: {
+      counter: { "chat.messages_sent": 2 },
+      quantity: { "channels.pinned": 3 },
+    },
+  });
+  expect((await worker.fetch(post(ping, "/v1/usage"), env())).status).toBe(204);
+  expect(written).toHaveBeenCalledTimes(2);
+  expect((await worker.fetch(post("{}", "/v1/usage"), env())).status).toBe(400);
+  expect(written).toHaveBeenCalledTimes(2);
+});
+
+test("usage pings are accepted even when usage storage is not set up", async () => {
+  const ping = JSON.stringify({
+    ping: { day: "2026-12-01" },
+    client: {
+      app_version: "0.6.0",
+      windows: "Windows 11",
+      language: "en-US",
+      twitch_status: "none",
+      months_since_install: 0,
+    },
+    metrics: { counter: { "chat.messages_sent": 1 } },
+  });
+  const { USAGE: _, ...withoutUsage } = env();
+  const sent = await worker.fetch(post(ping, "/v1/usage"), withoutUsage);
+  expect(sent.status).toBe(204);
 });

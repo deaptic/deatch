@@ -40,6 +40,7 @@ import EmptyState from "../../kit/EmptyState.tsx";
 import OptionRow from "../../kit/OptionRow.tsx";
 import PaletteList from "../../kit/PaletteList.tsx";
 import Text from "../../kit/Text.tsx";
+import { usage } from "../usage/index.ts";
 
 type Props = {
   onSelect: (ch: User) => void;
@@ -90,6 +91,7 @@ export default function QuickSwitch(props: Props) {
   }
 
   onMount(() => {
+    usage.mark("quick_switch.opened");
     const unbind = shortcuts.bindScope("quickSwitchOpen", {
       up: () => listbox.move(-1),
       down: () => listbox.move(1),

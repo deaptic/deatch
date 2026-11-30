@@ -41,6 +41,7 @@ import { COLUMNS, nextVerticalIndex } from "./helpers.ts";
 import { t } from "../../../shared/i18n/index.ts";
 import { autofocus } from "../../../shared/solid/focus.ts";
 import Surface from "../../../kit/Surface.tsx";
+import { usage } from "../../usage/index.ts";
 
 type Props = {
   onSelect: (value: string, opts?: { keepOpen?: boolean }) => void;
@@ -142,6 +143,7 @@ export default function EmotePicker(props: Props) {
   }
 
   onMount(() => {
+    usage.mark("emote_picker.opened");
     const stops = [
       shortcuts.bindScope("emotePickerOpen", {
         left: byKeys(() => move(-1)),

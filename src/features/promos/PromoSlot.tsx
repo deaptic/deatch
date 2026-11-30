@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createEffect, on, Show } from "solid-js";
 import { t } from "../../shared/i18n/index.ts";
 import type { PromoId, PromoPlace } from "../../shared/promos.ts";
 import { dismissPromo, promoDismissed } from "../preferences/index.ts";
@@ -7,6 +7,7 @@ import { REGISTRY } from "./registry.ts";
 import type { Promo } from "./types.ts";
 import { handledAt, markHandled } from "./timing.ts";
 import { restOver } from "./usage.ts";
+import { usage } from "../usage/index.ts";
 
 const REST_DAYS = 3;
 
@@ -27,6 +28,14 @@ export default function PromoSlot(props: { place: PromoPlace }) {
           ([id, promo]) => !promoDismissed(id) && (promo.shows?.() ?? true),
         )
       : undefined;
+  createEffect(
+    on(
+      () => current()?.[0],
+      (id) => {
+        if (id) usage.markLabeled("promo.shown", id);
+      },
+    ),
+  );
   return (
     <Show when={current()} keyed>
       {([id, promo]) => (
@@ -36,13 +45,17 @@ export default function PromoSlot(props: { place: PromoPlace }) {
           action={{
             label: t(promo.action.label),
             onClick: () => {
+              usage.markLabeled("promo.clicked", id);
               promo.action.run();
               handle(id);
             },
           }}
           dismiss={{
             label: t("PROMO_DISMISS_LABEL"),
-            onClick: () => handle(id),
+            onClick: () => {
+              usage.markLabeled("promo.dismissed", id);
+              handle(id);
+            },
           }}
         />
       )}

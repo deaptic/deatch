@@ -1,14 +1,21 @@
 import { writeLog } from "../../platform/log.ts";
 import type { LogLevel } from "../../platform/logLevel.ts";
 import { formatLog } from "./formatLog.ts";
+import { usage } from "../../features/usage/index.ts";
 
 export function start(): () => void {
   const original = { warn: console.warn, error: console.error };
 
-  const forward = (level: LogLevel, args: unknown[]) =>
-    writeLog(level, formatLog(args)).catch((e) =>
+  const countErrors = (level: LogLevel) => {
+    if (level === "error") usage.noteError();
+  };
+
+  const forward = (level: LogLevel, args: unknown[]) => {
+    countErrors(level);
+    return writeLog(level, formatLog(args)).catch((e) =>
       original.error("log forwarding failed", e),
     );
+  };
 
   const onError = (event: ErrorEvent) => {
     void forward("error", ["uncaught", event.error ?? event.message]);

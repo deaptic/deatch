@@ -6,6 +6,7 @@ import { ownLive } from "../channels/index.ts";
 import { user } from "../users/index.ts";
 import { chat } from "../chat/index.ts";
 import { isDue, type TimerRun } from "./model.ts";
+import { usage } from "../usage/index.ts";
 
 const TICK_MS = 30_000;
 
@@ -44,6 +45,7 @@ export function start(): () => void {
     );
     posting = false;
     if (outcome === "sent") {
+      usage.mark("timer.posted");
       for (const run of runs.values()) run.messagesSince = 0;
       runs.set(next.id, { lastPostedAt: Date.now(), messagesSince: 0 });
     }

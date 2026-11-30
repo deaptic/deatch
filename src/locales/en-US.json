@@ -1080,6 +1080,8 @@
   "SETTINGS_SYSTEM_FEEDBACK_DESCRIPTION": "Report a bug or request a feature.",
   "SETTINGS_SYSTEM_FEEDBACK_LABEL": "Feedback",
   "SETTINGS_SYSTEM_TITLE": "System",
+  "SETTINGS_SYSTEM_USAGE_STATS_DESCRIPTION": "Counts how you use Deatch: which features and how often, settings you changed, app version and Windows. No names, IDs or chat.",
+  "SETTINGS_SYSTEM_USAGE_STATS_LABEL": "Usage statistics",
   "SETTINGS_TIMERS_ACTIVITY_LABEL": "Minimum messages",
   "SETTINGS_TIMERS_ACTIVITY_VALUE": "{count, plural, =0 {Any} other {#}}",
   "SETTINGS_TIMERS_ADD_LABEL": "Add timer",

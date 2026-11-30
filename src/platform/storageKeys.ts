@@ -10,6 +10,10 @@ export const STORAGE_KEYS = {
   firstUsedAt: "app:first_used_at",
   promoHandledAt: "app:promo_handled_at",
   noticeDismissed: "app:notice_dismissed",
+  usageDays: "app:usage_days",
+  usageMilestones: "app:usage_milestones",
+  usageSettingsOn: "app:usage_settings_on",
+  usageRunning: "app:usage_running",
 } as const;
 
 const USER_EMOTES_PREFIX = "cache:user_emotes:";

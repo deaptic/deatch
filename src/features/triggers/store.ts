@@ -16,6 +16,7 @@ import {
   type Trigger,
 } from "../preferences/index.ts";
 import { countReply, builtInEnabled, customTriggers } from "./saved.ts";
+import { usage } from "../usage/index.ts";
 
 type IncomingMessage = {
   text: string;
@@ -179,7 +180,10 @@ async function respond(
   const text = await replyFor(fired.trigger, resolve);
   if (!text) return;
   const outcome = await send(message, text, fired.trigger.action === "reply");
-  if (outcome === "sent") countReply(fired.trigger.id);
+  if (outcome === "sent") {
+    countReply(fired.trigger.id);
+    usage.mark("trigger.replied");
+  }
 }
 
 export function handle(message: IncomingMessage): void {

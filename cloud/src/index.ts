@@ -5,6 +5,7 @@ import {
   parseReport,
   repeatLine,
 } from "./errors.ts";
+import { type DataPoint, dataPoints, parseUsage } from "./usage.ts";
 
 type RateLimit = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -25,6 +26,8 @@ export type Env = {
   ERROR_LIMIT: RateLimit;
   NEW_ERROR_LIMIT: RateLimit;
   STORE: Store;
+  USAGE?: { writeDataPoint(point: DataPoint): void };
+  USAGE_LIMIT: RateLimit;
   TAG_BUG?: string;
   TAG_FEATURE?: string;
   TAG_OTHER?: string;
@@ -137,6 +140,15 @@ async function sendError(request: Request, env: Env): Promise<Response> {
     : openPost(report, request, env);
 }
 
+async function sendUsage(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request, env.USAGE_LIMIT);
+  if (body instanceof Response) return body;
+  const usage = parseUsage(body);
+  if (!usage) return status(400);
+  for (const point of dataPoints(usage)) env.USAGE?.writeDataPoint(point);
+  return status(204);
+}
+
 async function config(env: Env): Promise<Response> {
   const stored = await env.STORE.get(CONFIG_KEY);
   return new Response(stored ?? "{}", {
@@ -150,6 +162,7 @@ async function config(env: Env): Promise<Response> {
 const POST_ROUTES: Record<string, (r: Request, e: Env) => Promise<Response>> = {
   "/v1/feedback": sendFeedback,
   "/v1/errors": sendError,
+  "/v1/usage": sendUsage,
 };
 
 export default {

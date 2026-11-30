@@ -1080,6 +1080,8 @@
   "SETTINGS_SYSTEM_FEEDBACK_DESCRIPTION": "Ilmoita virheestä tai toivo uutta ominaisuutta.",
   "SETTINGS_SYSTEM_FEEDBACK_LABEL": "Palaute",
   "SETTINGS_SYSTEM_TITLE": "Järjestelmä",
+  "SETTINGS_SYSTEM_USAGE_STATS_DESCRIPTION": "Laskee, miten käytät Deatchia: mitä ominaisuuksia ja kuinka usein, muuttamasi asetukset, sovelluksen versio ja Windows. Ei nimiä, tunnisteita eikä keskusteluja.",
+  "SETTINGS_SYSTEM_USAGE_STATS_LABEL": "Käyttötilastot",
   "SETTINGS_TIMERS_ACTIVITY_LABEL": "Viestejä vähintään",
   "SETTINGS_TIMERS_ACTIVITY_VALUE": "{count, plural, =0 {Mikä tahansa} other {#}}",
   "SETTINGS_TIMERS_ADD_LABEL": "Lisää ajastin",

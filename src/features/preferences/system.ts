@@ -38,3 +38,9 @@ export const systemErrorReports = () => prefs.system.errorReports;
 export function setSystemErrorReports(value: boolean) {
   setPrefs("system", "errorReports", value);
 }
+
+export const systemUsageStats = () => prefs.system.usageStats;
+
+export function setSystemUsageStats(value: boolean) {
+  setPrefs("system", "usageStats", value);
+}

@@ -1,5 +1,6 @@
 import { createStore } from "solid-js/store";
 import type { CardEdit } from "../user-card/index.ts";
+import { usage } from "../usage/index.ts";
 
 type OpenUserCard = {
   key: number;
@@ -15,6 +16,7 @@ export function createUserCards() {
   let nextKey = 0;
 
   function open(x: number, y: number, chatterId: string, edit?: CardEdit) {
+    usage.mark("user_card.opened");
     setCards((all) => [
       ...all.filter((c) => c.pinned),
       { key: nextKey++, x, y, chatterId, pinned: false, edit },

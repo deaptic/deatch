@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { expect, test } from "vite-plus/test";
 import { at } from "../../shared/at.ts";
 import { createUserCards } from "./createUserCards.ts";

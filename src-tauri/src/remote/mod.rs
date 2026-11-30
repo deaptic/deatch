@@ -16,6 +16,7 @@ pub enum RemoteSwitch {
     BetterTtv,
     FrankerFaceZ,
     ErrorReports,
+    UsageStats,
 }
 
 #[derive(Serialize, specta::Type, Debug, PartialEq)]

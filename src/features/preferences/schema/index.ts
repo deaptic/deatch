@@ -87,6 +87,7 @@ const SECTIONS = {
     hardwareAcceleration: bool(true),
     followedChannels: bool(false),
     errorReports: bool(true),
+    usageStats: bool(true),
   }),
   moderation: object({
     autoShoutoutOnRaid: bool(false),

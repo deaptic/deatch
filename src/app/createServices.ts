@@ -12,6 +12,7 @@ import * as emotes from "../features/emotes/index.ts";
 import * as badges from "../features/badges/index.ts";
 import * as cosmetics from "../features/cosmetics/index.ts";
 import * as remote from "../features/remote/index.ts";
+import * as usage from "../features/usage/index.ts";
 import { errorReports } from "../features/feedback/index.ts";
 import * as composer from "../features/composer/index.ts";
 import { view } from "../features/navigation/index.ts";
@@ -44,6 +45,7 @@ export function createServices(): void {
       preferences.start(),
       remote.start(),
       errorReports.start(),
+      usage.start(),
       view.start(),
       theme.start(),
       inbox.start(),

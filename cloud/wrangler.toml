@@ -19,6 +19,11 @@ name = "NEW_ERROR_LIMIT"
 namespace_id = "1003"
 simple = { limit = 2, period = 60 }
 
+[[ratelimits]]
+name = "USAGE_LIMIT"
+namespace_id = "1004"
+simple = { limit = 5, period = 60 }
+
 [[kv_namespaces]]
 binding = "STORE"
 id = "2cbb79b5f7bb4c08880c592b07222bc5"

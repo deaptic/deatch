@@ -3,6 +3,7 @@ import type {
   RemoteConfig,
   ReportsPageParams,
   ReportsParams,
+  UsageParams,
 } from "../shared/types/index.ts";
 import { invokeCommand } from "./invoke.ts";
 
@@ -16,4 +17,8 @@ export async function reportsSetEnabled(params: ReportsParams): Promise<void> {
 
 export async function reportsSetPage(params: ReportsPageParams): Promise<void> {
   await invokeCommand(commands.reportsSetPage, [params]);
+}
+
+export async function usagePing(params: UsageParams): Promise<void> {
+  await invokeCommand(commands.usagePing, [params]);
 }

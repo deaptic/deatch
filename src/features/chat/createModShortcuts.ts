@@ -21,6 +21,7 @@ import {
 } from "../preferences/index.ts";
 import { bans } from "../user-card/index.ts";
 import { user } from "../users/index.ts";
+import { usage } from "../usage/index.ts";
 
 const ARMED_MS = 5_000;
 const BAN_CONFIRM_MS = 2_000;
@@ -129,7 +130,9 @@ export function createModShortcuts(deps: Deps): ModShortcuts {
           deleteChatMessages({
             broadcasterId: deps.broadcasterId(),
             messageId: m.message_id,
-          }).catch(failed()),
+          })
+            .then(() => usage.mark("moderation.actions"))
+            .catch(failed()),
         ),
         ARMED,
       ),

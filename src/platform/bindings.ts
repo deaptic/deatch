@@ -22,6 +22,7 @@ export const commands = {
 	reportsSetEnabled: (params: ReportsParams) => __TAURI_INVOKE<null>("reports_set_enabled", { params }),
 	reportsSetPage: (params: ReportsPageParams) => __TAURI_INVOKE<null>("reports_set_page", { params }),
 	remoteGetConfig: () => __TAURI_INVOKE<RemoteConfig>("remote_get_config"),
+	usagePing: (params: UsageParams) => __TAURI_INVOKE<null>("usage_ping", { params }),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
 	cancelLogin: () => __TAURI_INVOKE<null>("cancel_login"),
 	restoreSession: () => __TAURI_INVOKE<{
@@ -482,6 +483,12 @@ export type ClaimDropsParams = {
 	request: string,
 };
 
+export type ClientParams = {
+	language: string,
+	twitch_status: string,
+	months_since_install: number,
+};
+
 export type Clip = {
 	id: string,
 	broadcasterId: string,
@@ -893,6 +900,15 @@ export type MessageId = string;
 
 export type MessageType = "text" | "user_intro";
 
+export type Metrics = {
+	counter?: { [key in string]: number | null },
+	quantity?: { [key in string]: number | null },
+	boolean?: { [key in string]: boolean },
+	labeled_counter?: { [key in string]: { [key in string]: number | null } },
+	labeled_quantity?: { [key in string]: { [key in string]: number | null } },
+	labeled_string?: { [key in string]: { [key in string]: string } },
+};
+
 export type ModeratedChannelsChanged = UserRef[];
 
 export type ModifyChannelInformationParams = {
@@ -923,6 +939,10 @@ export type PinMessageParams = {
 	broadcasterId: UserId,
 	messageId: MessageId,
 	durationSeconds?: number | null,
+};
+
+export type PingInfo = {
+	day: string,
 };
 
 export type PinnedMessage = {
@@ -1060,7 +1080,7 @@ export type RemoteNotice = {
 	fi: string,
 };
 
-export type RemoteSwitch = "sevenTv" | "betterTtv" | "frankerFaceZ" | "errorReports";
+export type RemoteSwitch = "sevenTv" | "betterTtv" | "frankerFaceZ" | "errorReports" | "usageStats";
 
 export type RemoveBlockedTermParams = {
 	broadcasterId: UserId,
@@ -1339,6 +1359,12 @@ export type UpdateShieldModeParams = {
 
 export type UpdateUserChatColorParams = {
 	color: ChatColor,
+};
+
+export type UsageParams = {
+	ping: PingInfo,
+	client: ClientParams,
+	metrics: Metrics,
 };
 
 export type User = {

@@ -8,6 +8,7 @@ import {
 import type { UserRef, Whisper } from "../../../shared/types/index.ts";
 import { conversationsOf, countUnread, withSaved } from "./model.ts";
 import { user } from "../../users/index.ts";
+import { usage } from "../../usage/index.ts";
 
 const [whispers, setWhispers] = createSignal<Whisper[]>([]);
 const [openPeer, setOpenPeer] = createSignal<UserRef | null>(null);
@@ -81,5 +82,6 @@ export async function send(peer: UserRef, text: string): Promise<boolean> {
     timestamp: Date.now(),
     unread: false,
   });
+  usage.mark("whisper.sent");
   return true;
 }

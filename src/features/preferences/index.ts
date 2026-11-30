@@ -1,4 +1,5 @@
 export { prefs, restorePreferences, setPrefs } from "./core.ts";
+export { sanitize as preferencesFrom } from "./schema/index.ts";
 export {
   clampCooldown,
   MAX_TRIGGER_COOLDOWN,

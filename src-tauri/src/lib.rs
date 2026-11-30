@@ -13,6 +13,7 @@ mod remote;
 mod reports;
 mod tray;
 mod twitch;
+mod usage;
 mod widgets;
 
 pub use link::host as browser_host;
@@ -70,6 +71,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             reports::commands::reports_set_enabled,
             reports::commands::reports_set_page,
             remote::commands::remote_get_config,
+            usage::commands::usage_ping,
             twitch::auth::commands::get_device_code,
             twitch::auth::commands::cancel_login,
             twitch::auth::commands::restore_session,
