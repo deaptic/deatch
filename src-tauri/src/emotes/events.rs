@@ -64,6 +64,19 @@ pub enum SevenTvCosmetic {
         title: String,
         url: String,
     },
+    Paint {
+        id: String,
+        style: SevenTvPaint,
+    },
+}
+
+#[derive(Serialize, Clone, specta::Type)]
+pub struct SevenTvPaint {
+    pub background: String,
+    pub position: String,
+    pub size: String,
+    pub repeat: String,
+    pub shadow: Option<String>,
 }
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
@@ -75,6 +88,7 @@ pub struct SevenTvCosmeticCreated {
 #[serde(rename_all = "camelCase")]
 pub enum SevenTvEntitlementKind {
     Badge,
+    Paint,
 }
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]

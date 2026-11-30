@@ -844,6 +844,8 @@
   "SETTINGS_INTEGRATIONS_LINK_UPDATE_EXTENSION_HINT": "Päivitä Deatch Link -laajennus, jotta voit käyttää sen asetuksia ja kanavien äänenvoimakkuuksia.",
   "SETTINGS_INTEGRATIONS_NAME_EFFECTS_DESCRIPTION": "BetterTTV Pron nimityylit keskustelussa.",
   "SETTINGS_INTEGRATIONS_NAME_EFFECTS_LABEL": "Nimiefektit",
+  "SETTINGS_INTEGRATIONS_PAINTS_DESCRIPTION": "7TV:n nimivärit keskustelussa.",
+  "SETTINGS_INTEGRATIONS_PAINTS_LABEL": "Nimivärit",
   "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_DESCRIPTION": "BetterTTV Prolle. Kertoo BetterTTV:lle, millä kanavilla olet.",
   "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_LABEL": "Omat hymiöni",
   "SETTINGS_INTEGRATIONS_TITLE": "Integraatiot",

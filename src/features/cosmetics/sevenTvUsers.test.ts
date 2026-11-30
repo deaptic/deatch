@@ -4,6 +4,7 @@ import {
   rememberCosmetic,
   rememberEntitlement,
   sevenTvBadge,
+  sevenTvPaint,
 } from "./sevenTvUsers.ts";
 
 const badge = (id: string) => ({
@@ -31,4 +32,26 @@ test("a user shows the badge they were given, until it is taken back", () => {
   expect(sevenTvBadge("7")?.title).toBe("Badge b2");
   rememberEntitlement(entitled("b2", false));
   expect(sevenTvBadge("7")).toBeUndefined();
+});
+
+const PAINT = {
+  background: "bg",
+  position: "0% 0%",
+  size: "100% 100%",
+  repeat: "repeat",
+  shadow: null,
+};
+
+test("a paint and a badge are kept apart for the same user", () => {
+  rememberCosmetic({
+    cosmetic: { kind: "paint", id: "p1", style: PAINT },
+  });
+  rememberEntitlement({
+    userId: "9",
+    kind: "paint",
+    refId: "p1",
+    granted: true,
+  });
+  expect(sevenTvPaint("9")).toStrictEqual(PAINT);
+  expect(sevenTvBadge("9")).toBeUndefined();
 });

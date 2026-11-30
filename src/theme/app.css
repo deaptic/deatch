@@ -269,7 +269,7 @@
 }
 
 @utility name-texture {
-  background-image: var(--name-texture);
+  background-image: var(--name-paint);
   background-size: 96px 96px;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -287,4 +287,15 @@
 
 @utility name-font-comic {
   font-family: var(--font-name-comic);
+}
+
+@utility name-paint {
+  background-color: currentColor;
+  background-image: var(--name-paint);
+  background-position: var(--name-paint-position);
+  background-size: var(--name-paint-size);
+  background-repeat: var(--name-paint-repeat);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: var(--name-paint-shadow, none);
 }

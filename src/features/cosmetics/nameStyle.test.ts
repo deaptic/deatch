@@ -4,11 +4,14 @@ import { nameStyle } from "./nameStyle.ts";
 test("known effects and fonts become classes, textures load from BTTV", () => {
   expect(nameStyle("glow", "comic")).toStrictEqual({
     class: "name-glow name-font-comic",
-    texture: undefined,
+    paint: undefined,
   });
   expect(nameStyle("midas", null)).toStrictEqual({
     class: "name-texture",
-    texture: "url(https://cdn.betterttv.net/assets/username_effects/midas.png)",
+    paint: {
+      background:
+        "url(https://cdn.betterttv.net/assets/username_effects/midas.png)",
+    },
   });
 });
 

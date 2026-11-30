@@ -1171,7 +1171,7 @@ export type SetTaskbarBadgeParams = {
 	iconBytes?: number[] | null,
 };
 
-export type SevenTvCosmetic = { kind: "badge"; id: string; title: string; url: string };
+export type SevenTvCosmetic = { kind: "badge"; id: string; title: string; url: string } | { kind: "paint"; id: string; style: SevenTvPaint };
 
 export type SevenTvCosmeticCreated = {
 	cosmetic: SevenTvCosmetic,
@@ -1186,7 +1186,15 @@ export type SevenTvEntitlement = {
 	granted: boolean,
 };
 
-export type SevenTvEntitlementKind = "badge";
+export type SevenTvEntitlementKind = "badge" | "paint";
+
+export type SevenTvPaint = {
+	background: string,
+	position: string,
+	size: string,
+	repeat: string,
+	shadow: string | null,
+};
 
 export type SevenTvReconnected = null;
 

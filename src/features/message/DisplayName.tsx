@@ -32,7 +32,11 @@ export default function DisplayName(props: Props) {
       } ${style()?.class ?? ""}`}
       style={{
         "--name": nameColor(known()),
-        "--name-texture": style()?.texture,
+        "--name-paint": style()?.paint?.background,
+        "--name-paint-position": style()?.paint?.position,
+        "--name-paint-size": style()?.paint?.size,
+        "--name-paint-repeat": style()?.paint?.repeat,
+        "--name-paint-shadow": style()?.paint?.shadow,
       }}
       data-tip={nicknamed() ? name() : undefined}
       {...userLink(

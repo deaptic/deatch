@@ -25,7 +25,15 @@ const FONTS: Record<string, string> = {
   comic: "name-font-comic",
 };
 
-export type NameStyle = { class: string; texture?: string };
+export type NamePaint = {
+  background: string;
+  position?: string;
+  size?: string;
+  repeat?: string;
+  shadow?: string;
+};
+
+export type NameStyle = { class: string; paint?: NamePaint };
 
 export function nameStyle(
   effect: string | null,
@@ -39,8 +47,10 @@ export function nameStyle(
   if (classes.length === 0) return undefined;
   return {
     class: classes.join(" "),
-    texture: textured
-      ? `url(https://cdn.betterttv.net/assets/username_effects/${effect}.png)`
+    paint: textured
+      ? {
+          background: `url(https://cdn.betterttv.net/assets/username_effects/${effect}.png)`,
+        }
       : undefined,
   };
 }

@@ -13,7 +13,7 @@ import {
 } from "../../preferences/index.ts";
 
 const OPTIONS: { [P in ExternalProvider]: ProviderOption<P>[] } = {
-  sevenTv: ["emotes", "badges"],
+  sevenTv: ["emotes", "badges", "paints"],
   betterTtv: ["emotes", "badges", "nameEffects", "personalEmotes"],
   frankerFaceZ: ["emotes"],
 };
@@ -34,6 +34,10 @@ const TEXT: Record<string, [MessageKey, MessageKey]> = {
   personalEmotes: [
     "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_LABEL",
     "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_DESCRIPTION",
+  ],
+  paints: [
+    "SETTINGS_INTEGRATIONS_PAINTS_LABEL",
+    "SETTINGS_INTEGRATIONS_PAINTS_DESCRIPTION",
   ],
 };
 

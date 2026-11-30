@@ -1,7 +1,11 @@
 import { bool, object, type Value } from "./fields.ts";
 
 export const PROVIDERS = object({
-  sevenTv: object({ emotes: bool(true), badges: bool(false) }),
+  sevenTv: object({
+    emotes: bool(true),
+    badges: bool(false),
+    paints: bool(false),
+  }),
   betterTtv: object({
     emotes: bool(true),
     badges: bool(false),
