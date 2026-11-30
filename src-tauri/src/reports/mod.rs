@@ -12,6 +12,7 @@ use crate::platform::error::Result;
 use crate::platform::http;
 
 const MAX_PER_SESSION: usize = 20;
+const UPDATER_TARGET: &str = "tauri_plugin_updater";
 
 struct Captured {
     source: String,
@@ -66,7 +67,8 @@ pub fn set_page(page: String) {
 }
 
 pub fn capture(record: &log::Record) {
-    if record.target().starts_with(module_path!()) {
+    let target = record.target();
+    if target.starts_with(module_path!()) || target.starts_with(UPDATER_TARGET) {
         return;
     }
     if let Some(sink) = SINK.get() {

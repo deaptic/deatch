@@ -8,7 +8,7 @@ import type {
 import { invokeCommand } from "./invoke.ts";
 
 export function remoteGetConfig(): Promise<RemoteConfig> {
-  return invokeCommand(commands.remoteGetConfig, []);
+  return invokeCommand(commands.remoteGetConfig, [], "warn");
 }
 
 export async function reportsSetEnabled(params: ReportsParams): Promise<void> {
@@ -20,5 +20,5 @@ export async function reportsSetPage(params: ReportsPageParams): Promise<void> {
 }
 
 export async function usagePing(params: UsageParams): Promise<void> {
-  await invokeCommand(commands.usagePing, [params]);
+  await invokeCommand(commands.usagePing, [params], "warn");
 }

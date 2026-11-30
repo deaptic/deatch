@@ -1,7 +1,10 @@
 import { isAppError } from "../shared/error.ts";
+import type { LogLevel } from "./logLevel.ts";
+
 export async function invokeCommand<A extends unknown[], T>(
   command: (...args: A) => Promise<T>,
   args: A,
+  failure: LogLevel = "error",
 ): Promise<T> {
   const start = performance.now();
   try {
@@ -9,7 +12,8 @@ export async function invokeCommand<A extends unknown[], T>(
   } catch (e) {
     const ms = Math.round(performance.now() - start);
     const kind = isAppError(e) ? e.kind : "unknown";
-    console.error(`[cmd] ${command.name} failed: ${kind}`, { error: e, ms });
+    const log = failure === "warn" ? console.warn : console.error;
+    log(`[cmd] ${command.name} failed: ${kind}`, { error: e, ms });
     throw e;
   }
 }

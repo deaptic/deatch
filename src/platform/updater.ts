@@ -13,7 +13,11 @@ const commands = {
 export async function checkForUpdate(
   headers: Record<string, string>,
 ): Promise<Update | null> {
-  const update = await invokeCommand(commands.checkForUpdate, [headers]);
+  const update = await invokeCommand(
+    commands.checkForUpdate,
+    [headers],
+    "warn",
+  );
   if (!update) return null;
   const install = { installUpdate: () => update.downloadAndInstall() };
   return {
