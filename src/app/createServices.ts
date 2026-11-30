@@ -30,6 +30,7 @@ import * as streamerMode from "../features/streamer-mode/index.ts";
 import * as timers from "../features/timers/index.ts";
 import * as widgets from "../features/widgets/index.ts";
 import * as changelog from "../features/changelog/index.ts";
+import * as promos from "../features/promos/index.ts";
 import { about } from "../features/about/index.ts";
 
 export function createServices(): void {
@@ -52,6 +53,7 @@ export function createServices(): void {
       shortcuts.start(),
       updater.start(),
       changelog.start(),
+      promos.start(),
       clock.start(),
       emotes.start(),
       badges.start(),

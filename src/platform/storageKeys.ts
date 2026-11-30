@@ -7,6 +7,8 @@ export const STORAGE_KEYS = {
   globalBadges: "cache:global_badges",
   globalEmotes: "cache:global_emotes",
   seenVersion: "app:seen_version",
+  firstUsedAt: "app:first_used_at",
+  promoHandledAt: "app:promo_handled_at",
 } as const;
 
 const USER_EMOTES_PREFIX = "cache:user_emotes:";

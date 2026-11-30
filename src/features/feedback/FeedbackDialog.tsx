@@ -10,6 +10,7 @@ import Segmented from "../../kit/Segmented.tsx";
 import Textarea from "../../kit/Textarea.tsx";
 import Toggle from "../../kit/Toggle.tsx";
 import { user } from "../users/index.ts";
+import { dismissPromo } from "../preferences/index.ts";
 import type { Draft } from "./store.ts";
 import { pageOf } from "./page.ts";
 import { activeView, settingsSection } from "../navigation/index.ts";
@@ -30,7 +31,7 @@ export default function FeedbackDialog(props: {
       language: locale(),
       page: pageOf(activeView(), settingsSection()),
       sender: withName() && me ? { id: me.id, login: me.login } : null,
-    });
+    }).then(() => dismissPromo("feedback"));
   };
 
   return (

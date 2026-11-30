@@ -1,17 +1,17 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { t } from "../../../shared/i18n/index.ts";
 import Page from "../../../kit/Page.tsx";
 import Card from "../../../kit/Card.tsx";
 import FormRow from "../../../kit/FormRow.tsx";
 import Toggle from "../../../kit/Toggle.tsx";
 import Button from "../../../kit/Button.tsx";
-import {
-  developerMode,
-  resetPromos,
-  setDeveloperMode,
-} from "../../preferences/index.ts";
+import { developerMode, setDeveloperMode } from "../../preferences/index.ts";
+import * as promos from "../../promos/index.ts";
+import Text from "../../../kit/Text.tsx";
 
 export default function DeveloperSettings() {
+  const [resetCount, setResetCount] = createSignal<number | null>(null);
+
   return (
     <Page title={t("SETTINGS_DEVELOPER_TITLE")}>
       <Card>
@@ -30,9 +30,22 @@ export default function DeveloperSettings() {
             label={t("SETTINGS_DEVELOPER_RESET_PROMOS_LABEL")}
             description={t("SETTINGS_DEVELOPER_RESET_PROMOS_DESCRIPTION")}
           >
-            <Button variant="neutral" size="sm" onClick={resetPromos}>
-              {t("SETTINGS_DEVELOPER_RESET_LABEL")}
-            </Button>
+            <div class="flex items-center gap-3">
+              <Show when={resetCount() !== null}>
+                <Text size="sm" tone="soft">
+                  {t("SETTINGS_DEVELOPER_RESET_DONE_STATUS", {
+                    count: resetCount(),
+                  })}
+                </Text>
+              </Show>
+              <Button
+                variant="neutral"
+                size="sm"
+                onClick={() => setResetCount(promos.reset())}
+              >
+                {t("SETTINGS_DEVELOPER_RESET_LABEL")}
+              </Button>
+            </div>
           </FormRow>
         </Show>
       </Card>

@@ -5,17 +5,28 @@ import { dismissPromo, promoDismissed } from "../preferences/index.ts";
 import PromoCard from "../../kit/PromoCard.tsx";
 import { REGISTRY } from "./registry.ts";
 import type { Promo } from "./types.ts";
+import { handledAt, markHandled } from "./timing.ts";
+import { restOver } from "./usage.ts";
+
+const REST_DAYS = 3;
 
 const BY_PLACE = Map.groupBy(
   Object.entries(REGISTRY) as [PromoId, Promo][],
   ([, promo]) => promo.place,
 );
 
+function handle(id: PromoId) {
+  dismissPromo(id);
+  markHandled();
+}
+
 export default function PromoSlot(props: { place: PromoPlace }) {
   const current = () =>
-    (BY_PLACE.get(props.place) ?? []).find(
-      ([id, promo]) => !promoDismissed(id) && (promo.shows?.() ?? true),
-    );
+    restOver(handledAt(), Date.now(), REST_DAYS)
+      ? (BY_PLACE.get(props.place) ?? []).find(
+          ([id, promo]) => !promoDismissed(id) && (promo.shows?.() ?? true),
+        )
+      : undefined;
   return (
     <Show when={current()} keyed>
       {([id, promo]) => (
@@ -26,12 +37,12 @@ export default function PromoSlot(props: { place: PromoPlace }) {
             label: t(promo.action.label),
             onClick: () => {
               promo.action.run();
-              dismissPromo(id);
+              handle(id);
             },
           }}
           dismiss={{
             label: t("PROMO_DISMISS_LABEL"),
-            onClick: () => dismissPromo(id),
+            onClick: () => handle(id),
           }}
         />
       )}
