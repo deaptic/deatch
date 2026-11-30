@@ -848,6 +848,8 @@
   "SETTINGS_INTEGRATIONS_PAINTS_LABEL": "Name paints",
   "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_DESCRIPTION": "For BetterTTV Pro. Tells BetterTTV which channels you are in.",
   "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_LABEL": "My personal emotes",
+  "SETTINGS_INTEGRATIONS_ROOM_BADGES_DESCRIPTION": "Channels' own moderator and VIP badges.",
+  "SETTINGS_INTEGRATIONS_ROOM_BADGES_LABEL": "Custom mod badges",
   "SETTINGS_INTEGRATIONS_TITLE": "Integrations",
   "SETTINGS_KEYBOARD_ALWAYS_ON_TOP_LABEL": "Always on top",
   "SETTINGS_KEYBOARD_APPEARANCE_LABEL": "Open or close chat appearance",

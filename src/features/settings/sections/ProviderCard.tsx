@@ -15,7 +15,7 @@ import {
 const OPTIONS: { [P in ExternalProvider]: ProviderOption<P>[] } = {
   sevenTv: ["emotes", "badges", "paints"],
   betterTtv: ["emotes", "badges", "nameEffects", "personalEmotes"],
-  frankerFaceZ: ["emotes", "badges"],
+  frankerFaceZ: ["emotes", "badges", "roomBadges"],
 };
 
 const TEXT: Record<string, [MessageKey, MessageKey]> = {
@@ -38,6 +38,10 @@ const TEXT: Record<string, [MessageKey, MessageKey]> = {
   paints: [
     "SETTINGS_INTEGRATIONS_PAINTS_LABEL",
     "SETTINGS_INTEGRATIONS_PAINTS_DESCRIPTION",
+  ],
+  roomBadges: [
+    "SETTINGS_INTEGRATIONS_ROOM_BADGES_LABEL",
+    "SETTINGS_INTEGRATIONS_ROOM_BADGES_DESCRIPTION",
   ],
 };
 

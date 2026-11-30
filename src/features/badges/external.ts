@@ -58,7 +58,10 @@ export function rememberFfzRoom(channelId: string, room: FfzRoomBadges): void {
 }
 
 export function loadFfzRoom(channelId: string): void {
-  if (!providerSetting("frankerFaceZ", "badges") || roomsAsked.has(channelId))
+  if (
+    !providerSetting("frankerFaceZ", "roomBadges") ||
+    roomsAsked.has(channelId)
+  )
     return;
   roomsAsked.add(channelId);
   ffzGetRoomBadges({ broadcasterId: channelId }).then(
@@ -77,7 +80,7 @@ export function ffzRoomBadge(
   setId: string,
 ): string | undefined {
   const kind = ROOM_SETS[setId];
-  if (!kind || !providerSetting("frankerFaceZ", "badges")) return undefined;
+  if (!kind || !providerSetting("frankerFaceZ", "roomBadges")) return undefined;
   return rooms[channelId]?.[kind] ?? undefined;
 }
 

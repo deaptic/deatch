@@ -12,7 +12,11 @@ export const PROVIDERS = object({
     nameEffects: bool(false),
     personalEmotes: bool(false),
   }),
-  frankerFaceZ: object({ emotes: bool(true), badges: bool(false) }),
+  frankerFaceZ: object({
+    emotes: bool(true),
+    badges: bool(false),
+    roomBadges: bool(false),
+  }),
 });
 
 export type ProvidersPreferences = Value<typeof PROVIDERS>;

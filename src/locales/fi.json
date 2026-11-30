@@ -848,6 +848,8 @@
   "SETTINGS_INTEGRATIONS_PAINTS_LABEL": "Nimivärit",
   "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_DESCRIPTION": "BetterTTV Prolle. Kertoo BetterTTV:lle, millä kanavilla olet.",
   "SETTINGS_INTEGRATIONS_PERSONAL_EMOTES_LABEL": "Omat hymiöni",
+  "SETTINGS_INTEGRATIONS_ROOM_BADGES_DESCRIPTION": "Kanavien omat moderaattori- ja VIP-merkit.",
+  "SETTINGS_INTEGRATIONS_ROOM_BADGES_LABEL": "Omat moderaattorimerkit",
   "SETTINGS_INTEGRATIONS_TITLE": "Integraatiot",
   "SETTINGS_KEYBOARD_ALWAYS_ON_TOP_LABEL": "Aina päällimmäisenä",
   "SETTINGS_KEYBOARD_APPEARANCE_LABEL": "Avaa tai sulje keskustelun ulkoasu",
