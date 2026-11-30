@@ -1186,7 +1186,7 @@ export type SevenTvEntitlement = {
 	granted: boolean,
 };
 
-export type SevenTvEntitlementKind = "badge" | "paint";
+export type SevenTvEntitlementKind = "badge" | "paint" | "emoteSet";
 
 export type SevenTvPaint = {
 	background: string,

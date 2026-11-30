@@ -251,6 +251,7 @@ pub(super) fn entitlement(body: Value, granted: bool) -> Option<SevenTvEntitleme
     let kind = match object.kind.as_str() {
         "BADGE" => SevenTvEntitlementKind::Badge,
         "PAINT" => SevenTvEntitlementKind::Paint,
+        "EMOTE_SET" => SevenTvEntitlementKind::EmoteSet,
         _ => return None,
     };
     let user_id = object
@@ -305,6 +306,15 @@ mod tests {
         assert_eq!(
             serde_json::to_value(entitlement(body, true).unwrap()).unwrap(),
             json!({ "userId": "76928237", "kind": "badge", "refId": "b1", "granted": true })
+        );
+        let set = json!({ "object": {
+            "kind": "EMOTE_SET",
+            "ref_id": "s1",
+            "user": { "connections": [{ "id": "36175310", "platform": "TWITCH" }] },
+        } });
+        assert_eq!(
+            serde_json::to_value(entitlement(set, true).unwrap()).unwrap()["kind"],
+            json!("emoteSet")
         );
         let kick_only = json!({ "object": {
             "kind": "BADGE",

@@ -89,6 +89,7 @@ pub struct SevenTvCosmeticCreated {
 pub enum SevenTvEntitlementKind {
     Badge,
     Paint,
+    EmoteSet,
 }
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]

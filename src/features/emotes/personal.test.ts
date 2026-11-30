@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { expect, test } from "vite-plus/test";
-import { rememberBttvUser } from "../cosmetics/index.ts";
+import { rememberBttvUser, rememberEntitlement } from "../cosmetics/index.ts";
 import { personalEmotes } from "./personal.ts";
+import { applyUpdate as applyPersonalUpdate } from "./sevenTvPersonal.ts";
 
 const emote = (name: string) => ({
   name,
@@ -23,4 +24,21 @@ test("a new list replaces a person's emotes, and an empty one clears them", () =
   expect(personalEmotes("7")?.["B"]).toBeUndefined();
   rememberBttvUser(user([]));
   expect(personalEmotes("7")).toBeUndefined();
+});
+
+test("a 7TV personal set fills in from its updates once its owner is known", () => {
+  applyPersonalUpdate({
+    id: "s1",
+    actor: null,
+    added: [emote("Mine")],
+    removed: [],
+    renamed: [],
+  });
+  rememberEntitlement({
+    userId: "9",
+    kind: "emoteSet",
+    refId: "s1",
+    granted: true,
+  });
+  expect(personalEmotes("9")?.["Mine"]?.url).toBe("https://cdn/Mine");
 });

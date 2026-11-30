@@ -5,6 +5,7 @@ import {
   seventvLeave,
 } from "../../platform/emotes/seventvEvents.ts";
 import * as emoteSetUpdate from "./setUpdate.ts";
+import * as personal from "./sevenTvPersonal.ts";
 import { setSevenTvChannel } from "./store.ts";
 import { appendItem, feedEvent } from "../feed/index.ts";
 import { SEVENTV_UPDATE } from "../../shared/moderateActions.ts";
@@ -111,7 +112,9 @@ export function setActive(broadcasterId: string | null): void {
 }
 
 export function applyUpdate(update: EmoteSetUpdated): void {
-  for (const entry of usingSet(update.id)) {
+  const channels = usingSet(update.id);
+  if (channels.length === 0) return personal.applyUpdate(update);
+  for (const entry of channels) {
     entry.emotes = emoteSetUpdate.apply(entry.emotes, update);
     changed(entry);
     announce(

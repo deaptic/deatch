@@ -30,6 +30,9 @@ export const sevenTvPaint = (userId: string): SevenTvPaint | undefined => {
   return id ? paints[id] : undefined;
 };
 
+export const sevenTvPersonalSet = (userId: string): string | undefined =>
+  owned[userId]?.emoteSet;
+
 export function rememberCosmetic({ cosmetic }: SevenTvCosmeticCreated): void {
   if (cosmetic.kind === "badge") {
     setBadges(cosmetic.id, { title: cosmetic.title, url: cosmetic.url });
