@@ -6,12 +6,14 @@ import type {
   RawShoutoutReceive,
 } from "../../../platform/twitch/eventsubPayloads.ts";
 import { chatterFields, feedEvent, noticeText, person } from "./feedEvent.ts";
-
-const SHOUTOUT = "shoutout";
+import {
+  SHOUTOUT_RECEIVED,
+  SHOUTOUT_SENT,
+} from "../../../shared/moderateActions.ts";
 
 export function mapShoutout(raw: RawShoutout, timestamp: number): FeedEvent {
   return feedEvent(
-    SHOUTOUT,
+    SHOUTOUT_SENT,
     noticeText(
       t("FEED_SHOUTOUT_SENT_LINE", {
         channel: raw.to_broadcaster_user_name,
@@ -44,7 +46,7 @@ export function mapShoutoutReceive(
   timestamp: number,
 ): FeedEvent {
   return feedEvent(
-    SHOUTOUT,
+    SHOUTOUT_RECEIVED,
     t("FEED_SHOUTOUT_RECEIVED_LINE", {
       count: raw.viewer_count,
     }),

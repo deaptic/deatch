@@ -9,6 +9,8 @@ const TITLES: Record<string, MessageKey> = {
   announcement: "FEED_EVENT_ANNOUNCEMENT_TITLE",
   charity_donation: "FEED_EVENT_CHARITY_TITLE",
   shoutout: "FEED_EVENT_SHOUTOUT_TITLE",
+  shoutout_sent: "FEED_EVENT_SHOUTOUT_SENT_TITLE",
+  shoutout_received: "FEED_EVENT_SHOUTOUT_RECEIVED_TITLE",
   follow: "FEED_EVENT_FOLLOW_TITLE",
   bits_badge_tier: "FEED_EVENT_BITS_BADGE_TITLE",
   channel_points_redemption: "FEED_EVENT_CHANNEL_POINTS_TITLE",

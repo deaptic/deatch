@@ -21,11 +21,9 @@ notice and what they won't.
    style.
 3. Describe only what is uncommitted. Work that is already committed, or was
    only discussed, stays out.
-4. Sort the changes into what a user notices and what they don't. If both are
-   present, or the changes are unrelated, offer one message per group and say
-   which files go in each.
-5. If some changes are staged and some are not, say which part the message
-   covers, and whether the rest belongs in it.
+4. Write one message that covers everything uncommitted, staged or not. Pick
+   the type from the change a user notices most. Don't offer to split the
+   commit unless the user asks for that.
 
 ## Pick the type by what the user notices
 
@@ -59,6 +57,8 @@ subject alone wouldn't tell a user what changed. Skip it for small, obvious
 commits.
 
 - One line per change a user notices, in plain words, each able to stand alone.
+- Then one line per change a user would not see but that changes how the app
+  behaves, like retries or limits, in the same plain words.
 - Then, only if needed, one line on why, or what was removed.
 - No file lists, no code walkthrough, no line-by-line retelling of the diff.
 
@@ -71,5 +71,13 @@ commits.
 
 ## Output
 
-Show the subject in a code block. Under it, one sentence on what it covers if
-that isn't obvious. Then the body, when there is one, in its own code block.
+The whole message goes in one code block, ready to copy: the subject, a blank
+line, then the body lines. Nothing else goes in the reply: no notes on files,
+staging or how to split it.
+
+```
+feat(scope): what the user notices first
+
+One line for each change a user notices.
+One line for each change a user would not see but that changes how the app behaves.
+```

@@ -46,6 +46,8 @@ export const PREDICTION = "prediction";
 export const GOAL = "goal";
 export const AD_BREAK = "ad_break";
 export const BITS_USE = "bits_use";
+export const SHOUTOUT_SENT = "shoutout_sent";
+export const SHOUTOUT_RECEIVED = "shoutout_received";
 export const CHARITY_CAMPAIGN = "charity_campaign";
 export const CHANNEL_POINTS_REDEMPTION = "channel_points_redemption";
 export const CHANNEL_UPDATE = "channel_update";
@@ -193,7 +195,7 @@ export const EVENTS = [
     key: "shoutout",
     label: "SETTINGS_MESSAGES_EVENT_SHOUTOUT_LABEL",
     description: "SETTINGS_MESSAGES_EVENT_SHOUTOUT_DESCRIPTION",
-    types: ["shoutout"],
+    types: ["shoutout", SHOUTOUT_SENT, SHOUTOUT_RECEIVED],
     modOnly: true,
   },
   {

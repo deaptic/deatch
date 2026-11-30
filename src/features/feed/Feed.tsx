@@ -221,7 +221,13 @@ export default function Feed(props: Props) {
       : null;
   users.ensure(() =>
     newAccountMaxAgeMs() !== null
-      ? [...new Set(messageList().map((m) => m.chatter_user_id))]
+      ? [
+          ...new Set(
+            shown().flatMap((e) =>
+              e.kind === "message" ? [e.chatter_user_id] : [],
+            ),
+          ),
+        ]
       : [],
   );
 
