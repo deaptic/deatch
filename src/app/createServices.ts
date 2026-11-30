@@ -11,6 +11,8 @@ import { theme } from "../features/appearance/index.ts";
 import * as emotes from "../features/emotes/index.ts";
 import * as badges from "../features/badges/index.ts";
 import * as cosmetics from "../features/cosmetics/index.ts";
+import * as remote from "../features/remote/index.ts";
+import { errorReports } from "../features/feedback/index.ts";
 import * as composer from "../features/composer/index.ts";
 import { view } from "../features/navigation/index.ts";
 import * as activity from "../features/activity/index.ts";
@@ -40,6 +42,8 @@ export function createServices(): void {
       log.start(),
       about.start(),
       preferences.start(),
+      remote.start(),
+      errorReports.start(),
       view.start(),
       theme.start(),
       inbox.start(),

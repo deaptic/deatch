@@ -9,9 +9,25 @@ const body = JSON.stringify({
   language: "en-US",
 });
 
-const env = (allowed = true): Env => ({
+const memoryStore = (entries: Record<string, string> = {}) => {
+  const data = new Map(Object.entries(entries));
+  return {
+    data,
+    get: (key: string) => Promise.resolve(data.get(key) ?? null),
+    put: (key: string, value: string) => {
+      data.set(key, value);
+      return Promise.resolve();
+    },
+  };
+};
+
+const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   DISCORD_WEBHOOK: "https://discord.test/hook",
   FEEDBACK_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  ERROR_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  NEW_ERROR_LIMIT: { limit: () => Promise.resolve({ success: newPosts }) },
+  STORE: store,
+  TAG_ERROR: "777",
 });
 
 const post = (text: string, path = "/v1/feedback") =>
@@ -58,4 +74,70 @@ test("a body declared too large is refused without reading it", async () => {
   const read = vi.spyOn(request, "text");
   expect((await worker.fetch(request, env())).status).toBe(413);
   expect(read).not.toHaveBeenCalled();
+});
+
+const report = JSON.stringify({
+  fingerprint: "0123456789abcdef",
+  source: "deatch::emotes",
+  message: "7tv frame unreadable",
+  appVersion: "0.6.0",
+  os: "Windows 11",
+});
+
+test("a new error opens one post, and repeats go into it once an hour", async () => {
+  const discord = vi.fn(() =>
+    Promise.resolve(Response.json({ channel_id: "thread1" })),
+  );
+  vi.stubGlobal("fetch", discord);
+  const store = memoryStore();
+  const send = () => worker.fetch(post(report, "/v1/errors"), env(true, store));
+  await send();
+  expect(discord).toHaveBeenLastCalledWith(
+    "https://discord.test/hook?wait=true",
+    expect.anything(),
+  );
+  expect(store.data.get("post:0123456789abcdef")).toBe("thread1");
+  await send();
+  await send();
+  expect(discord).toHaveBeenCalledTimes(2);
+  expect(discord).toHaveBeenLastCalledWith(
+    "https://discord.test/hook?thread_id=thread1",
+    expect.anything(),
+  );
+});
+
+test("odd error reports never reach Discord", async () => {
+  const discord = vi.fn();
+  vi.stubGlobal("fetch", discord);
+  const sent = await worker.fetch(post("{}", "/v1/errors"), env());
+  expect(sent.status).toBe(400);
+  expect(discord).not.toHaveBeenCalled();
+});
+
+test("the config is whatever is stored, or empty", async () => {
+  const get = (store = memoryStore()) =>
+    worker.fetch(new Request("https://cloud.test/v1/config"), env(true, store));
+  expect(await (await get()).json()).toStrictEqual({});
+  const stored = memoryStore({ config: '{"off":["sevenTv"]}' });
+  expect(await (await get(stored)).json()).toStrictEqual({ off: ["sevenTv"] });
+});
+
+test("new error posts are limited per caller and per day", async () => {
+  const discord = vi.fn(() =>
+    Promise.resolve(Response.json({ channel_id: "thread1" })),
+  );
+  vi.stubGlobal("fetch", discord);
+  const limited = await worker.fetch(
+    post(report, "/v1/errors"),
+    env(true, memoryStore(), false),
+  );
+  expect(limited.status).toBe(429);
+  const today = `posts:${new Date().toISOString().slice(0, 10)}`;
+  const full = memoryStore({ [today]: "100" });
+  const capped = await worker.fetch(
+    post(report, "/v1/errors"),
+    env(true, full),
+  );
+  expect(capped.status).toBe(429);
+  expect(discord).not.toHaveBeenCalled();
 });

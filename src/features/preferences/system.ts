@@ -32,3 +32,9 @@ export function setSystemDiscordRichPresence(value: boolean) {
 export function setSystemHardwareAcceleration(value: boolean) {
   setPrefs("system", "hardwareAcceleration", value);
 }
+
+export const systemErrorReports = () => prefs.system.errorReports;
+
+export function setSystemErrorReports(value: boolean) {
+  setPrefs("system", "errorReports", value);
+}

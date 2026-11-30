@@ -86,6 +86,7 @@ const SECTIONS = {
     discordRichPresence: bool(false),
     hardwareAcceleration: bool(true),
     followedChannels: bool(false),
+    errorReports: bool(true),
   }),
   moderation: object({
     autoShoutoutOnRaid: bool(false),

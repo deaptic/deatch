@@ -1,18 +1,42 @@
 import { discordMessage, parseFeedback } from "./feedback.ts";
+import {
+  type ErrorReport,
+  newPost,
+  parseReport,
+  repeatLine,
+} from "./errors.ts";
 
 type RateLimit = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 };
 
+type Store = {
+  get(key: string): Promise<string | null>;
+  put(
+    key: string,
+    value: string,
+    options?: { expirationTtl?: number },
+  ): Promise<void>;
+};
+
 export type Env = {
   DISCORD_WEBHOOK: string;
   FEEDBACK_LIMIT: RateLimit;
+  ERROR_LIMIT: RateLimit;
+  NEW_ERROR_LIMIT: RateLimit;
+  STORE: Store;
   TAG_BUG?: string;
   TAG_FEATURE?: string;
   TAG_OTHER?: string;
+  TAG_ERROR?: string;
 };
 
 const MAX_BODY = 8 * 1024;
+const POST_TTL_S = 30 * 24 * 60 * 60;
+const REPEAT_TTL_S = 60 * 60;
+const CONFIG_KEY = "config";
+const DAILY_NEW_POSTS = 100;
+const DAY_TTL_S = 2 * 24 * 60 * 60;
 
 const status = (code: number) => new Response(null, { status: code });
 
@@ -24,36 +48,119 @@ function parseJson(raw: string): unknown {
   }
 }
 
-async function sendFeedback(request: Request, env: Env): Promise<Response> {
+async function allowed(limit: RateLimit, request: Request): Promise<boolean> {
   const caller = request.headers.get("CF-Connecting-IP") ?? "unknown";
-  const { success } = await env.FEEDBACK_LIMIT.limit({ key: caller });
-  if (!success) return status(429);
+  const { success } = await limit.limit({ key: caller });
+  return success;
+}
+
+async function readJson(request: Request, limit: RateLimit): Promise<unknown> {
+  if (!(await allowed(limit, request))) return status(429);
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_BODY) return status(413);
   const raw = await request.text();
   if (raw.length > MAX_BODY) return status(413);
-  const feedback = parseFeedback(parseJson(raw));
-  if (!feedback) return status(400);
-  const posted = await fetch(env.DISCORD_WEBHOOK, {
+  return parseJson(raw);
+}
+
+function postToDiscord(url: string, message: object): Promise<Response> {
+  return fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(
-      discordMessage(feedback, {
-        bug: env.TAG_BUG,
-        feature: env.TAG_FEATURE,
-        other: env.TAG_OTHER,
-      }),
-    ),
+    body: JSON.stringify(message),
   });
+}
+
+function outcome(posted: Response): Response {
   if (!posted.ok) console.error(`discord webhook failed: ${posted.status}`);
   return status(posted.ok ? 204 : 502);
 }
 
+async function sendFeedback(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request, env.FEEDBACK_LIMIT);
+  if (body instanceof Response) return body;
+  const feedback = parseFeedback(body);
+  if (!feedback) return status(400);
+  const message = discordMessage(feedback, {
+    bug: env.TAG_BUG,
+    feature: env.TAG_FEATURE,
+    other: env.TAG_OTHER,
+  });
+  return outcome(await postToDiscord(env.DISCORD_WEBHOOK, message));
+}
+
+async function openPost(
+  report: ErrorReport,
+  request: Request,
+  env: Env,
+): Promise<Response> {
+  if (!(await allowed(env.NEW_ERROR_LIMIT, request))) return status(429);
+  const dayKey = `posts:${new Date().toISOString().slice(0, 10)}`;
+  const today = Number(await env.STORE.get(dayKey)) || 0;
+  if (today >= DAILY_NEW_POSTS) return status(429);
+  const url = `${env.DISCORD_WEBHOOK}?wait=true`;
+  const posted = await postToDiscord(url, newPost(report, env.TAG_ERROR));
+  if (posted.ok) {
+    await env.STORE.put(dayKey, String(today + 1), {
+      expirationTtl: DAY_TTL_S,
+    });
+    const { channel_id } = (await posted.json()) as { channel_id?: string };
+    if (channel_id) {
+      await env.STORE.put(`post:${report.fingerprint}`, channel_id, {
+        expirationTtl: POST_TTL_S,
+      });
+    }
+  }
+  return outcome(posted);
+}
+
+async function addRepeat(
+  report: ErrorReport,
+  thread: string,
+  env: Env,
+): Promise<Response> {
+  const seenKey = `seen:${report.fingerprint}:${report.appVersion}`;
+  if (await env.STORE.get(seenKey)) return status(204);
+  await env.STORE.put(seenKey, "1", { expirationTtl: REPEAT_TTL_S });
+  const url = `${env.DISCORD_WEBHOOK}?thread_id=${encodeURIComponent(thread)}`;
+  return outcome(await postToDiscord(url, repeatLine(report)));
+}
+
+async function sendError(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request, env.ERROR_LIMIT);
+  if (body instanceof Response) return body;
+  const report = parseReport(body);
+  if (!report) return status(400);
+  const thread = await env.STORE.get(`post:${report.fingerprint}`);
+  return thread
+    ? addRepeat(report, thread, env)
+    : openPost(report, request, env);
+}
+
+async function config(env: Env): Promise<Response> {
+  const stored = await env.STORE.get(CONFIG_KEY);
+  return new Response(stored ?? "{}", {
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "max-age=300",
+    },
+  });
+}
+
+const POST_ROUTES: Record<string, (r: Request, e: Env) => Promise<Response>> = {
+  "/v1/feedback": sendFeedback,
+  "/v1/errors": sendError,
+};
+
 export default {
   fetch(request: Request, env: Env): Promise<Response> | Response {
     const { pathname } = new URL(request.url);
-    if (pathname !== "/v1/feedback") return status(404);
+    if (pathname === "/v1/config") {
+      return request.method === "GET" ? config(env) : status(405);
+    }
+    const route = POST_ROUTES[pathname];
+    if (!route) return status(404);
     if (request.method !== "POST") return status(405);
-    return sendFeedback(request, env);
+    return route(request, env);
   },
 };

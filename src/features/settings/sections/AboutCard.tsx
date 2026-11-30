@@ -3,6 +3,11 @@ import Card from "../../../kit/Card.tsx";
 import CardLabel from "../../../kit/CardLabel.tsx";
 import FormRow from "../../../kit/FormRow.tsx";
 import Button from "../../../kit/Button.tsx";
+import Toggle from "../../../kit/Toggle.tsx";
+import {
+  setSystemErrorReports,
+  systemErrorReports,
+} from "../../preferences/index.ts";
 import { updates } from "../../updater/index.ts";
 import { about } from "../../about/index.ts";
 import { feedback } from "../../feedback/index.ts";
@@ -79,6 +84,16 @@ export default function AboutCard() {
         <Button variant="neutral" onClick={() => feedback.open()}>
           {t("FEEDBACK_TITLE")}
         </Button>
+      </FormRow>
+      <FormRow
+        label={t("SETTINGS_SYSTEM_ERROR_REPORTS_LABEL")}
+        description={t("SETTINGS_SYSTEM_ERROR_REPORTS_DESCRIPTION")}
+      >
+        <Toggle
+          label={t("SETTINGS_SYSTEM_ERROR_REPORTS_LABEL")}
+          checked={systemErrorReports()}
+          onChange={setSystemErrorReports}
+        />
       </FormRow>
     </Card>
   );

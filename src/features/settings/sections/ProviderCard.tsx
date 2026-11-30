@@ -8,7 +8,7 @@ import type { ExternalProvider } from "../../../shared/externalProviders.ts";
 import { PROVIDER_NAMES } from "../../emotes/index.ts";
 import {
   type ProviderOption,
-  providerSetting,
+  providerChoice,
   setProviderSetting,
 } from "../../preferences/index.ts";
 
@@ -62,7 +62,7 @@ export default function ProviderCard<P extends ExternalProvider>(props: {
             >
               <Toggle
                 label={t(label)}
-                checked={providerSetting(props.provider, option)}
+                checked={providerChoice(props.provider, option)}
                 onChange={(on) =>
                   setProviderSetting(props.provider, option, on)
                 }

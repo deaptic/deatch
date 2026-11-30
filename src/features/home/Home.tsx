@@ -27,6 +27,7 @@ import { getTopClips } from "../../platform/twitch/clips.ts";
 import { cached } from "./cache.ts";
 import YourStreamCard from "./YourStreamCard.tsx";
 import { PromoSlot } from "../promos/index.ts";
+import NoticeCard from "./NoticeCard.tsx";
 
 type Props = {
   onSelectChannel: (channel: User) => void;
@@ -103,6 +104,7 @@ export default function Home(props: Props) {
       </Surface>
       <div class="flex-1 min-h-0 overflow-y-auto">
         <div class="@container w-full px-5 pt-5 pb-12 flex flex-col gap-card-gap">
+          <NoticeCard />
           <PromoSlot place="home" />
           <div class="grid gap-card-gap grid-cols-1 @home-pair:grid-cols-2 @home-row:grid-cols-3">
             <Show when={user()}>

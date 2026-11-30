@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   seenVersion: "app:seen_version",
   firstUsedAt: "app:first_used_at",
   promoHandledAt: "app:promo_handled_at",
+  noticeDismissed: "app:notice_dismissed",
 } as const;
 
 const USER_EMOTES_PREFIX = "cache:user_emotes:";

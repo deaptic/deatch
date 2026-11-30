@@ -1,12 +1,11 @@
 pub mod commands;
 
-use crate::platform::cloud::CLOUD_URL;
+use crate::platform::cloud::{os_version, CLOUD_URL};
 use crate::platform::error::{Error, Result};
 use crate::platform::http;
 use crate::twitch::client::ids::UserId;
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
-use sysinfo::System;
 
 #[derive(Clone, Copy, Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -52,7 +51,7 @@ pub async fn send(http: &reqwest::Client, params: SendFeedbackParams) -> Result<
         kind: params.kind,
         message: &params.message,
         app_version: env!("CARGO_PKG_VERSION"),
-        os: System::long_os_version().unwrap_or_else(|_| "Windows".into()),
+        os: os_version(),
         language: &params.language,
         page: params.page.as_deref(),
         sender: params.sender.as_ref(),

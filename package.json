@@ -14,6 +14,8 @@
     "locale": "node scripts/locale.ts",
     "cloud:login": "vp dlx wrangler@4 login",
     "cloud:webhook": "vp dlx wrangler@4 secret put DISCORD_WEBHOOK --config cloud/wrangler.toml",
+    "cloud:store": "vp dlx wrangler@4 kv namespace create STORE --config cloud/wrangler.toml",
+    "cloud:config": "vp dlx wrangler@4 kv key put config --binding STORE --remote --path cloud/config.json --config cloud/wrangler.toml",
     "cloud:deploy": "vp dlx wrangler@4 deploy --config cloud/wrangler.toml"
   },
   "dependencies": {

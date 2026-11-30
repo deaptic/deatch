@@ -19,6 +19,8 @@ export const commands = {
 	discordDisconnect: () => __TAURI_INVOKE<null>("discord_disconnect"),
 	discordSetActivity: (params: SetActivityParams) => __TAURI_INVOKE<null>("discord_set_activity", { params }),
 	sendFeedback: (params: SendFeedbackParams) => __TAURI_INVOKE<null>("send_feedback", { params }),
+	reportsSetEnabled: (params: ReportsParams) => __TAURI_INVOKE<null>("reports_set_enabled", { params }),
+	remoteGetConfig: () => __TAURI_INVOKE<RemoteConfig>("remote_get_config"),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
 	cancelLogin: () => __TAURI_INVOKE<null>("cancel_login"),
 	restoreSession: () => __TAURI_INVOKE<{
@@ -1046,6 +1048,19 @@ export type RedeemParams = {
 	request: string,
 };
 
+export type RemoteConfig = {
+	off: RemoteSwitch[],
+	notice: RemoteNotice | null,
+};
+
+export type RemoteNotice = {
+	id: string,
+	en: string,
+	fi: string,
+};
+
+export type RemoteSwitch = "sevenTv" | "betterTtv" | "frankerFaceZ" | "errorReports";
+
 export type RemoveBlockedTermParams = {
 	broadcasterId: UserId,
 	termId: string,
@@ -1064,6 +1079,10 @@ export type Reply = {
 	parent_user_id: UserId,
 	thread_message_id: MessageId | null,
 	thread_user_login: string | null,
+};
+
+export type ReportsParams = {
+	enabled: boolean,
 };
 
 export type ResolveUnbanRequestParams = {

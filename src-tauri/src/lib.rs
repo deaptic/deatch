@@ -9,6 +9,8 @@ mod link;
 mod notifications;
 mod platform;
 mod previews;
+mod remote;
+mod reports;
 mod tray;
 mod twitch;
 mod widgets;
@@ -65,6 +67,8 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             discord::commands::discord_disconnect,
             discord::commands::discord_set_activity,
             feedback::commands::send_feedback,
+            reports::commands::reports_set_enabled,
+            remote::commands::remote_get_config,
             twitch::auth::commands::get_device_code,
             twitch::auth::commands::cancel_login,
             twitch::auth::commands::restore_session,
@@ -219,6 +223,13 @@ pub fn run() {
                 .level(log::LevelFilter::Info)
                 .max_file_size(LOG_FILE_BYTES)
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(LOG_FILES_KEPT))
+                .target(tauri_plugin_log::Target::new(
+                    tauri_plugin_log::TargetKind::Dispatch(
+                        tauri_plugin_log::fern::Dispatch::new()
+                            .level(log::LevelFilter::Error)
+                            .chain(tauri_plugin_log::fern::Output::call(reports::capture)),
+                    ),
+                ))
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
@@ -245,6 +256,7 @@ pub fn run() {
             let twitch = twitch::Twitch::new(http.clone(), app.handle().clone());
             twitch::eventsub::spawn(app.handle().clone(), twitch.clone());
             app.manage(twitch);
+            reports::spawn(http.clone());
             app.manage(http);
 
             if !cfg!(debug_assertions) {
