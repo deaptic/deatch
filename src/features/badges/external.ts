@@ -5,10 +5,13 @@ import { ffzGetBadges, ffzGetRoomBadges } from "../../platform/emotes/ffz.ts";
 import type { ExternalBadge, FfzRoomBadges } from "../../shared/types/index.ts";
 import { bttvUser, sevenTvBadge } from "../cosmetics/index.ts";
 import { providerSetting } from "../preferences/index.ts";
+import { t } from "../../shared/i18n/index.ts";
+import deatchIcon from "../../../src-tauri/icons/128x128.png";
 import { loadWhileOn } from "./loadWhileOn.ts";
 import { ffzBadgesByUser } from "./ffzBadges.ts";
 
 const PRO_TITLE = "BetterTTV Pro";
+const DEVELOPER_ID = "52679773";
 
 const [listed, setListed] = createSignal<ReadonlyMap<string, ExternalBadge>>(
   new Map(),
@@ -103,9 +106,15 @@ const sevenTvBadges = (userId: string): ExternalBadge[] => {
 const ffzBadges = (userId: string): ExternalBadge[] =>
   providerSetting("frankerFaceZ", "badges") ? ffzListedBadges(userId) : [];
 
+const deatchBadges = (userId: string): ExternalBadge[] =>
+  userId === DEVELOPER_ID
+    ? [{ userId, title: t("FEED_DEATCH_DEVELOPER_LABEL"), url: deatchIcon }]
+    : [];
+
 export const externalBadges = (userId: string): ExternalBadge[] => [
-  ...bttvBadges(userId),
+  ...deatchBadges(userId),
   ...sevenTvBadges(userId),
+  ...bttvBadges(userId),
   ...ffzBadges(userId),
 ];
 

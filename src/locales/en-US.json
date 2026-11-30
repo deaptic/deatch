@@ -412,6 +412,7 @@
   "FEED_MORE_OPTIONS_LABEL": "More options",
   "FEED_NEW_ACCOUNT_HINT": "Created {duration} ago",
   "FEED_NEW_ACCOUNT_LABEL": "New account",
+  "FEED_DEATCH_DEVELOPER_LABEL": "Deatch developer",
   "FEED_NEW_MESSAGES_LABEL": "New messages",
   "FEED_OWN_MESSAGE_HELD_LINE": "Your message is held for review",
   "FEED_PAY_IT_FORWARD_LINE": "Paid forward their gift sub from {anonymous, select, true {an anonymous user} other {{gifter}}}",

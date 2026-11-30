@@ -412,6 +412,7 @@
   "FEED_MORE_OPTIONS_LABEL": "Lisää toimintoja",
   "FEED_NEW_ACCOUNT_HINT": "Luotu {duration} sitten",
   "FEED_NEW_ACCOUNT_LABEL": "Uusi tili",
+  "FEED_DEATCH_DEVELOPER_LABEL": "Deatchin kehittäjä",
   "FEED_NEW_MESSAGES_LABEL": "Uudet viestit",
   "FEED_OWN_MESSAGE_HELD_LINE": "Viestisi odottaa tarkistusta",
   "FEED_PAY_IT_FORWARD_LINE": "Antoi eteenpäin lahjatilauksen, jonka antoi {anonymous, select, true {anonyymi käyttäjä} other {{gifter}}}",
