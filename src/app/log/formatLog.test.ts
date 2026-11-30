@@ -2,9 +2,19 @@ import { expect, test } from "vite-plus/test";
 import { formatLog } from "./formatLog.ts";
 
 test("joins strings and serializes objects", () => {
+  expect(formatLog(["state", { kind: "raid", count: 2 }])).toBe(
+    'state {"kind":"raid","count":2}',
+  );
+});
+
+test("prints app errors as kind and message, not JSON", () => {
   expect(
-    formatLog(["[cmd] getUsers failed", { kind: "http", message: "timeout" }]),
-  ).toBe('[cmd] getUsers failed {"kind":"http","message":"timeout"}');
+    formatLog(["getUsers failed", { kind: "http", message: "timeout" }]),
+  ).toBe("getUsers failed http: timeout");
+  expect(formatLog([{ kind: "rateLimited" }])).toBe("rateLimited");
+  expect(
+    formatLog([{ kind: "missingScope", message: { scope: "user:read:chat" } }]),
+  ).toBe("missingScope: user:read:chat");
 });
 
 test("prints errors with their stack", () => {

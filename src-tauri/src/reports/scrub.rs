@@ -1,14 +1,23 @@
 const MAX_MESSAGE: usize = 300;
 const LONG_DIGITS: usize = 4;
 const LONG_TOKEN: usize = 20;
+const PROPERTY_READ: &str = "(reading ";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Quoted {
+    Hidden,
+    Kept,
+}
 
 fn scrub_word(word: &str) -> String {
-    if let Some(rest) = word
-        .strip_prefix("https://")
-        .or_else(|| word.strip_prefix("http://"))
-    {
-        let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
-        return format!("https://{host}");
+    if let Some(start) = word.find("https://").or_else(|| word.find("http://")) {
+        let (before, link) = word.split_at(start);
+        let rest = link.split_once("://").map_or("", |(_, rest)| rest);
+        let host = rest
+            .split(['/', '?', '#', ')', '>', '"', '\''])
+            .next()
+            .unwrap_or_default();
+        return format!("{before}https://{host}");
     }
     if word.len() >= LONG_TOKEN
         && word
@@ -37,23 +46,35 @@ fn scrub_word(word: &str) -> String {
 
 fn without_quotes(message: &str) -> String {
     let mut out = String::new();
-    let mut open: Option<char> = None;
+    let mut open: Option<(char, Quoted)> = None;
+    let mut previous: Option<char> = None;
     for c in message.chars() {
         match open {
-            Some(quote) if c == quote => {
-                out.push('…');
+            Some((quote, quoted)) if c == quote => {
+                if quoted == Quoted::Hidden {
+                    out.push('…');
+                }
                 out.push(c);
                 open = None;
             }
-            Some(_) => {}
-            None if matches!(c, '"' | '\'' | '`') => {
+            Some((_, Quoted::Kept)) => out.push(c),
+            Some((_, Quoted::Hidden)) => {}
+            None if matches!(c, '"' | '\'' | '`')
+                && !previous.is_some_and(char::is_alphanumeric) =>
+            {
+                let quoted = if out.ends_with(PROPERTY_READ) {
+                    Quoted::Kept
+                } else {
+                    Quoted::Hidden
+                };
                 out.push(c);
-                open = Some(c);
+                open = Some((c, quoted));
             }
             None => out.push(c),
         }
+        previous = Some(c);
     }
-    if open.is_some() {
+    if matches!(open, Some((_, Quoted::Hidden))) {
         out.push('…');
     }
     out
@@ -140,6 +161,28 @@ mod tests {
             "token * rejected"
         );
         assert_eq!(scrub("user 98765432 left"), "user # left");
+        assert_eq!(
+            scrub(
+                "error sending request for url (https://api.twitch.tv/helix/users?login=viewer1)"
+            ),
+            "error sending request for url (https://api.twitch.tv"
+        );
+    }
+
+    #[test]
+    fn apostrophes_and_property_names_stay_readable() {
+        assert_eq!(
+            scrub("found in the request's OAuth token. (166 ms)"),
+            "found in the request's OAuth token. (166 ms)"
+        );
+        assert_eq!(
+            scrub(r#"can't reach "api" for 'viewer1'"#),
+            r#"can't reach "…" for '…'"#
+        );
+        assert_eq!(
+            scrub("Cannot read properties of undefined (reading 'length')"),
+            "Cannot read properties of undefined (reading 'length')"
+        );
     }
 
     #[test]

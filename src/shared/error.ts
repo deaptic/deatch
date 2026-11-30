@@ -16,7 +16,18 @@ const MESSAGES: Record<GenericKind, MessageKey> = {
 };
 
 export function isAppError(e: unknown): e is AppError {
-  return typeof e === "object" && e !== null && "kind" in e;
+  return (
+    typeof e === "object" &&
+    e !== null &&
+    "kind" in e &&
+    (e.kind === "helix" || Object.hasOwn(MESSAGES, String(e.kind)))
+  );
+}
+
+export function errorDetail(e: AppError): string {
+  if (!("message" in e)) return e.kind;
+  const detail = typeof e.message === "string" ? e.message : e.message.scope;
+  return `${e.kind}: ${detail}`;
 }
 
 export function errorMessage(e: unknown): string {

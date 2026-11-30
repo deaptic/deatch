@@ -1,9 +1,12 @@
+import { errorDetail, isAppError } from "../../shared/error.ts";
+
 export function formatLog(args: unknown[]): string {
   return args.map(formatValue).join(" ");
 }
 
 function formatValue(value: unknown): string {
   if (typeof value === "string") return value;
+  if (isAppError(value)) return errorDetail(value);
   if (value instanceof Error) {
     return value.stack ?? `${value.name}: ${value.message}`;
   }
