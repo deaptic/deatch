@@ -28,7 +28,10 @@ export default function WhisperThread(props: { peer: UserRef }) {
   );
   const emoteMap = createMemo(() =>
     Object.fromEntries(
-      Object.entries(typeableEmotes()).map(([name, e]) => [name, e.url]),
+      Object.entries(typeableEmotes()).map(([name, e]) => [
+        name,
+        { name, url: e.url, overlay: false },
+      ]),
     ),
   );
   const rows = createMemo(() =>

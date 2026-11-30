@@ -6,6 +6,7 @@ use std::collections::HashMap;
 pub struct EmoteEntry {
     pub name: String,
     pub url: String,
+    pub overlay: bool,
 }
 
 #[derive(Serialize, specta::Type)]
@@ -33,11 +34,33 @@ pub(super) fn bttv_url(id: &str) -> String {
     format!("https://cdn.betterttv.net/emote/{id}/1x")
 }
 
+const BTTV_OVERLAYS: [&str; 8] = [
+    "IceCold",
+    "SoSnowy",
+    "SantaHat",
+    "TopHat",
+    "CandyCane",
+    "ReinDeer",
+    "cvHazmat",
+    "cvMask",
+];
+
 impl From<BttvEmote> for EmoteEntry {
     fn from(e: BttvEmote) -> Self {
         Self {
             url: bttv_url(&e.id),
             name: e.code,
+            overlay: false,
+        }
+    }
+}
+
+impl BttvEmote {
+    pub(super) fn into_global(self) -> EmoteEntry {
+        let overlay = BTTV_OVERLAYS.contains(&self.code.as_str());
+        EmoteEntry {
+            overlay,
+            ..self.into()
         }
     }
 }
@@ -68,15 +91,20 @@ impl From<FfzResponse> for Vec<EmoteEntry> {
             .map(|e| EmoteEntry {
                 name: e.name,
                 url: format!("https://cdn.frankerfacez.com/emote/{}/1", e.id),
+                overlay: false,
             })
             .collect()
     }
 }
 
+const STV_ZERO_WIDTH: u32 = 1;
+
 #[derive(Deserialize)]
 pub(super) struct StvEmote {
     id: String,
     pub(super) name: String,
+    #[serde(default)]
+    flags: u32,
 }
 
 #[derive(Deserialize)]
@@ -101,6 +129,7 @@ impl From<StvEmote> for EmoteEntry {
         Self {
             url: format!("https://cdn.7tv.app/emote/{}/1x.webp", e.id),
             name: e.name,
+            overlay: e.flags & STV_ZERO_WIDTH != 0,
         }
     }
 }
@@ -127,7 +156,7 @@ impl From<StvChannelResponse> for ChannelResult {
 
 #[cfg(test)]
 mod tests {
-    use super::{ChannelResult, EmoteEntry, FfzResponse, StvChannelResponse};
+    use super::{BttvEmote, ChannelResult, EmoteEntry, FfzResponse, StvChannelResponse};
 
     #[test]
     fn missing_ffz_room_body_parses_as_no_emotes() {
@@ -148,5 +177,28 @@ mod tests {
             assert!(result.emotes.is_empty());
             assert_eq!(result.emote_set_id.unwrap().as_str(), "s1");
         }
+    }
+
+    #[test]
+    fn marks_overlay_emotes() {
+        let bttv = |code: &str| -> EmoteEntry {
+            let emote: BttvEmote =
+                serde_json::from_value(serde_json::json!({ "id": "e1", "code": code })).unwrap();
+            emote.into_global()
+        };
+        assert!(bttv("cvHazmat").overlay);
+        assert!(!bttv("Kappa").overlay);
+        let channel: BttvEmote =
+            serde_json::from_value(serde_json::json!({ "id": "e1", "code": "cvHazmat" })).unwrap();
+        assert!(!EmoteEntry::from(channel).overlay);
+
+        let set = r#"{"emote_set":{"id":"s1","emotes":[{"id":"a","name":"RainTime","flags":1},{"id":"b","name":"Pog"}]}}"#;
+        let response: StvChannelResponse = serde_json::from_str(set).unwrap();
+        let overlays: Vec<_> = ChannelResult::from(response)
+            .emotes
+            .into_iter()
+            .map(|e| e.overlay)
+            .collect();
+        assert_eq!(overlays, [true, false]);
     }
 }

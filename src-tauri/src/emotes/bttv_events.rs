@@ -123,7 +123,7 @@ mod tests {
             ),
             Some(json!({
                 "broadcasterId": "1",
-                "change": { "kind": "added", "emote": { "name": "Pog", "url": "https://cdn.betterttv.net/emote/e1/1x" } },
+                "change": { "kind": "added", "emote": { "name": "Pog", "url": "https://cdn.betterttv.net/emote/e1/1x", "overlay": false } },
             }))
         );
         assert_eq!(

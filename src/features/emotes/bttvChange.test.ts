@@ -1,8 +1,16 @@
 import { expect, test } from "vite-plus/test";
 import { apply, describe } from "./bttvChange.ts";
 
-const POG = { name: "Pog", url: "https://cdn.betterttv.net/emote/e1/1x" };
-const KEK = { name: "Kek", url: "https://cdn.betterttv.net/emote/e2/1x" };
+const POG = {
+  name: "Pog",
+  url: "https://cdn.betterttv.net/emote/e1/1x",
+  overlay: false,
+};
+const KEK = {
+  name: "Kek",
+  url: "https://cdn.betterttv.net/emote/e2/1x",
+  overlay: false,
+};
 
 test("adds, renames and removes emotes by their image", () => {
   expect(apply([KEK], { kind: "added", emote: POG })).toStrictEqual([KEK, POG]);

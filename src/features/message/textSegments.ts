@@ -1,6 +1,8 @@
+import type { EmoteEntry } from "../../shared/types/index.ts";
+
 export type Segment =
   | { kind: "text"; text: string }
-  | { kind: "emote"; name: string; url: string }
+  | { kind: "emote"; emote: EmoteEntry }
   | { kind: "link"; url: string };
 
 const URL_RE = /^https?:\/\/\S+$/;
@@ -10,7 +12,7 @@ export const linksIn = (text: string): string[] =>
 
 export function textSegments(
   text: string,
-  emotes: Record<string, string>,
+  emotes: Record<string, EmoteEntry>,
 ): Segment[] {
   const segments: Segment[] = [];
   let plain = "";
@@ -24,9 +26,7 @@ export function textSegments(
     if (plain) segments.push({ kind: "text", text: plain });
     plain = "";
     segments.push(
-      emote
-        ? { kind: "emote", name: token, url: emote }
-        : { kind: "link", url: token },
+      emote ? { kind: "emote", emote } : { kind: "link", url: token },
     );
   }
   if (plain) segments.push({ kind: "text", text: plain });

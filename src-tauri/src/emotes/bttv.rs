@@ -6,7 +6,7 @@ use crate::twitch::client::ids::UserId;
 pub async fn get_global_emotes(http: &reqwest::Client) -> Result<Vec<EmoteEntry>> {
     let emotes: Vec<BttvEmote> =
         get_json(http, "https://api.betterttv.net/3/cached/emotes/global").await?;
-    Ok(emotes.into_iter().map(EmoteEntry::from).collect())
+    Ok(emotes.into_iter().map(BttvEmote::into_global).collect())
 }
 
 pub async fn get_channel_emotes(

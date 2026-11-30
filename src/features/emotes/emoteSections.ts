@@ -38,7 +38,9 @@ function sortByName<T extends { name: string }>(list: readonly T[]): T[] {
 }
 
 function byName(entries: Map<string, string>): EmoteEntry[] {
-  return sortByName([...entries].map(([name, url]) => ({ name, url })));
+  return sortByName(
+    [...entries].map(([name, url]) => ({ name, url, overlay: false })),
+  );
 }
 
 function thirdPartySections(
@@ -90,7 +92,7 @@ export function globalSections(
     if (e.ownerId === broadcaster?.id) continue;
     if (e.emoteType === "subscriptions" && e.ownerId && isUserId(e.ownerId)) {
       const list = bySub.get(e.ownerId) ?? [];
-      list.push({ name: e.name, url: e.url });
+      list.push({ name: e.name, url: e.url, overlay: false });
       bySub.set(e.ownerId, list);
     } else {
       twitch.set(e.name, e.url);

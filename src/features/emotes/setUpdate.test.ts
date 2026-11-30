@@ -3,7 +3,11 @@ import type { EmoteSetUpdated } from "../../shared/types/index.ts";
 import * as emoteSetUpdate from "./setUpdate.ts";
 import { at } from "../../shared/at.ts";
 
-const emote = (name: string) => ({ name, url: `https://cdn/${name}` });
+const emote = (name: string) => ({
+  name,
+  url: `https://cdn/${name}`,
+  overlay: false,
+});
 
 const update = (overrides: Partial<EmoteSetUpdated>): EmoteSetUpdated => ({
   id: "set1",

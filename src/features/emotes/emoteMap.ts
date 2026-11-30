@@ -1,9 +1,9 @@
-export type EmoteMap = Record<string, string>;
+import type { EmoteEntry } from "../../shared/types/index.ts";
 
-export function emoteMap(
-  lists: readonly (readonly { name: string; url: string }[])[],
-): EmoteMap {
+export type EmoteMap = Record<string, EmoteEntry>;
+
+export function emoteMap(lists: readonly (readonly EmoteEntry[])[]): EmoteMap {
   const map: EmoteMap = Object.create(null);
-  for (const list of lists) for (const e of list) map[e.name] = e.url;
+  for (const list of lists) for (const e of list) map[e.name] = e;
   return map;
 }

@@ -1,10 +1,11 @@
+import { For, Show } from "solid-js";
 import { type EmoteMap, type CheermoteMap } from "../emotes/index.ts";
-import type { Fragment } from "../feed/index.ts";
-import { emoteUrl } from "../../shared/twitchUrl.ts";
+import TextLink from "../../kit/TextLink.tsx";
 import Thumbnail from "../../kit/Thumbnail.tsx";
+import { previews } from "../previews/index.ts";
 import Cheermote from "./Cheermote.tsx";
 import InlineEmote from "./InlineEmote.tsx";
-import TextWithEmotes from "./TextWithEmotes.tsx";
+import type { Piece } from "./pieces.ts";
 import { type UserActions, userLink, userLinkHover } from "./userLink.ts";
 
 export type MessagePartContext = UserActions & {
@@ -14,12 +15,52 @@ export type MessagePartContext = UserActions & {
 };
 
 export default function MessagePart(
-  props: MessagePartContext & { frag: Fragment },
+  props: MessagePartContext & { piece: Piece },
+) {
+  const piece = props.piece;
+  switch (piece.kind) {
+    case "text":
+      return piece.text;
+    case "link":
+      return (
+        <TextLink breakAll onOpen={() => previews.open(piece.url)}>
+          {piece.url}
+        </TextLink>
+      );
+    case "emote":
+      return (
+        <Show
+          when={piece.overlays.length}
+          fallback={
+            <InlineEmote url={piece.emote.url} name={piece.emote.name} />
+          }
+        >
+          <span class="inline-grid place-items-center align-middle">
+            <InlineEmote
+              url={piece.emote.url}
+              name={piece.emote.name}
+              stacked
+            />
+            <For each={piece.overlays}>
+              {(overlay) => (
+                <InlineEmote url={overlay.url} name={overlay.name} stacked />
+              )}
+            </For>
+          </span>
+        </Show>
+      );
+    case "fragment":
+      return <FragmentPart frag={piece.frag} {...props} />;
+  }
+}
+
+function FragmentPart(
+  props: MessagePartContext & {
+    frag: Extract<Piece, { kind: "fragment" }>["frag"];
+  },
 ) {
   const frag = props.frag;
   switch (frag.type) {
-    case "emote":
-      return <InlineEmote url={emoteUrl(frag.id)} name={frag.text} />;
     case "cheermote":
       return (
         <Cheermote
@@ -54,7 +95,5 @@ export default function MessagePart(
           {frag.text}
         </span>
       );
-    default:
-      return <TextWithEmotes text={frag.text} emotes={props.emotes} />;
   }
 }

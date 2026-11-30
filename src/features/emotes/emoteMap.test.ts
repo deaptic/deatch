@@ -3,10 +3,10 @@ import { emoteMap } from "./emoteMap.ts";
 
 test("a later list wins a shared name", () => {
   const map = emoteMap([
-    [{ name: "KEKW", url: "global" }],
-    [{ name: "KEKW", url: "channel" }],
+    [{ name: "KEKW", url: "global", overlay: false }],
+    [{ name: "KEKW", url: "channel", overlay: false }],
   ]);
-  expect(map["KEKW"]).toBe("channel");
+  expect(map["KEKW"]?.url).toBe("channel");
 });
 
 test("chat words never hit Object.prototype", () => {

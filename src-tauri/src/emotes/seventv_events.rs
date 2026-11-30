@@ -176,7 +176,7 @@ mod tests {
             Some(json!({
                 "id": "set1",
                 "actor": "Viewer1",
-                "added": [{ "name": "Pog", "url": "https://cdn.7tv.app/emote/e1/1x.webp" }],
+                "added": [{ "name": "Pog", "url": "https://cdn.7tv.app/emote/e1/1x.webp", "overlay": false }],
                 "removed": ["Kek"],
                 "renamed": [{ "from": "Old", "to": "New" }],
             }))

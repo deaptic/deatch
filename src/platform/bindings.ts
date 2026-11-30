@@ -555,6 +555,7 @@ export type Emote = {
 export type EmoteEntry = {
 	name: string,
 	url: string,
+	overlay: boolean,
 };
 
 export type EmoteId = string;

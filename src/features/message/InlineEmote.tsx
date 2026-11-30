@@ -5,7 +5,11 @@ import { emoteSrcset, emoteZoom } from "../emotes/index.ts";
 export const INLINE_EMOTE =
   "inline-block h-feed-emote max-w-feed-emote-max -my-feed-emote-bleed w-auto object-contain align-middle mx-px";
 
-export default function InlineEmote(props: { url: string; name: string }) {
+export default function InlineEmote(props: {
+  url: string;
+  name: string;
+  stacked?: boolean;
+}) {
   const scale = useContext(ImageScale);
   return (
     <img
@@ -16,7 +20,7 @@ export default function InlineEmote(props: { url: string; name: string }) {
       data-tip={props.name}
       data-emote
       decoding="async"
-      class={`${INLINE_EMOTE} cursor-pointer`}
+      class={`${INLINE_EMOTE} cursor-pointer ${props.stacked ? "col-start-1 row-start-1" : ""}`}
     />
   );
 }

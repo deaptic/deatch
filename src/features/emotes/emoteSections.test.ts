@@ -37,7 +37,11 @@ const ids = (sections: { id: string }[]) => sections.map((s) => s.id);
 
 test("emotes the channel offers and every emoji are usable", () => {
   const usable = usableIn([
-    { id: "s", label: "S", emotes: [{ name: "Kappa", url: "" }] },
+    {
+      id: "s",
+      label: "S",
+      emotes: [{ name: "Kappa", url: "", overlay: false }],
+    },
   ]);
   const values = ["Kappa", "subOnly", "😀", "🇫🇮"];
   expect(values.filter(usable)).toStrictEqual(["Kappa", "😀", "🇫🇮"]);
@@ -59,7 +63,7 @@ test("the channel tab lists the broadcaster's emotes once, then its sets", () =>
       emote("abe", "100"),
       emote("abe", "100", "subscriptions", "2"),
     ],
-    { ...none, ffz: [{ name: "ffz1", url: "" }] },
+    { ...none, ffz: [{ name: "ffz1", url: "", overlay: false }] },
   );
   expect(ids(sections)).toStrictEqual(["twitch", "ffz-channel"]);
   expect(sections[0]?.emotes.map((e) => e.name)).toStrictEqual(["abe", "zed"]);
@@ -74,7 +78,7 @@ test("the global tab groups subscriptions, leaving out the open channel", () => 
     broadcaster,
     [emote("own", "100"), emote("sub", "200"), emote("follow", "", "follower")],
     [{ id: "g", name: "Kappa", url: "" }],
-    { ...none, sevenTv: [{ name: "7", url: "" }] },
+    { ...none, sevenTv: [{ name: "7", url: "", overlay: false }] },
     (id) => (id === "200" ? "Viewer1" : undefined),
   );
   expect(sections.map((s) => s.label)).toStrictEqual([

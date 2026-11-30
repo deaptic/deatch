@@ -1,7 +1,8 @@
 import { expect, test } from "vite-plus/test";
 import { linksIn, textSegments } from "./textSegments.ts";
 
-const emotes = { Kappa: "https://cdn/kappa" };
+const KAPPA = { name: "Kappa", url: "https://cdn/kappa", overlay: false };
+const emotes = { Kappa: KAPPA };
 
 test("plain words stay one text segment", () => {
   expect(textSegments("hello there  friend", emotes)).toStrictEqual([
@@ -12,7 +13,7 @@ test("plain words stay one text segment", () => {
 test("emotes and links split the text around them", () => {
   expect(textSegments("hi Kappa see https://x.y/z ok", emotes)).toStrictEqual([
     { kind: "text", text: "hi " },
-    { kind: "emote", name: "Kappa", url: "https://cdn/kappa" },
+    { kind: "emote", emote: KAPPA },
     { kind: "text", text: " see " },
     { kind: "link", url: "https://x.y/z" },
     { kind: "text", text: " ok" },
