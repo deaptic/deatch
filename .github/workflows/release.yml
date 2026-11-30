@@ -48,5 +48,5 @@ jobs:
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           prerelease: false
-          updaterJsonPreferNsis: false
+          updaterJsonPreferNsis: true
           tauriScript: vp exec tauri
