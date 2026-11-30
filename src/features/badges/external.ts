@@ -1,6 +1,11 @@
 import { createEffect, createRoot, createSignal, untrack } from "solid-js";
+import { createStore } from "solid-js/store";
 import { bttvGetBadges } from "../../platform/emotes/bttv.ts";
-import type { ExternalBadge } from "../../shared/types/index.ts";
+import type {
+  BttvUserUpdated,
+  ExternalBadge,
+} from "../../shared/types/index.ts";
+import { listenApp, unlistenAll } from "../../platform/listen.ts";
 import { createBackoff } from "../../shared/backoff.ts";
 import { betterTtvBadges } from "../preferences/index.ts";
 
@@ -11,10 +16,25 @@ const [bttv, setBttv] = createSignal<ReadonlyMap<string, ExternalBadge>>(
   new Map(),
 );
 
+const [bttvPro, setBttvPro] = createStore<Record<string, string | undefined>>(
+  {},
+);
+
+const PRO_TITLE = "BetterTTV Pro";
+
 export const externalBadges = (userId: string): ExternalBadge[] => {
-  const badge = betterTtvBadges() ? bttv().get(userId) : undefined;
-  return badge ? [badge] : [];
+  if (!betterTtvBadges()) return [];
+  const badge = bttv().get(userId);
+  const pro = bttvPro[userId];
+  return [
+    ...(badge ? [badge] : []),
+    ...(pro ? [{ userId, title: PRO_TITLE, url: pro }] : []),
+  ];
 };
+
+function rememberPro({ userId, badgeUrl }: BttvUserUpdated): void {
+  setBttvPro(userId, badgeUrl ?? undefined);
+}
 
 export function start(): () => void {
   const retry = createBackoff(RETRY_MIN_MS, RETRY_MAX_MS);
@@ -41,9 +61,12 @@ export function start(): () => void {
     return dispose;
   });
 
+  const unlisten = unlistenAll([listenApp("bttvUserUpdated", rememberPro)]);
+
   return () => {
     stopped = true;
     dispose();
     retry.reset();
+    unlisten();
   };
 }

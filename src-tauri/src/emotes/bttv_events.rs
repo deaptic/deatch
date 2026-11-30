@@ -2,7 +2,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::dto::{bttv_url, BttvEmote, EmoteEntry};
-use super::events::{BttvChange, BttvEmotesChanged, BttvReconnected};
+use super::events::{BttvChange, BttvEmotesChanged, BttvReconnected, BttvUserUpdated};
 use crate::platform::emit::emit;
 use crate::platform::subscriptions::Feed;
 use crate::twitch::client::ids::UserId;
@@ -23,7 +23,14 @@ impl Feed for Bttv {
     }
 
     fn receive(app: &tauri::AppHandle, text: &str) {
-        if let Some(changed) = parse(text) {
+        let Some(Frame { name, data }) = logged(serde_json::from_str(text)) else {
+            return;
+        };
+        if name == "lookup_user" {
+            if let Some(user) = user(data) {
+                emit(app, user);
+            }
+        } else if let Some(changed) = change(&name, data) {
             emit(app, changed);
         }
     }
@@ -70,9 +77,8 @@ struct Deleted {
     emote_id: String,
 }
 
-fn parse(text: &str) -> Option<BttvEmotesChanged> {
-    let Frame { name, data } = logged(serde_json::from_str(text))?;
-    let (channel, change) = match name.as_str() {
+fn change(name: &str, data: Value) -> Option<BttvEmotesChanged> {
+    let (channel, change) = match name {
         "emote_create" => {
             let Created { channel, emote } = logged(serde_json::from_value(data))?;
             let emote = EmoteEntry::from(emote);
@@ -98,6 +104,42 @@ fn parse(text: &str) -> Option<BttvEmotesChanged> {
     })
 }
 
+#[derive(Deserialize)]
+struct Lookup {
+    #[serde(rename = "providerId")]
+    provider_id: UserId,
+    #[serde(default)]
+    pro: bool,
+    #[serde(default)]
+    emotes: Vec<BttvEmote>,
+    #[serde(default)]
+    badge: Option<ProBadge>,
+}
+
+#[derive(Deserialize)]
+struct ProBadge {
+    #[serde(default)]
+    url: Option<String>,
+}
+
+fn user(data: Value) -> Option<BttvUserUpdated> {
+    let lookup: Lookup = logged(serde_json::from_value(data))?;
+    let emotes: Vec<_> = if lookup.pro {
+        lookup.emotes.into_iter().map(EmoteEntry::from).collect()
+    } else {
+        Vec::new()
+    };
+    let badge_url = lookup.badge.and_then(|b| b.url);
+    if emotes.is_empty() && badge_url.is_none() {
+        return None;
+    }
+    Some(BttvUserUpdated {
+        user_id: lookup.provider_id,
+        emotes,
+        badge_url,
+    })
+}
+
 fn logged<T>(parsed: serde_json::Result<T>) -> Option<T> {
     parsed
         .inspect_err(|e| log::warn!("bttv frame unreadable: {e}"))
@@ -106,12 +148,11 @@ fn logged<T>(parsed: serde_json::Result<T>) -> Option<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::parse;
+    use super::{change, user};
     use serde_json::{json, Value};
 
     fn changed(name: &str, data: Value) -> Option<Value> {
-        let text = json!({ "name": name, "data": data }).to_string();
-        parse(&text).map(|c| serde_json::to_value(c).unwrap())
+        change(name, data).map(|c| serde_json::to_value(c).unwrap())
     }
 
     #[test]
@@ -155,6 +196,26 @@ mod tests {
         assert_eq!(changed("lookup_user", json!({ "name": "viewer1" })), None);
         let youtube = json!({ "channel": "youtube:1", "emoteId": "e1" });
         assert_eq!(changed("emote_delete", youtube), None);
-        assert!(parse("not json").is_none());
+    }
+
+    #[test]
+    fn reads_a_pro_user_s_personal_emotes_and_badge() {
+        let pro = json!({
+            "providerId": "7",
+            "pro": true,
+            "emotes": [{ "id": "p1", "code": "MyPog", "animated": false }],
+            "badge": { "url": "https://cdn.betterttv.net/badges/pro.svg", "startedAt": "2024-01-01" },
+        });
+        assert_eq!(
+            serde_json::to_value(user(pro).unwrap()).unwrap(),
+            json!({
+                "userId": "7",
+                "emotes": [{ "name": "MyPog", "url": "https://cdn.betterttv.net/emote/p1/1x", "overlay": false }],
+                "badgeUrl": "https://cdn.betterttv.net/badges/pro.svg",
+            })
+        );
+        let lapsed =
+            json!({ "providerId": "7", "pro": false, "emotes": [{ "id": "p1", "code": "MyPog" }] });
+        assert!(user(lapsed).is_none());
     }
 }

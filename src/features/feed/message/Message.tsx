@@ -1,7 +1,12 @@
 import { Check, X } from "lucide-solid";
 import { createMemo, Show } from "solid-js";
 import { t } from "../../../shared/i18n/index.ts";
-import { type EmoteMap, type CheermoteMap } from "../../emotes/index.ts";
+import {
+  type EmoteMap,
+  type CheermoteMap,
+  layered,
+  personalEmotes,
+} from "../../emotes/index.ts";
 import type { AutomodAction } from "../../../shared/types/index.ts";
 import type { BadgeMap, FeedMessage, Reaction } from "../types.ts";
 import type { Density } from "../../../shared/density.ts";
@@ -57,6 +62,10 @@ type Props = ItemLayout & MessageOptions & { item: FeedMessage };
 
 export default function Message(props: Props) {
   const item = props.item;
+  const emotes = () => {
+    const own = personalEmotes(item.chatter_user_id);
+    return own ? layered(props.emotes, own) : props.emotes;
+  };
   const hold = () => item.automod_hold;
 
   const comfortable = () =>
@@ -132,7 +141,7 @@ export default function Message(props: Props) {
       >
         <MessageText
           fragments={withoutReplyMention(item)}
-          emotes={props.emotes}
+          emotes={emotes()}
           cheermotes={props.cheermotes}
           you={props.userLogin}
           onShowUserCard={props.onShowUserCard}

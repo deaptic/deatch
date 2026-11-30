@@ -198,6 +198,7 @@ export const events = {
 	authSucceeded: makeEvent<AuthSucceeded>("auth-succeeded"),
 	bttvEmotesChanged: makeEvent<BttvEmotesChanged>("bttv-emotes-changed"),
 	bttvReconnected: makeEvent<BttvReconnected>("bttv-reconnected"),
+	bttvUserUpdated: makeEvent<BttvUserUpdated>("bttv-user-updated"),
 	chatStatus: makeEvent<ChatStatus>("chat-status"),
 	emoteSetUpdated: makeEvent<EmoteSetUpdated>("emote-set-updated"),
 	eventSubConnection: makeEvent<EventSubConnection>("event-sub-connection"),
@@ -347,6 +348,12 @@ export type BttvEmotesChanged = {
 };
 
 export type BttvReconnected = null;
+
+export type BttvUserUpdated = {
+	userId: UserId,
+	emotes: EmoteEntry[],
+	badgeUrl: string | null,
+};
 
 export type Button = {
 	label: string,

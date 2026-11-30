@@ -13,7 +13,8 @@ export {
 } from "./load.ts";
 export { type CheermoteMap, cheermoteTier } from "./cheermoteMap.ts";
 export { default as EmoteCard } from "./EmoteCard.tsx";
-export { type EmoteMap } from "./emoteMap.ts";
+export { type EmoteMap, layered } from "./emoteMap.ts";
+export { personalEmotes } from "./personal.ts";
 export { emoteSrcset, emoteZoom } from "./emoteZoom.ts";
 export { default as HoverZoom } from "./ui/HoverZoom.tsx";
 export { rankEmotes } from "./rankEmotes.ts";

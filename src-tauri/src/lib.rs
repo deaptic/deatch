@@ -42,6 +42,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             emotes::events::SevenTvReconnected,
             emotes::events::BttvEmotesChanged,
             emotes::events::BttvReconnected,
+            emotes::events::BttvUserUpdated,
             link::events::LinkState,
             link::events::LinkDisconnected,
             link::events::LinkAnswer,

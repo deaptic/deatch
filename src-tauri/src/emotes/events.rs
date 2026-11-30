@@ -37,3 +37,11 @@ pub enum BttvChange {
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
 pub struct BttvReconnected;
+
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+#[serde(rename_all = "camelCase")]
+pub struct BttvUserUpdated {
+    pub user_id: UserId,
+    pub emotes: Vec<EmoteEntry>,
+    pub badge_url: Option<String>,
+}

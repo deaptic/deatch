@@ -7,3 +7,7 @@ export function emoteMap(lists: readonly (readonly EmoteEntry[])[]): EmoteMap {
   for (const list of lists) for (const e of list) map[e.name] = e;
   return map;
 }
+
+export function layered(base: EmoteMap, top: EmoteMap): EmoteMap {
+  return Object.assign(Object.create(base), top);
+}
