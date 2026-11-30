@@ -1,5 +1,11 @@
-import { createEffect, createRoot, on } from "solid-js";
-import { removeTray, showTray, type TrayHandle } from "../platform/tray.ts";
+import { createEffect, createRoot } from "solid-js";
+import {
+  type IconPixels,
+  setTrayIcon,
+  trayBaseIcon,
+  updateTray,
+} from "../platform/tray.ts";
+import { listenApp, unlistenAll } from "../platform/listen.ts";
 import { showWindow } from "../platform/window.ts";
 import { exit } from "../features/exit/index.ts";
 import { updates } from "../features/updater/index.ts";
@@ -8,118 +14,78 @@ import {
   setStreamerMode,
   streamerMode,
 } from "../features/preferences/index.ts";
-import { locale, t } from "../shared/i18n/index.ts";
+import { t } from "../shared/i18n/index.ts";
 import * as inbox from "../features/inbox/index.ts";
 import { appearance } from "../features/appearance/index.ts";
 import { trayIconPng } from "./trayIcon.ts";
 import { about } from "../features/about/index.ts";
-
-const STREAMER_MODE = "streamer-mode";
+import type { TrayChoice } from "../shared/types/index.ts";
 
 const open = () => showWindow().catch(() => {});
 
-function checkForUpdates() {
-  void open();
-  openSettings("system");
-  void updates.check();
-}
+const CHOICES: Record<TrayChoice, () => void> = {
+  streamerMode: () => setStreamerMode(!streamerMode()),
+  settings: () => {
+    void open();
+    openSettings(settingsSection());
+  },
+  checkUpdates: () => {
+    void open();
+    openSettings("system");
+    void updates.check();
+  },
+  quit: () => void exit.quit().catch(() => {}),
+};
 
-function openSettingsWindow() {
-  void open();
-  openSettings(settingsSection());
-}
-
-const createMenu = () =>
-  showTray({
-    tooltip: about.name(),
-    onOpen: open,
-    items: [
-      {
-        kind: "action",
-        label: about.name(),
-        icon: true,
-        onSelect: open,
-      },
-      { kind: "divider" },
-      {
-        kind: "check",
-        id: STREAMER_MODE,
-        label: t("WINDOW_TRAY_STREAMER_MODE_LABEL"),
-        checked: streamerMode(),
-        onSelect: () => setStreamerMode(!streamerMode()),
-      },
-      {
-        kind: "action",
-        label: t("WINDOW_TRAY_SETTINGS_LABEL"),
-        onSelect: openSettingsWindow,
-      },
-      { kind: "divider" },
-      {
-        kind: "action",
-        label: t("WINDOW_TRAY_CHECK_UPDATES_LABEL"),
-        onSelect: checkForUpdates,
-      },
-      { kind: "divider" },
-      {
-        kind: "action",
-        label: t("WINDOW_TRAY_QUIT_LABEL", { app: about.name() }),
-        onSelect: () => exit.quit().catch(() => {}),
-      },
-    ],
-  });
+const tooltip = (name: string, unread: number) =>
+  unread > 0
+    ? t("WINDOW_TRAY_UNREAD_LABEL", { app: name, count: unread })
+    : name;
 
 export function start(): () => void {
-  let tray: TrayHandle | null = null;
-  let building: Promise<void> = Promise.resolve();
-  let shownUnread = "";
-  const syncStreamerMode = () =>
-    tray?.setChecked(STREAMER_MODE, streamerMode()).catch(() => {});
-  const syncUnread = async () => {
-    const current = tray;
-    if (!current) return;
-    const count = inbox.unreadCount();
-    const fill = appearance.token("color-negative");
-    const key = `${count}/${fill}/${locale()}`;
-    shownUnread = key;
-    const png =
-      count > 0 && current.icon ? await trayIconPng(current.icon, fill) : null;
-    if (shownUnread !== key) return;
-    await current.setIcon(png);
-    await current.setTooltip(
-      count > 0
-        ? t("WINDOW_TRAY_UNREAD_LABEL", { app: about.name(), count })
-        : about.name(),
-    );
-  };
-  const build = () => {
-    building = building
-      .then(createMenu)
-      .then((created) => {
-        tray = created;
-        return Promise.all([syncStreamerMode(), syncUnread()]).then(() => {});
-      })
-      .catch(() => {});
+  let base: Promise<IconPixels | null> | null = null;
+  let shownIcon = "";
+
+  let built: Promise<void> = Promise.resolve();
+
+  const syncIcon = async (unread: number, fill: string, tip: string) => {
+    const key = `${unread}/${fill}/${tip}`;
+    shownIcon = key;
+    base ??= trayBaseIcon().catch(() => null);
+    const pixels = await base;
+    const png = unread > 0 && pixels ? await trayIconPng(pixels, fill) : null;
+    if (shownIcon === key) await setTrayIcon(png, tip);
   };
 
   const dispose = createRoot((dispose) => {
-    createEffect(
-      on([locale, about.name], ([, name]) => {
-        if (name) build();
-      }),
-    );
-    createEffect(
-      on(streamerMode, () => void syncStreamerMode(), { defer: true }),
-    );
     createEffect(() => {
-      inbox.unreadCount();
-      appearance.token("color-negative");
-      void syncUnread().catch(() => {});
+      const name = about.name();
+      if (!name) return;
+      built = updateTray({
+        open: name,
+        streamerMode: t("WINDOW_TRAY_STREAMER_MODE_LABEL"),
+        streamerModeOn: streamerMode(),
+        settings: t("WINDOW_TRAY_SETTINGS_LABEL"),
+        checkUpdates: t("WINDOW_TRAY_CHECK_UPDATES_LABEL"),
+        quit: t("WINDOW_TRAY_QUIT_LABEL", { app: name }),
+      }).catch(() => {});
+    });
+    createEffect(() => {
+      const name = about.name();
+      const unread = inbox.unreadCount();
+      const fill = appearance.token("color-negative");
+      if (!name) return;
+      const tip = tooltip(name, unread);
+      void built.then(() => syncIcon(unread, fill, tip)).catch(() => {});
     });
     return dispose;
   });
+  const stopListening = unlistenAll([
+    listenApp("trayAction", (choice) => CHOICES[choice]()),
+  ]);
 
   return () => {
     dispose();
-    building = building.then(() => removeTray()).catch(() => {});
+    stopListening();
   };
 }

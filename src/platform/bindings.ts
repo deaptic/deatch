@@ -22,6 +22,7 @@ export const commands = {
 	reportsSetEnabled: (params: ReportsParams) => __TAURI_INVOKE<null>("reports_set_enabled", { params }),
 	reportsSetPage: (params: ReportsPageParams) => __TAURI_INVOKE<null>("reports_set_page", { params }),
 	remoteGetConfig: () => __TAURI_INVOKE<RemoteConfig>("remote_get_config"),
+	remoteSaveConfig: (params: RemoteConfig) => __TAURI_INVOKE<null>("remote_save_config", { params }),
 	usagePing: (params: UsageParams) => __TAURI_INVOKE<null>("usage_ping", { params }),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
 	cancelLogin: () => __TAURI_INVOKE<null>("cancel_login"),
@@ -193,6 +194,8 @@ export const commands = {
 	setHardwareAcceleration: (params: SetHardwareAccelerationParams) => __TAURI_INVOKE<null>("set_hardware_acceleration", { params }),
 	showWindow: () => __TAURI_INVOKE<null>("show_window"),
 	hideWindow: () => __TAURI_INVOKE<null>("hide_window"),
+	trayUpdate: (params: TrayParams) => __TAURI_INVOKE<null>("tray_update", { params }),
+	traySetIcon: (params: TrayIconParams) => __TAURI_INVOKE<null>("tray_set_icon", { params }),
 	getAppStats: () => __TAURI_INVOKE<AppStats>("get_app_stats"),
 	widgetsPublish: (params: PublishParams) => __TAURI_INVOKE<null>("widgets_publish", { params }),
 	widgetsRetain: (params: RetainParams) => __TAURI_INVOKE<null>("widgets_retain", { params }),
@@ -219,6 +222,7 @@ export const events = {
 	sevenTvCosmeticCreated: makeEvent<SevenTvCosmeticCreated>("seven-tv-cosmetic-created"),
 	sevenTvEntitlement: makeEvent<SevenTvEntitlement>("seven-tv-entitlement"),
 	sevenTvReconnected: makeEvent<SevenTvReconnected>("seven-tv-reconnected"),
+	trayAction: makeEvent<TrayAction>("tray-action"),
 };
 
 /* Constants */
@@ -1072,12 +1076,12 @@ export type RedeemParams = {
 export type RemoteConfig = {
 	off: RemoteSwitch[],
 	notice: RemoteNotice | null,
+	update: UpdateRule,
 };
 
 export type RemoteNotice = {
 	id: string,
 	en: string,
-	fi: string,
 };
 
 export type RemoteSwitch = "sevenTv" | "betterTtv" | "frankerFaceZ" | "errorReports" | "usageStats";
@@ -1320,6 +1324,24 @@ export type TopClipsParams = {
 
 export type Topic = "style" | "assets" | "entries";
 
+export type TrayAction = TrayChoice;
+
+export type TrayChoice = "streamerMode" | "settings" | "checkUpdates" | "quit";
+
+export type TrayIconParams = {
+	tooltip: string,
+	png: number[] | null,
+};
+
+export type TrayParams = {
+	open: string,
+	streamerMode: string,
+	streamerModeOn: boolean,
+	settings: string,
+	checkUpdates: string,
+	quit: string,
+};
+
 export type UnbanDecision = "approve" | "deny";
 
 export type UnbanRequest = {
@@ -1350,6 +1372,10 @@ export type UpdateChatSettingsParams = {
 	slowModeWaitTime?: number | null,
 	subscriberMode?: boolean | null,
 	uniqueChatMode?: boolean | null,
+};
+
+export type UpdateRule = {
+	paused: boolean,
 };
 
 export type UpdateShieldModeParams = {

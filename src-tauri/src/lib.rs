@@ -52,6 +52,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             link::events::LinkState,
             link::events::LinkDisconnected,
             link::events::LinkAnswer,
+            tray::menu::TrayAction,
         ])
         .commands(tauri_specta::collect_commands![
             feedlog::commands::feedlog_append,
@@ -71,6 +72,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             reports::commands::reports_set_enabled,
             reports::commands::reports_set_page,
             remote::commands::remote_get_config,
+            remote::commands::remote_save_config,
             usage::commands::usage_ping,
             twitch::auth::commands::get_device_code,
             twitch::auth::commands::cancel_login,
@@ -185,6 +187,8 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             graphics::commands::set_hardware_acceleration,
             tray::commands::show_window,
             tray::commands::hide_window,
+            tray::commands::tray_update,
+            tray::commands::tray_set_icon,
             diagnostics::commands::get_app_stats,
             widgets::commands::widgets_publish,
             widgets::commands::widgets_retain,

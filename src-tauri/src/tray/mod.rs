@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod menu;
 
 use crate::platform::error::Result;
 use std::path::PathBuf;

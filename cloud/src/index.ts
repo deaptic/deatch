@@ -6,7 +6,7 @@ import {
   repeatLine,
 } from "./errors.ts";
 import { type DataPoint, dataPoints, parseUsage } from "./usage.ts";
-import { offered, updateRule } from "./update.ts";
+import { updatesPaused } from "./update.ts";
 import {
   queries,
   report,
@@ -15,7 +15,8 @@ import {
   weekBefore,
   statsMessage,
 } from "./stats.ts";
-import { UPDATE_BUCKET_HEADER } from "../../src/shared/update.ts";
+import { DEVELOPER_ID } from "../../src/shared/remote.ts";
+import { describeConfig, parseConfig } from "./config.ts";
 
 type RateLimit = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -39,7 +40,9 @@ export type Env = {
   USAGE: { writeDataPoint(point: DataPoint): void };
   USAGE_LIMIT: RateLimit;
   UPDATE_LIMIT: RateLimit;
+  CONFIG_LIMIT: RateLimit;
   ACCOUNT_ID: string;
+  TWITCH_CLIENT_ID: string;
   ANALYTICS_TOKEN?: string;
   STATS_WEBHOOK?: string;
   TAG_BUG?: string;
@@ -58,6 +61,8 @@ const LATEST_RELEASE =
   "https://github.com/deaptic/deatch/releases/latest/download/latest.json";
 const RELEASE_CACHE_S = 300;
 const CONFIG_CACHE_MS = 60_000;
+const TWITCH_VALIDATE = "https://id.twitch.tv/oauth2/validate";
+const IDENTITY_CACHE_MS = 60_000;
 
 const status = (code: number) => new Response(null, { status: code });
 
@@ -179,8 +184,7 @@ async function storedConfig(store: Store): Promise<string> {
 
 async function latestRelease(request: Request, env: Env): Promise<Response> {
   if (!(await allowed(env.UPDATE_LIMIT, request))) return status(429);
-  const rule = updateRule(parseJson(await storedConfig(env.STORE)));
-  if (!offered(rule, request.headers.get(UPDATE_BUCKET_HEADER))) {
+  if (updatesPaused(parseJson(await storedConfig(env.STORE)))) {
     return status(204);
   }
   const latest = await fetch(LATEST_RELEASE, {
@@ -202,6 +206,73 @@ async function config(env: Env): Promise<Response> {
       "cache-control": "max-age=300",
     },
   });
+}
+
+type Identity = { userId: string; clientId: string; at: number };
+
+const identities = new Map<string, Identity>();
+
+async function fingerprintOf(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(token),
+  );
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function identify(token: string): Promise<Identity | null> {
+  const key = await fingerprintOf(token);
+  const now = Date.now();
+  for (const [old, identity] of identities) {
+    if (now - identity.at >= IDENTITY_CACHE_MS) identities.delete(old);
+  }
+  const known = identities.get(key);
+  if (known) return known;
+  const checked = await fetch(TWITCH_VALIDATE, {
+    headers: { Authorization: `OAuth ${token}` },
+  });
+  if (!checked.ok) return null;
+  const { user_id, client_id } = (await checked.json()) as {
+    user_id?: string;
+    client_id?: string;
+  };
+  if (!user_id || !client_id) return null;
+  const identity = { userId: user_id, clientId: client_id, at: now };
+  identities.set(key, identity);
+  return identity;
+}
+
+async function maintainer(request: Request, env: Env): Promise<number | null> {
+  const token = request.headers
+    .get("authorization")
+    ?.match(/^Bearer (\S+)$/)?.[1];
+  if (!token) return 401;
+  const identity = await identify(token);
+  if (!identity) return 401;
+  const isDeveloper =
+    identity.userId === DEVELOPER_ID &&
+    identity.clientId === env.TWITCH_CLIENT_ID;
+  return isDeveloper ? null : 403;
+}
+
+async function saveConfig(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request, env.CONFIG_LIMIT);
+  if (body instanceof Response) return body;
+  const refused = await maintainer(request, env);
+  if (refused) return status(refused);
+  const saved = parseConfig(body);
+  if (!saved) return status(400);
+  await env.STORE.put(CONFIG_KEY, JSON.stringify(saved));
+  configCache.delete(env.STORE);
+  if (env.STATS_WEBHOOK) {
+    await postToDiscord(env.STATS_WEBHOOK, {
+      content: describeConfig(saved),
+      allowed_mentions: { parse: [] },
+    });
+  }
+  return status(204);
 }
 
 async function query(env: Env, token: string, sql: string): Promise<Row[]> {
@@ -245,7 +316,8 @@ export default {
   fetch(request: Request, env: Env): Promise<Response> | Response {
     const { pathname } = new URL(request.url);
     if (pathname === "/v1/config") {
-      return request.method === "GET" ? config(env) : status(405);
+      if (request.method === "GET") return config(env);
+      return request.method === "PUT" ? saveConfig(request, env) : status(405);
     }
     if (pathname === "/v1/update") {
       return request.method === "GET"

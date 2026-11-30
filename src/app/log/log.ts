@@ -1,6 +1,7 @@
 import { writeLog } from "../../platform/log.ts";
 import type { LogLevel } from "../../platform/logLevel.ts";
-import { formatLog } from "./formatLog.ts";
+import { formatLog, isMissedCallback, isReloadNotice } from "./formatLog.ts";
+import * as orphanListeners from "../orphanListeners.ts";
 import { usage } from "../../features/usage/index.ts";
 
 export function start(): () => void {
@@ -26,7 +27,8 @@ export function start(): () => void {
 
   console.warn = (...args: unknown[]) => {
     original.warn(...args);
-    void forward("warn", args);
+    if (isMissedCallback(args)) orphanListeners.sweepSoon();
+    if (!isReloadNotice(args)) void forward("warn", args);
   };
   console.error = (...args: unknown[]) => {
     original.error(...args);

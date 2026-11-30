@@ -32,12 +32,18 @@ name = "UPDATE_LIMIT"
 namespace_id = "1005"
 simple = { limit = 10, period = 60 }
 
+[[ratelimits]]
+name = "CONFIG_LIMIT"
+namespace_id = "1006"
+simple = { limit = 10, period = 60 }
+
 [[kv_namespaces]]
 binding = "STORE"
 id = "2cbb79b5f7bb4c08880c592b07222bc5"
 
 [vars]
 ACCOUNT_ID = "08308179c603d4d1703a236755f6c141"
+TWITCH_CLIENT_ID = "9zz5nm0knwecx9icd0xbkmkpnrdhjr"
 TAG_BUG = "1576940810778443776"
 TAG_FEATURE = "1576941212693434388"
 TAG_OTHER = "1576941230053400606"

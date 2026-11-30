@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
 import { t } from "../../../shared/i18n/index.ts";
 import Page from "../../../kit/Page.tsx";
 import Card from "../../../kit/Card.tsx";
@@ -8,9 +8,17 @@ import Button from "../../../kit/Button.tsx";
 import { developerMode, setDeveloperMode } from "../../preferences/index.ts";
 import * as promos from "../../promos/index.ts";
 import Text from "../../../kit/Text.tsx";
+import { DEVELOPER_ID } from "../../../shared/remote.ts";
+import { user } from "../../users/index.ts";
+import * as remote from "../../remote/index.ts";
+import RemoteSettingsCard from "./RemoteSettingsCard.tsx";
 
 export default function DeveloperSettings() {
   const [resetCount, setResetCount] = createSignal<number | null>(null);
+  const isDeveloper = () => user()?.id === DEVELOPER_ID;
+  onMount(() => {
+    if (isDeveloper() && !remote.received()) remote.refresh();
+  });
 
   return (
     <Page title={t("SETTINGS_DEVELOPER_TITLE")}>
@@ -49,6 +57,9 @@ export default function DeveloperSettings() {
           </FormRow>
         </Show>
       </Card>
+      <Show when={isDeveloper() && remote.received()}>
+        <RemoteSettingsCard />
+      </Show>
     </Page>
   );
 }

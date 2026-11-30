@@ -47,10 +47,9 @@ pending data, installs, and relaunches. The `pubkey` in `tauri.conf.json` must m
 the signing secret; rotating one without the other breaks updates for every copy
 out there.
 
-To hold a release back, set `update` in `cloud/config.json` and run
-`vp run cloud:config`: `"paused": true` stops every copy from updating, and
-`"rollout": 10` offers it to about one in ten. No deploy or new release needed; it takes effect
-within a couple of minutes.
+To hold a release back, open Settings > Developer > Remote settings in the app:
+Pause updates stops every copy from updating. No deploy or new release needed; it takes effect within
+a couple of minutes.
 
 ## Extension
 

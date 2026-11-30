@@ -22,3 +22,7 @@ export async function reportsSetPage(params: ReportsPageParams): Promise<void> {
 export async function usagePing(params: UsageParams): Promise<void> {
   await invokeCommand(commands.usagePing, [params], "warn");
 }
+
+export async function remoteSaveConfig(params: RemoteConfig): Promise<void> {
+  await invokeCommand(commands.remoteSaveConfig, [params]);
+}

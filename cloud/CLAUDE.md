@@ -27,15 +27,28 @@ The first deploy prints the Worker's address. Put it in `CLOUD_URL`.
 
 ## Remote settings
 
-`cloud/config.json` is pushed to KV with `vp run cloud:config`; no deploy
-needed. `off` lists switches the app turns off (`sevenTv`, `betterTtv`,
-`frankerFaceZ`, `errorReports`, `usageStats`); `notice` is `{ "id", "en", "fi" }`, shown once
-on Home until dismissed. Give each new notice a new `id`.
+The config lives in KV and is edited in the app: Settings > Developer >
+Remote settings, shown only to the developer's Twitch account. `GET
+/v1/config` is public; `PUT /v1/config` replaces it and needs `Authorization:
+Bearer <Twitch token>`. The Worker asks Twitch's `oauth2/validate` who the
+token belongs to and accepts only `DEVELOPER_ID` (`src/shared/remote.ts`) with
+a token made for Deatch (`TWITCH_CLIENT_ID`); others get 401 or 403. A valid
+answer is remembered for a minute by the token's hash. The new config is
+checked before it is saved, and each change posts a line to the stats channel.
 
-`update` is `{ "paused", "rollout" }`. The app's updater asks `/v1/update`
-first, sending its fixed random bucket (0–99) in `x-deatch-bucket`. The Worker
-answers 204 (no update) while paused or when the bucket is not below `rollout`,
-otherwise it passes GitHub's `latest.json` through. Installers still come from
+`off` lists switches the app turns off (`sevenTv`, `betterTtv`,
+`frankerFaceZ`, `errorReports`, `usageStats`); `notice` is `{ "id", "en" }`, English only,
+shown in the strip under the title bar until dismissed. The app gives changed notice text a new
+`id`.
+
+If the app itself is broken, write the config directly:
+
+```powershell
+vp dlx wrangler@4 kv key put config '{"off":[],"notice":null,"update":{"paused":true}}' --binding STORE --remote --config cloud/wrangler.toml
+```
+
+`update` is `{ "paused" }`. The app's updater asks `/v1/update` first. The
+Worker answers 204 (no update) while paused, otherwise it passes GitHub's `latest.json` through. Installers still come from
 GitHub and are checked against the app's signing key. If the Worker fails, the
 updater falls back to GitHub directly.
 

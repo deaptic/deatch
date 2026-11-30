@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { remoteGetConfig } from "../../platform/remote.ts";
+import { remoteGetConfig, remoteSaveConfig } from "../../platform/remote.ts";
 import type {
   RemoteConfig,
   RemoteNotice,
@@ -13,11 +13,20 @@ const REFRESH_MS = 6 * 60 * 60 * 1000;
 const [config, setConfig] = createSignal<RemoteConfig>({
   off: [],
   notice: null,
+  update: { paused: false },
 });
+
+export { config };
+
+export async function save(next: RemoteConfig): Promise<void> {
+  await remoteSaveConfig(next);
+  setConfig(next);
+}
 const [dismissed, setDismissed] = createSignal<string | null>(null);
 const [loaded, setLoaded] = createSignal(false);
+const [received, setReceived] = createSignal(false);
 
-export { loaded };
+export { loaded, received };
 
 export const remoteOff = (name: RemoteSwitch): boolean =>
   config().off.includes(name);
@@ -34,9 +43,15 @@ export function dismissNotice(): void {
   setDismissed(current.id);
 }
 
-function refresh(): void {
+export function refresh(): void {
   remoteGetConfig()
-    .then(setConfig, () => {})
+    .then(
+      (fresh) => {
+        setConfig(fresh);
+        setReceived(true);
+      },
+      () => {},
+    )
     .finally(() => setLoaded(true));
 }
 

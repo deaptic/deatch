@@ -6,12 +6,12 @@ import type { ExternalBadge, FfzRoomBadges } from "../../shared/types/index.ts";
 import { bttvUser, sevenTvBadge } from "../cosmetics/index.ts";
 import { providerSetting } from "../preferences/index.ts";
 import { t } from "../../shared/i18n/index.ts";
+import { DEVELOPER_ID } from "../../shared/remote.ts";
 import deatchIcon from "../../../src-tauri/icons/128x128.png";
 import { loadWhileOn } from "./loadWhileOn.ts";
 import { ffzBadgesByUser } from "./ffzBadges.ts";
 
 const PRO_TITLE = "BetterTTV Pro";
-const DEVELOPER_ID = "52679773";
 
 const [listed, setListed] = createSignal<ReadonlyMap<string, ExternalBadge>>(
   new Map(),

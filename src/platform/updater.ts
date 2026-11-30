@@ -7,17 +7,11 @@ export type Update = {
 };
 
 const commands = {
-  checkForUpdate: (headers: Record<string, string>) => check({ headers }),
+  checkForUpdate: () => check(),
 };
 
-export async function checkForUpdate(
-  headers: Record<string, string>,
-): Promise<Update | null> {
-  const update = await invokeCommand(
-    commands.checkForUpdate,
-    [headers],
-    "warn",
-  );
+export async function checkForUpdate(): Promise<Update | null> {
+  const update = await invokeCommand(commands.checkForUpdate, [], "warn");
   if (!update) return null;
   const install = { installUpdate: () => update.downloadAndInstall() };
   return {

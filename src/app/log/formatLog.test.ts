@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { formatLog } from "./formatLog.ts";
+import { formatLog, isMissedCallback, isReloadNotice } from "./formatLog.ts";
 
 test("joins strings and serializes objects", () => {
   expect(formatLog(["state", { kind: "raid", count: 2 }])).toBe(
@@ -55,4 +55,24 @@ test("names values that cannot be serialized", () => {
 
 test("prints undefined", () => {
   expect(formatLog(["value", undefined])).toBe("value undefined");
+});
+
+test("recognises Tauri's warnings after a dev reload", () => {
+  expect(
+    isReloadNotice([
+      "IPC custom protocol failed, Tauri will now use the postMessage interface instead",
+      new TypeError("Failed to fetch"),
+    ]),
+  ).toBe(true);
+  expect(isReloadNotice(["storage: x not written"])).toBe(false);
+  expect(isReloadNotice([{ kind: "http" }])).toBe(false);
+});
+
+test("recognises a callback that died with an old page", () => {
+  expect(
+    isMissedCallback([
+      "[TAURI] Couldn't find callback id 2459736047. This might happen when the app is reloaded while Rust is running an asynchronous operation.",
+    ]),
+  ).toBe(true);
+  expect(isMissedCallback(["IPC custom protocol failed"])).toBe(false);
 });

@@ -3,8 +3,9 @@ pub mod commands;
 use serde::{Deserialize, Serialize};
 
 use crate::platform::cloud::CLOUD_URL;
-use crate::platform::error::Result;
+use crate::platform::error::{Error, Result};
 use crate::platform::http::{get_json, url};
+use reqwest::StatusCode;
 
 const MAX_NOTICE: usize = 300;
 const MAX_NOTICE_ID: usize = 64;
@@ -19,17 +20,22 @@ pub enum RemoteSwitch {
     UsageStats,
 }
 
-#[derive(Serialize, specta::Type, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, specta::Type, Debug, PartialEq)]
 pub struct RemoteNotice {
     pub id: String,
     pub en: String,
-    pub fi: String,
 }
 
-#[derive(Serialize, specta::Type, Default, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, specta::Type, Default, Debug, PartialEq)]
+pub struct UpdateRule {
+    pub paused: bool,
+}
+
+#[derive(Serialize, Deserialize, specta::Type, Default, Debug, PartialEq)]
 pub struct RemoteConfig {
     pub off: Vec<RemoteSwitch>,
     pub notice: Option<RemoteNotice>,
+    pub update: UpdateRule,
 }
 
 #[derive(Deserialize, Default)]
@@ -38,14 +44,14 @@ struct RawConfig {
     off: Vec<serde_json::Value>,
     #[serde(default)]
     notice: Option<RawNotice>,
+    #[serde(default)]
+    update: serde_json::Value,
 }
 
 #[derive(Deserialize)]
 struct RawNotice {
     id: String,
     en: String,
-    #[serde(default)]
-    fi: Option<String>,
 }
 
 fn short(text: &str, max: usize) -> Option<String> {
@@ -62,17 +68,19 @@ impl From<RawConfig> for RemoteConfig {
                 .filter_map(|value| serde_json::from_value(value).ok())
                 .collect(),
             notice: raw.notice.and_then(|n| {
-                let en = short(&n.en, MAX_NOTICE)?;
                 Some(RemoteNotice {
                     id: short(&n.id, MAX_NOTICE_ID)?,
-                    fi: n
-                        .fi
-                        .and_then(|fi| short(&fi, MAX_NOTICE))
-                        .unwrap_or_else(|| en.clone()),
-                    en,
+                    en: short(&n.en, MAX_NOTICE)?,
                 })
             }),
+            update: update_rule(&raw.update),
         }
+    }
+}
+
+fn update_rule(raw: &serde_json::Value) -> UpdateRule {
+    UpdateRule {
+        paused: raw["paused"].as_bool().unwrap_or(false),
     }
 }
 
@@ -81,9 +89,48 @@ pub async fn config(http: &reqwest::Client) -> Result<RemoteConfig> {
     Ok(raw.into())
 }
 
+pub async fn save(http: &reqwest::Client, token: &str, config: &RemoteConfig) -> Result<()> {
+    let response = http
+        .put(url(CLOUD_URL, &["v1", "config"])?)
+        .bearer_auth(token)
+        .json(config)
+        .send()
+        .await?;
+    saved(response.status())
+}
+
+fn saved(status: StatusCode) -> Result<()> {
+    match status {
+        s if s.is_success() => Ok(()),
+        StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => {
+            Err(Error::Auth("not allowed to change remote settings".into()))
+        }
+        StatusCode::TOO_MANY_REQUESTS => Err(Error::RateLimited),
+        s => Err(Error::Unavailable(format!(
+            "remote settings not saved: {s}"
+        ))),
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{RawConfig, RemoteConfig, RemoteNotice, RemoteSwitch};
+    use super::{saved, RawConfig, RemoteConfig, RemoteNotice, RemoteSwitch, UpdateRule};
+    use crate::platform::error::Error;
+    use reqwest::StatusCode;
+
+    #[test]
+    fn a_refused_save_says_it_was_not_allowed() {
+        assert!(saved(StatusCode::NO_CONTENT).is_ok());
+        assert!(matches!(saved(StatusCode::FORBIDDEN), Err(Error::Auth(_))));
+        assert!(matches!(
+            saved(StatusCode::UNAUTHORIZED),
+            Err(Error::Auth(_))
+        ));
+        assert!(matches!(
+            saved(StatusCode::BAD_REQUEST),
+            Err(Error::Unavailable(_))
+        ));
+    }
 
     fn parse(json: &str) -> RemoteConfig {
         serde_json::from_str::<RawConfig>(json).unwrap().into()
@@ -100,8 +147,8 @@ mod tests {
                 notice: Some(RemoteNotice {
                     id: "n1".into(),
                     en: "7TV is down".into(),
-                    fi: "7TV is down".into(),
                 }),
+                update: UpdateRule::default(),
             }
         );
     }
@@ -115,5 +162,11 @@ mod tests {
         );
         assert_eq!(parse(r#"{"notice":{"id":"","en":"x"}}"#).notice, None);
         assert_eq!(parse("{}"), RemoteConfig::default());
+    }
+
+    #[test]
+    fn reads_the_pause_and_ignores_odd_values() {
+        assert!(parse(r#"{"update":{"paused":true}}"#).update.paused);
+        assert!(!parse(r#"{"update":{"paused":"yes"}}"#).update.paused);
     }
 }

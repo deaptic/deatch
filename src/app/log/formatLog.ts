@@ -38,3 +38,18 @@ function typeName(value: unknown): string {
   const constructor: unknown = value.constructor;
   return typeof constructor === "function" ? constructor.name : "Object";
 }
+
+const RELOAD_NOTICES = ["IPC custom protocol failed"];
+
+export const isReloadNotice = (args: unknown[]): boolean => {
+  const first = args[0];
+  return (
+    typeof first === "string" &&
+    RELOAD_NOTICES.some((notice) => first.startsWith(notice))
+  );
+};
+
+const MISSED_CALLBACK = "[TAURI] Couldn't find callback id";
+
+export const isMissedCallback = (args: unknown[]): boolean =>
+  typeof args[0] === "string" && args[0].startsWith(MISSED_CALLBACK);

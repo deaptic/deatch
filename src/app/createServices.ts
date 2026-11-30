@@ -25,6 +25,7 @@ import * as preferences from "../features/preferences/index.ts";
 import { exit } from "../features/exit/index.ts";
 import * as discord from "./discord.ts";
 import * as tray from "./tray.ts";
+import * as orphanListeners from "./orphanListeners.ts";
 import * as windowState from "./windowBounds.ts";
 import * as explore from "../features/explore/index.ts";
 import * as channels from "../features/channels/index.ts";
@@ -69,6 +70,7 @@ export function createServices(): void {
       exit.start(),
       discord.start(),
       tray.start(),
+      orphanListeners.start(),
       windowState.start(),
       explore.start(),
       channels.start(),

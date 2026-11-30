@@ -3,6 +3,7 @@ import TitleBar from "./title-bar/TitleBar.tsx";
 import { UpdateBanner } from "../features/updater/index.ts";
 import { Changelog, UpdateNotes } from "../features/changelog/index.ts";
 import { StreamerModeBanner } from "../features/streamer-mode/index.ts";
+import { NoticeBanner } from "../features/remote/index.ts";
 import { EmoteCard, HoverZoom } from "../features/emotes/index.ts";
 import TooltipHost from "../kit/TooltipHost.tsx";
 import Loading from "../kit/Loading.tsx";
@@ -56,6 +57,7 @@ export default function AppLayout(props: AppLayoutProps) {
     <div class="flex flex-col h-screen bg-canvas relative">
       <TitleBar />
       <UpdateBanner />
+      <NoticeBanner />
       <StreamerModeBanner />
       <div class="relative flex-1 min-h-0 flex overflow-hidden">
         <Show

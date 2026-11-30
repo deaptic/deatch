@@ -31,6 +31,8 @@ const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   USAGE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   UPDATE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   ACCOUNT_ID: "account",
+  CONFIG_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  TWITCH_CLIENT_ID: "deatch",
   USAGE: { writeDataPoint: written },
   STORE: store,
   TAG_ERROR: "777",
@@ -174,10 +176,7 @@ test("updates are held back while paused and passed through otherwise", async ()
   const latest = '{"version":"0.6.0"}';
   const github = vi.fn(() => Promise.resolve(new Response(latest)));
   vi.stubGlobal("fetch", github);
-  const ask = () =>
-    new Request("https://cloud.test/v1/update", {
-      headers: { "x-deatch-bucket": "5" },
-    });
+  const ask = () => new Request("https://cloud.test/v1/update");
   const paused = memoryStore({ config: '{"update":{"paused":true}}' });
   expect((await worker.fetch(ask(), env(true, paused))).status).toBe(204);
   expect(github).not.toHaveBeenCalled();
@@ -215,4 +214,65 @@ test("the weekly run posts the summary to the stats channel", async () => {
     8,
   );
   expect(calls).toContain("https://discord.test/stats");
+});
+
+test("only the developer's Deatch token can change the remote settings", async () => {
+  const twitch = (userId: string, clientId = "deatch") =>
+    Response.json({ user_id: userId, client_id: clientId });
+  const tokens: Record<string, () => Response> = {
+    mine: () => twitch("52679773"),
+    other: () => twitch("123"),
+    elsewhere: () => twitch("52679773", "another-app"),
+  };
+  const posted: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url.includes("oauth2/validate")) {
+        const token = String(
+          new Headers(init?.headers).get("authorization"),
+        ).slice(6);
+        return Promise.resolve(
+          tokens[token]?.() ?? new Response(null, { status: 401 }),
+        );
+      }
+      posted.push(url);
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }),
+  );
+  const store = memoryStore();
+  const settings = {
+    ...env(true, store),
+    STATS_WEBHOOK: "https://discord.test/stats",
+  };
+  const config = JSON.stringify({
+    off: ["sevenTv"],
+    notice: null,
+    update: { paused: true },
+  });
+  const put = (token: string | null, body = config) =>
+    worker.fetch(
+      new Request("https://cloud.test/v1/config", {
+        method: "PUT",
+        body,
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      }),
+      settings,
+    );
+  expect((await put(null)).status).toBe(401);
+  expect((await put("forged")).status).toBe(401);
+  expect((await put("other")).status).toBe(403);
+  expect((await put("elsewhere")).status).toBe(403);
+  expect(store.data.has("config")).toBe(false);
+  expect((await put("mine", '{"off":["nope"]}')).status).toBe(400);
+  expect((await put("mine")).status).toBe(204);
+  expect(JSON.parse(store.data.get("config")!)).toStrictEqual(
+    JSON.parse(config),
+  );
+  expect(posted).toStrictEqual(["https://discord.test/stats"]);
+  const read = await worker.fetch(
+    new Request("https://cloud.test/v1/config"),
+    settings,
+  );
+  expect(await read.json()).toStrictEqual(JSON.parse(config));
 });
