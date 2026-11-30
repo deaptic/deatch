@@ -2,6 +2,32 @@
 
 What's new in each version of Deatch, newest first.
 
+## v0.5.2 — 30 November 2026
+
+Send feedback from the app, and mark new accounts in channels you moderate.
+
+### New
+
+- Send feedback from Settings, System or the What's new page.
+- Mark new accounts in Settings, Moderation puts a sprout next to messages from young accounts in channels you moderate.
+- Settings, Integrations has 7TV, BetterTTV and FrankerFaceZ cards for their emotes, badges and name styles.
+
+### Improved
+
+- Discord status shows what you're doing more accurately, like the Explore category you're browsing.
+- The OBS widget follows your Integrations settings.
+- Deatch sends anonymous error reports and usage statistics. Turn them off in Settings, System.
+- Wording is clearer and more consistent across the app in English and Finnish.
+
+### Fixed
+
+- Animated FrankerFaceZ emotes now move instead of showing a still image.
+- When a channel switches its 7TV emote set, the new emotes work right away.
+- Middle-clicking a channel or clip on Home opens it in your browser.
+- Hovering a name in chat no longer shows "false".
+- The browser extension only says Connected while Deatch is open.
+- Switching top categories in Explore no longer mixes up the list.
+
 ## v0.5.1 — 30 November 2026
 
 Nicknames and notes for people, and no more pop-ups in the corner.
