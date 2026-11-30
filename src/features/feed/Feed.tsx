@@ -27,7 +27,8 @@ import { getEntryId } from "./store/entryId.ts";
 import { historyViews } from "./history/views.ts";
 import * as history from "./history/history.ts";
 import { thirdPartyEmoteMap, usableFavorites } from "../emotes/index.ts";
-import { knownUser } from "../users/index.ts";
+import { knownUser, users } from "../users/index.ts";
+import { showsControls } from "../permissions/index.ts";
 import { cheermotes } from "../emotes/index.ts";
 import { jumpTarget, setJumpTarget } from "../navigation/index.ts";
 import { createFeedScroll } from "./createFeedScroll.ts";
@@ -38,6 +39,7 @@ import {
   feedShowTimestamp,
   feedShowAvatars,
   feedLinkPreviews,
+  moderationNewAccountAgeMs,
 } from "../preferences/index.ts";
 import * as shortcuts from "../../shared/keyboard/shortcuts.ts";
 import FeedRow from "./FeedRow.tsx";
@@ -212,6 +214,17 @@ export default function Feed(props: Props) {
   const messageList = createMemo<Message[]>(() =>
     entries().filter((i): i is Message => i.kind === "message"),
   );
+
+  const newAccountMaxAgeMs = () =>
+    showsControls(props.broadcasterId, "moderate")
+      ? moderationNewAccountAgeMs()
+      : null;
+  users.ensure(() =>
+    newAccountMaxAgeMs() !== null
+      ? [...new Set(messageList().map((m) => m.chatter_user_id))]
+      : [],
+  );
+
   const selectedMessage = createMemo<Message | null>(() => {
     const id = selectedId();
     if (!id) return null;
@@ -365,6 +378,7 @@ export default function Feed(props: Props) {
       entry={entry}
       density={props.density ?? "compact"}
       continued={isContinued(getEntryId(entry))}
+      newAccountMaxAgeMs={newAccountMaxAgeMs()}
       selected={entry.kind === "message" && selectedId() === entry.message_id}
       flush={props.flush}
       showTimestamp={feedShowTimestamp()}

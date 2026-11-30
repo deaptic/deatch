@@ -4,6 +4,7 @@ import {
   changedEntries,
   freshEntries,
   isKnownUser,
+  isNewAccount,
   mergeUser,
   sameUser,
 } from "./model.ts";
@@ -114,4 +115,12 @@ test("changedEntries keeps the cached object when only fetchedAt moves", () => {
   const entry = changedEntries(table, [{ ...full }], 9).get("1");
   expect(entry?.fetchedAt).toBe(9);
   expect(entry?.user).toBe(full);
+});
+
+test("isNewAccount counts accounts younger than the age, never unknown ones", () => {
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const now = Date.parse("2026-11-30T12:00:00Z");
+  expect(isNewAccount("2026-11-28T12:00:00Z", now, week)).toBe(true);
+  expect(isNewAccount("2026-11-23T12:00:00Z", now, week)).toBe(false);
+  expect(isNewAccount("", now, week)).toBe(false);
 });

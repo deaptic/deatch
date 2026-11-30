@@ -1,5 +1,8 @@
 import { children, For, type JSX, Show } from "solid-js";
+import { Sprout } from "lucide-solid";
 import { badgeCategoryFor } from "../../shared/badges.ts";
+import { t } from "../../shared/i18n/index.ts";
+import Text from "../../kit/Text.tsx";
 import { feedBadges, feedShowBadges } from "../preferences/index.ts";
 import type { BadgeMap } from "../feed/index.ts";
 
@@ -17,8 +20,22 @@ type Props = {
   badges: Badge[];
   channelBadges: BadgeMap;
   placement?: BadgePlacement;
+  newAccount?: string;
   children?: JSX.Element;
 };
+
+function Tile(props: { tip: string; label?: string; children: JSX.Element }) {
+  return (
+    <span
+      role={props.label ? "img" : undefined}
+      aria-label={props.label}
+      data-tip={props.tip}
+      class="size-feed-badge grid place-items-center rounded-xs bg-raised"
+    >
+      {props.children}
+    </span>
+  );
+}
 
 export default function Badges(props: Props) {
   const lead = children(() => props.children);
@@ -33,21 +50,27 @@ export default function Badges(props: Props) {
         });
 
   return (
-    <Show when={lead() || items().length > 0}>
+    <Show when={lead() || props.newAccount || items().length > 0}>
       <span
         class={`gap-feed-badge-gap align-(--spacing-feed-badge-drop) inline-flex items-center ${
           PLACEMENTS[props.placement ?? "before"]
         }`}
       >
         {lead()}
+        <Show when={props.newAccount}>
+          {(tip) => (
+            <Tile tip={tip()} label={t("FEED_NEW_ACCOUNT_LABEL")}>
+              <Text tone="positive" class="size-3/4 grid">
+                <Sprout class="size-full" />
+              </Text>
+            </Tile>
+          )}
+        </Show>
         <For each={items()}>
           {(b) => (
-            <span
-              data-tip={`${b.title}${b.info ? ` (${b.info})` : ""}`}
-              class="size-feed-badge grid place-items-center rounded-xs bg-raised"
-            >
+            <Tile tip={`${b.title}${b.info ? ` (${b.info})` : ""}`}>
               <img src={b.url} alt={b.title} class="size-3/4 object-contain" />
-            </span>
+            </Tile>
           )}
         </For>
       </span>

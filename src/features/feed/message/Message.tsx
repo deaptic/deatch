@@ -27,6 +27,8 @@ import Actions from "./Actions.tsx";
 import Reply from "./Reply.tsx";
 import Source from "./Source.tsx";
 import Text from "../../../kit/Text.tsx";
+import { isNewAccount, knownUser } from "../../users/index.ts";
+import { formatElapsed } from "../../../shared/format/duration.ts";
 
 export type MessageOptions = UserActions & {
   emotes: EmoteMap;
@@ -42,6 +44,7 @@ export type MessageOptions = UserActions & {
   showBadges?: boolean;
   showToolbar?: boolean;
   highlightMentions?: boolean;
+  newAccountMaxAgeMs?: number | null;
   onContextMenu?: (x: number, y: number, msg: FeedMessage) => void;
   onReply?: (msg: FeedMessage) => void;
   onReact?: (msg: FeedMessage, value: string) => void;
@@ -77,11 +80,23 @@ export default function Message(props: Props) {
     ),
   );
 
+  const newAccountTip = () => {
+    const maxAgeMs = props.newAccountMaxAgeMs;
+    if (maxAgeMs == null) return undefined;
+    const createdAt = knownUser(item.chatter_user_id)?.createdAt ?? "";
+    const now = Date.now();
+    if (!isNewAccount(createdAt, now, maxAgeMs)) return undefined;
+    return `${t("FEED_NEW_ACCOUNT_LABEL")}\n${t("FEED_NEW_ACCOUNT_HINT", {
+      duration: formatElapsed(Date.parse(createdAt), now),
+    })}`;
+  };
+
   const badges = (placement: BadgePlacement) => (
     <Badges
       badges={props.showBadges !== false ? details.chatterBadges(item) : []}
       channelBadges={details.badgeMap(item, props.badges)}
       placement={placement}
+      newAccount={newAccountTip()}
     >
       <Show when={!comfortable() && item.source}>
         {(source) => <Source source={source()} onOpen={props.onOpenChannel} />}

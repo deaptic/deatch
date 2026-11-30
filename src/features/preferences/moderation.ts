@@ -1,5 +1,5 @@
 import { prefs, setPrefs } from "./core.ts";
-import type { QuickTimeout } from "./schema/index.ts";
+import type { NewAccountAge, QuickTimeout } from "./schema/index.ts";
 
 export const moderationAutoShoutoutOnRaid = () =>
   prefs.moderation.autoShoutoutOnRaid;
@@ -32,4 +32,23 @@ export function addModerationReason(reason: string) {
 
 export function removeModerationReason(reason: string) {
   setPrefs("moderation", "reasons", (list) => list.filter((r) => r !== reason));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const NEW_ACCOUNT_AGE_MS: Record<Exclude<NewAccountAge, "off">, number> = {
+  week: 7 * DAY_MS,
+  month: 30 * DAY_MS,
+  quarter: 90 * DAY_MS,
+};
+
+export const moderationNewAccountAge = () => prefs.moderation.newAccountAge;
+
+export function moderationNewAccountAgeMs(): number | null {
+  const age = prefs.moderation.newAccountAge;
+  return age === "off" ? null : NEW_ACCOUNT_AGE_MS[age];
+}
+
+export function setModerationNewAccountAge(value: NewAccountAge) {
+  setPrefs("moderation", "newAccountAge", value);
 }

@@ -72,3 +72,12 @@ export function freshEntries(
     .slice(0, max);
   return Object.fromEntries(fresh);
 }
+
+export function isNewAccount(
+  createdAt: string,
+  now: number,
+  maxAgeMs: number,
+): boolean {
+  const at = Date.parse(createdAt);
+  return !Number.isNaN(at) && now - at < maxAgeMs;
+}

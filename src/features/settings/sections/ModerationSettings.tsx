@@ -13,6 +13,8 @@ import {
   moderationAutoShoutoutOnRaid,
   moderatorTools,
   moderationKeyboard,
+  moderationNewAccountAge,
+  NEW_ACCOUNT_AGES,
   moderationQuickTimeout,
   moderationReasons,
   QUICK_TIMEOUTS,
@@ -20,6 +22,7 @@ import {
   setModerationAutoShoutoutOnRaid,
   setModeratorTools,
   setModerationKeyboard,
+  setModerationNewAccountAge,
   setModerationQuickTimeout,
 } from "../../preferences/index.ts";
 
@@ -46,6 +49,20 @@ export default function ModerationSettings() {
             label={t("SETTINGS_MODERATION_KEYBOARD_LABEL")}
             checked={moderationKeyboard()}
             onChange={setModerationKeyboard}
+          />
+        </FormRow>
+        <FormRow
+          label={t("SETTINGS_MODERATION_NEW_ACCOUNTS_LABEL")}
+          description={t("SETTINGS_MODERATION_NEW_ACCOUNTS_DESCRIPTION")}
+        >
+          <Segmented
+            label={t("SETTINGS_MODERATION_NEW_ACCOUNTS_LABEL")}
+            value={moderationNewAccountAge()}
+            options={NEW_ACCOUNT_AGES.map((age) => ({
+              value: age,
+              label: t("SETTINGS_MODERATION_NEW_ACCOUNT_AGE_VALUE", { age }),
+            }))}
+            onChange={setModerationNewAccountAge}
           />
         </FormRow>
       </Card>

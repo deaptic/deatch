@@ -30,13 +30,14 @@ const MAX_KNOWN = 2000;
 const SAVE_DELAY_MS = 2000;
 const SAVE_MAX_WAIT_MS = 10_000;
 const BATCH_DELAY_MS = 250;
+const FAILED_RETRY_MS = 60_000;
 
 type Waiter = { resolve: () => void; reject: (error: unknown) => void };
 
 const waiting = new Map<string, Promise<void>>();
 const waiters = new Map<string, Waiter[]>();
 const queued = new Set<string>();
-const notFound = new Map<string, number>();
+const skipUntil = new Map<string, number>();
 const chatColors = new Map<string, string | null>();
 let batchTimer: ReturnType<typeof setTimeout> | undefined;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -154,7 +155,7 @@ export function get(ids: string[]): Promise<User[]> {
   return untrack(() => {
     const wanted = ids.filter(isUserId);
     const pending = wanted
-      .filter((id) => !isKnown(id) && !recentlyMissing(id))
+      .filter((id) => !isKnown(id) && !isSkipped(id))
       .map(enqueue);
     return Promise.all(pending).then(() =>
       wanted.map(knownUser).filter((u): u is User => !!u),
@@ -169,14 +170,13 @@ export function ensure(ids: () => string[]): void {
   });
 }
 
-function recentlyMissing(id: string): boolean {
-  const at = notFound.get(id);
-  return at !== undefined && Date.now() - at < TTL_MS;
+function isSkipped(id: string): boolean {
+  return (skipUntil.get(id) ?? 0) > Date.now();
 }
 
-function pruneNotFound(now: number) {
-  for (const [id, at] of notFound) {
-    if (now - at >= TTL_MS) notFound.delete(id);
+function pruneSkipped(now: number) {
+  for (const [id, until] of skipUntil) {
+    if (until <= now) skipUntil.delete(id);
   }
 }
 
@@ -207,14 +207,18 @@ async function sendBatch() {
   try {
     const found = new Set((await fetchFresh({ ids })).map((u) => u.id));
     const now = Date.now();
-    pruneNotFound(now);
+    pruneSkipped(now);
     for (const id of ids) {
-      if (found.has(id)) notFound.delete(id);
-      else notFound.set(id, now);
+      if (found.has(id)) skipUntil.delete(id);
+      else skipUntil.set(id, now + TTL_MS);
       settle(id);
     }
   } catch (error) {
-    for (const id of ids) settle(id, error);
+    const retryAt = Date.now() + FAILED_RETRY_MS;
+    for (const id of ids) {
+      skipUntil.set(id, retryAt);
+      settle(id, error);
+    }
   }
 }
 

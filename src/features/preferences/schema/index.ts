@@ -30,6 +30,8 @@ export const MAX_NOTE_LENGTH = 500;
 
 export const QUICK_TIMEOUTS = ["1m", "10m", "1h", "1d"] as const;
 export type QuickTimeout = (typeof QUICK_TIMEOUTS)[number];
+export const NEW_ACCOUNT_AGES = ["off", "week", "month", "quarter"] as const;
+export type NewAccountAge = (typeof NEW_ACCOUNT_AGES)[number];
 export { TIMER_ACTIVITY, TIMER_MINUTES, type Timer } from "./timers.ts";
 export {
   type ChatStyle,
@@ -90,6 +92,7 @@ const SECTIONS = {
     keyboard: bool(false),
     quickTimeout: oneOf(QUICK_TIMEOUTS, "10m"),
     reasons: textList({ nonEmpty: true }),
+    newAccountAge: oneOf(NEW_ACCOUNT_AGES, "week"),
   }),
   developer: object({ mode: bool(false) }),
   link: LINK,
