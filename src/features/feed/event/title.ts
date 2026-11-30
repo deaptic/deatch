@@ -21,6 +21,7 @@ const TITLES: Record<string, MessageKey> = {
   chat_cleared: "FEED_EVENT_CHAT_CLEARED_TITLE",
   moderation: "FEED_EVENT_MODERATION_TITLE",
   seventv_update: "FEED_EVENT_SEVENTV_TITLE",
+  bttv_update: "FEED_EVENT_BTTV_TITLE",
   channel_update: "FEED_EVENT_CHANNEL_UPDATE_TITLE",
   poll: "FEED_EVENT_POLL_TITLE",
   prediction: "FEED_EVENT_PREDICTION_TITLE",

@@ -29,6 +29,13 @@ export function channelResource<T>(
   return {
     get,
     show,
+    update: (channelId: string, change: (value: T) => T) => {
+      const p = cache.get(channelId);
+      if (!p) return;
+      const next = p.then(change);
+      next.catch(() => {});
+      cache.set(channelId, next);
+    },
     forget: (channelId: string) => cache.delete(channelId),
     clear: () => cache.clear(),
   };

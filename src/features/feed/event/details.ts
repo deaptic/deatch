@@ -102,6 +102,10 @@ const LOOKS: Record<string, Look> & { local: Look } = {
     color: GROUP_COLORS.channel,
     Icon: Sparkles,
   },
+  bttv_update: {
+    color: GROUP_COLORS.channel,
+    Icon: Sparkles,
+  },
   channel_update: {
     color: GROUP_COLORS.channel,
     Icon: PenLine,

@@ -40,6 +40,8 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             twitch::moderation::events::ModeratedChannelsChanged,
             emotes::events::EmoteSetUpdated,
             emotes::events::SevenTvReconnected,
+            emotes::events::BttvEmotesChanged,
+            emotes::events::BttvReconnected,
             link::events::LinkState,
             link::events::LinkDisconnected,
             link::events::LinkAnswer,
@@ -151,6 +153,8 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             emotes::commands::seventv_get_channel_emotes,
             emotes::commands::seventv_subscribe_emote_set,
             emotes::commands::seventv_unsubscribe_emote_set,
+            emotes::commands::bttv_join_channel,
+            emotes::commands::bttv_leave_channel,
             history::commands::get_recent_messages,
             link::commands::link_set_muted,
             link::commands::link_focus,
@@ -243,7 +247,12 @@ pub fn run() {
             let hosts = link::ipc::Hosts::default();
             link::ipc::start_server(app.handle().clone(), hosts.clone());
             app.manage(hosts);
-            app.manage(emotes::seventv_events::spawn(app.handle().clone()));
+            app.manage(platform::subscriptions::spawn::<
+                emotes::seventv_events::SevenTv,
+            >(app.handle().clone()));
+            app.manage(platform::subscriptions::spawn::<emotes::bttv_events::Bttv>(
+                app.handle().clone(),
+            ));
             app.manage(platform::db::Databases::open(SCHEMAS)?);
             feedlog::spawn_pruning(app.handle().clone());
             let page_origin = if cfg!(debug_assertions) {

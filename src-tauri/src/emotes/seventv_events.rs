@@ -1,160 +1,49 @@
-use std::collections::HashSet;
-use std::time::Duration;
-
-use futures_util::stream::SplitSink;
-use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
-use tokio::time::Instant;
-use tokio_tungstenite::tungstenite::{Error as WsError, Message};
 
 use super::dto::{EmoteEntry, StvEmote};
 use super::events::{EmoteSetUpdated, Rename, SevenTvReconnected};
 use crate::platform::emit::emit;
-use crate::platform::ws::{self, Socket};
+use crate::platform::subscriptions::Feed;
 use crate::twitch::client::ids::SevenTvEmoteSetId;
 
-const WS_URL: &str = "wss://events.7tv.io/v3";
 const EMOTE_SET_UPDATE: &str = "emote_set.update";
 const OP_DISPATCH: u8 = 0;
 const OP_SUBSCRIBE: u8 = 35;
 const OP_UNSUBSCRIBE: u8 = 36;
-const RECONNECT_DELAY: Duration = Duration::from_secs(5);
-const READ_TIMEOUT: Duration = Duration::from_secs(90);
 
-type Writer = SplitSink<Socket, Message>;
+pub struct SevenTv;
 
-#[derive(Debug)]
-pub enum SevenTvOp {
-    Subscribe(SevenTvEmoteSetId),
-    Unsubscribe(SevenTvEmoteSetId),
-}
+impl Feed for SevenTv {
+    type Topic = SevenTvEmoteSetId;
+    const NAME: &'static str = "7tv";
+    const URL: &'static str = "wss://events.7tv.io/v3";
 
-pub struct SevenTvEvents(UnboundedSender<SevenTvOp>);
-
-impl SevenTvEvents {
-    pub fn request(&self, op: SevenTvOp) -> crate::platform::error::Result<()> {
-        Ok(self.0.send(op)?)
+    fn join(topic: &SevenTvEmoteSetId) -> String {
+        request(OP_SUBSCRIBE, topic)
     }
-}
 
-pub fn spawn(app: tauri::AppHandle) -> SevenTvEvents {
-    let (tx, rx) = unbounded_channel();
-    tauri::async_runtime::spawn(run(app, rx));
-    SevenTvEvents(tx)
-}
-
-enum End {
-    Lost,
-    Stopped,
-}
-
-async fn run(app: tauri::AppHandle, mut rx: UnboundedReceiver<SevenTvOp>) {
-    let mut active = HashSet::new();
-    loop {
-        match ws::connect(WS_URL).await {
-            Ok(socket) => {
-                if let End::Stopped = serve(&app, socket, &mut rx, &mut active).await {
-                    return;
-                }
-            }
-            Err(e) => log::warn!("7tv connect failed: {e}"),
-        }
-        tokio::time::sleep(RECONNECT_DELAY).await;
+    fn leave(topic: &SevenTvEmoteSetId) -> String {
+        request(OP_UNSUBSCRIBE, topic)
     }
-}
 
-async fn serve(
-    app: &tauri::AppHandle,
-    socket: Socket,
-    rx: &mut UnboundedReceiver<SevenTvOp>,
-    active: &mut HashSet<SevenTvEmoteSetId>,
-) -> End {
-    log::info!("7tv connected, resubscribing {} emote sets", active.len());
-    let (mut write, mut read) = socket.split();
-    for id in active.iter() {
-        if send(&mut write, OP_SUBSCRIBE, id).await.is_err() {
-            return End::Lost;
+    fn receive(app: &tauri::AppHandle, text: &str) {
+        if let Some(update) = parse_update(text) {
+            emit(app, update);
         }
     }
-    if !active.is_empty() {
+
+    fn reconnected(app: &tauri::AppHandle) {
         emit(app, SevenTvReconnected);
     }
-    let silence = tokio::time::sleep(READ_TIMEOUT);
-    tokio::pin!(silence);
-    loop {
-        tokio::select! {
-            op = rx.recv() => match op {
-                Some(op) => {
-                    if apply(&mut write, active, op).await.is_err() {
-                        return End::Lost;
-                    }
-                }
-                None => return End::Stopped,
-            },
-            message = read.next() => {
-                silence.as_mut().reset(Instant::now() + READ_TIMEOUT);
-                match message {
-                    Some(Ok(Message::Text(text))) => {
-                        if let Some(update) = parse_update(&text) {
-                            emit(app, update);
-                        }
-                    }
-                    Some(Ok(Message::Close(frame))) => {
-                        log::info!("7tv closed by server: {frame:?}");
-                        return End::Lost;
-                    }
-                    Some(Ok(_)) => {}
-                    Some(Err(e)) => {
-                        log::warn!("7tv socket error: {e}");
-                        return End::Lost;
-                    }
-                    None => {
-                        log::info!("7tv socket ended");
-                        return End::Lost;
-                    }
-                }
-            }
-            () = &mut silence => {
-                log::warn!("7tv silent for {READ_TIMEOUT:?}, reconnecting");
-                return End::Lost;
-            }
-        }
-    }
 }
 
-async fn apply(
-    write: &mut Writer,
-    active: &mut HashSet<SevenTvEmoteSetId>,
-    op: SevenTvOp,
-) -> Result<(), WsError> {
-    match op {
-        SevenTvOp::Subscribe(id) => {
-            if active.insert(id.clone()) {
-                log::info!("7tv subscribe emote_set={id}");
-                send(write, OP_SUBSCRIBE, &id).await?;
-            }
-        }
-        SevenTvOp::Unsubscribe(id) => {
-            if active.remove(&id) {
-                log::info!("7tv unsubscribe emote_set={id}");
-                send(write, OP_UNSUBSCRIBE, &id).await?;
-            }
-        }
-    }
-    Ok(())
-}
-
-async fn send(write: &mut Writer, op: u8, set_id: &SevenTvEmoteSetId) -> Result<(), WsError> {
-    let request = json!({
+fn request(op: u8, set_id: &SevenTvEmoteSetId) -> String {
+    json!({
         "op": op,
         "d": { "type": EMOTE_SET_UPDATE, "condition": { "object_id": set_id } },
-    });
-    write
-        .send(Message::Text(request.to_string().into()))
-        .await
-        .inspect_err(|e| log::warn!("7tv send failed: {e}"))
+    })
+    .to_string()
 }
 
 #[derive(Deserialize)]

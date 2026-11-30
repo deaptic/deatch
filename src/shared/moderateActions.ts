@@ -61,6 +61,7 @@ export const CHAT_DISCONNECTED = "chat_disconnected";
 export const CHAT_CONNECT_FAILED = "chat_connect_failed";
 export const CHAT_CLEARED = "chat_cleared";
 export const SEVENTV_UPDATE = "seventv_update";
+export const BTTV_UPDATE = "bttv_update";
 
 export function moderateNoticeType(action: RawModerate["action"]): string {
   return `moderate_${action}`;

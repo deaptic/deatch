@@ -168,6 +168,8 @@ export const commands = {
 	seventvGetChannelEmotes: (params: BroadcasterParams) => __TAURI_INVOKE<ChannelResult>("seventv_get_channel_emotes", { params }),
 	seventvSubscribeEmoteSet: (params: EmoteSetParams) => __TAURI_INVOKE<null>("seventv_subscribe_emote_set", { params }),
 	seventvUnsubscribeEmoteSet: (params: EmoteSetParams) => __TAURI_INVOKE<null>("seventv_unsubscribe_emote_set", { params }),
+	bttvJoinChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_join_channel", { params }),
+	bttvLeaveChannel: (params: BroadcasterParams) => __TAURI_INVOKE<null>("bttv_leave_channel", { params }),
 	getRecentMessages: (params: GetRecentMessagesParams) => __TAURI_INVOKE<RecentHistory>("get_recent_messages", { params }),
 	linkSetMuted: (params: SetMutedParams) => __TAURI_INVOKE<null>("link_set_muted", { params }),
 	linkFocus: (params: LinkChannelParams) => __TAURI_INVOKE<null>("link_focus", { params }),
@@ -193,6 +195,8 @@ export const commands = {
 export const events = {
 	authFailed: makeEvent<AuthFailed>("auth-failed"),
 	authSucceeded: makeEvent<AuthSucceeded>("auth-succeeded"),
+	bttvEmotesChanged: makeEvent<BttvEmotesChanged>("bttv-emotes-changed"),
+	bttvReconnected: makeEvent<BttvReconnected>("bttv-reconnected"),
 	chatStatus: makeEvent<ChatStatus>("chat-status"),
 	emoteSetUpdated: makeEvent<EmoteSetUpdated>("emote-set-updated"),
 	eventSubConnection: makeEvent<EventSubConnection>("event-sub-connection"),
@@ -333,6 +337,15 @@ export type BroadcasterUserParams = {
 	broadcasterId: UserId,
 	userId: UserId,
 };
+
+export type BttvChange = { kind: "added"; emote: EmoteEntry } | { kind: "renamed"; url: string; name: string } | { kind: "removed"; url: string };
+
+export type BttvEmotesChanged = {
+	broadcasterId: UserId,
+	change: BttvChange,
+};
+
+export type BttvReconnected = null;
 
 export type Button = {
 	label: string,

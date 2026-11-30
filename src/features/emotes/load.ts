@@ -19,7 +19,7 @@ import {
   getGlobalEmotes,
   getUserEmotes,
 } from "../../platform/twitch/chat.ts";
-import { createEffect, createRoot } from "solid-js";
+import { createEffect, createRoot, createSignal } from "solid-js";
 import {
   bttvChannel,
   bttvGlobal,
@@ -57,6 +57,11 @@ import { type EmoteMap, emoteMap } from "./emoteMap.ts";
 import * as sevenTv from "./sevenTv.ts";
 import { dedupeById } from "./emoteSections.ts";
 import * as storage from "../../platform/storage.ts";
+import * as bttvChange from "./bttvChange.ts";
+import type { BttvEmotesChanged } from "../../shared/types/index.ts";
+import { providerEmotes } from "../preferences/index.ts";
+import { appendItem, feedEvent } from "../feed/index.ts";
+import { BTTV_UPDATE } from "../../shared/moderateActions.ts";
 
 const USER_EMOTES_TTL = 6 * 60 * 60 * 1000;
 const GLOBAL_EMOTES_TTL = 24 * 60 * 60 * 1000;
@@ -275,4 +280,34 @@ export function toggleFavorite(emote: FavoriteEmote) {
     : [...list, emote];
   setFavorites(next);
   storage.write(STORAGE_KEYS.emoteFavorites, next);
+}
+
+const [bttvChanges, setBttvChanges] = createSignal(0);
+
+export { bttvChanges };
+
+export function applyBttvChange({
+  broadcasterId,
+  change,
+}: BttvEmotesChanged): void {
+  bttv.update(broadcasterId, (emotes) => {
+    const line =
+      providerEmotes("betterTtv") && bttvChange.describe(emotes, change);
+    if (line) {
+      appendItem(broadcasterId, feedEvent(BTTV_UPDATE, line, Date.now()));
+    }
+    return bttvChange.apply(emotes, change);
+  });
+  showBttv();
+}
+
+export function refreshBttv(): void {
+  bttv.clear();
+  showBttv();
+}
+
+function showBttv(): void {
+  setBttvChanges((n) => n + 1);
+  const channel = selectedChannel();
+  if (channel) bttv.show(channel, setBttvChannel);
 }

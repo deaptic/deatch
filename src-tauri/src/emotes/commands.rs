@@ -1,8 +1,9 @@
 use super::dto::{ChannelResult, EmoteEntry};
-use super::seventv_events::{SevenTvEvents, SevenTvOp};
 use super::{bttv, ffz, seventv};
 use super::{BroadcasterLoginParams, EmoteSetParams};
 use crate::platform::error::Result;
+use crate::platform::subscriptions::{Op, Subscriptions};
+use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
 use crate::twitch::client::params::BroadcasterParams;
 use tauri::State;
 
@@ -56,17 +57,35 @@ pub async fn seventv_get_channel_emotes(
 #[tauri::command]
 #[specta::specta]
 pub fn seventv_subscribe_emote_set(
-    state: State<SevenTvEvents>,
+    state: State<Subscriptions<SevenTvEmoteSetId>>,
     params: EmoteSetParams,
 ) -> Result<()> {
-    state.request(SevenTvOp::Subscribe(params.emote_set_id))
+    state.request(Op::Join(params.emote_set_id))
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn seventv_unsubscribe_emote_set(
-    state: State<SevenTvEvents>,
+    state: State<Subscriptions<SevenTvEmoteSetId>>,
     params: EmoteSetParams,
 ) -> Result<()> {
-    state.request(SevenTvOp::Unsubscribe(params.emote_set_id))
+    state.request(Op::Leave(params.emote_set_id))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn bttv_join_channel(
+    state: State<Subscriptions<UserId>>,
+    params: BroadcasterParams,
+) -> Result<()> {
+    state.request(Op::Join(params.broadcaster_id))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn bttv_leave_channel(
+    state: State<Subscriptions<UserId>>,
+    params: BroadcasterParams,
+) -> Result<()> {
+    state.request(Op::Leave(params.broadcaster_id))
 }

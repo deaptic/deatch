@@ -1,6 +1,8 @@
 export { start } from "./start.ts";
 export * as cheermotes from "./cheermotes.ts";
-export { changes as channelEmoteChanges } from "./sevenTv.ts";
+import { changes as sevenTvChanges } from "./sevenTv.ts";
+import { bttvChanges } from "./load.ts";
+export const channelEmoteChanges = () => sevenTvChanges() + bttvChanges();
 export {
   emoteMapFor,
   ensureGlobalLoaded,

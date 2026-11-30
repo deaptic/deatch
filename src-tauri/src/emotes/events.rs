@@ -1,5 +1,5 @@
 use super::dto::EmoteEntry;
-use crate::twitch::client::ids::SevenTvEmoteSetId;
+use crate::twitch::client::ids::{SevenTvEmoteSetId, UserId};
 use serde::Serialize;
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
@@ -19,3 +19,21 @@ pub struct Rename {
 
 #[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
 pub struct SevenTvReconnected;
+
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+#[serde(rename_all = "camelCase")]
+pub struct BttvEmotesChanged {
+    pub broadcaster_id: UserId,
+    pub change: BttvChange,
+}
+
+#[derive(Serialize, Clone, specta::Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum BttvChange {
+    Added { emote: EmoteEntry },
+    Renamed { url: String, name: String },
+    Removed { url: String },
+}
+
+#[derive(Serialize, Clone, specta::Type, tauri_specta::Event)]
+pub struct BttvReconnected;

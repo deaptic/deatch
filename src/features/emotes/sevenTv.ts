@@ -8,6 +8,7 @@ import * as emoteSetUpdate from "./setUpdate.ts";
 import { setSevenTvChannel } from "./store.ts";
 import { appendItem, feedEvent } from "../feed/index.ts";
 import { SEVENTV_UPDATE } from "../../shared/moderateActions.ts";
+import { providerEmotes } from "../preferences/index.ts";
 import type { EmoteEntry, EmoteSetUpdated } from "../../shared/types/index.ts";
 
 type Entry = { broadcasterId: string; setId: string; emotes: EmoteEntry[] };
@@ -109,6 +110,7 @@ function changed(entry: Entry): void {
 }
 
 function announce(broadcasterId: string, update: EmoteSetUpdated): void {
+  if (!providerEmotes("sevenTv")) return;
   const actor = emoteSetUpdate.actor(update);
   const timestamp = Date.now();
   for (const message of emoteSetUpdate.describe(update)) {

@@ -1,4 +1,5 @@
 mod bttv;
+pub mod bttv_events;
 pub mod commands;
 pub mod dto;
 pub mod events;

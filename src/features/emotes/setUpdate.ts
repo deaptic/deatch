@@ -17,14 +17,10 @@ export function apply(
 
 export function describe(update: EmoteSetUpdated): string[] {
   return [
-    ...update.added.map((e) =>
-      t("FEED_SEVENTV_EMOTE_ADDED_LINE", { emote: e.name }),
-    ),
-    ...update.removed.map((n) =>
-      t("FEED_SEVENTV_EMOTE_REMOVED_LINE", { emote: n }),
-    ),
+    ...update.added.map((e) => t("FEED_EMOTE_ADDED_LINE", { emote: e.name })),
+    ...update.removed.map((n) => t("FEED_EMOTE_REMOVED_LINE", { emote: n })),
     ...update.renamed.map((r) =>
-      t("FEED_SEVENTV_EMOTE_RENAMED_LINE", {
+      t("FEED_EMOTE_RENAMED_LINE", {
         from: r.from,
         to: r.to,
       }),

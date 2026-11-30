@@ -29,10 +29,14 @@ pub(super) struct BttvChannelResponse {
     pub(super) shared_emotes: Vec<BttvEmote>,
 }
 
+pub(super) fn bttv_url(id: &str) -> String {
+    format!("https://cdn.betterttv.net/emote/{id}/1x")
+}
+
 impl From<BttvEmote> for EmoteEntry {
     fn from(e: BttvEmote) -> Self {
         Self {
-            url: format!("https://cdn.betterttv.net/emote/{}/1x", e.id),
+            url: bttv_url(&e.id),
             name: e.code,
         }
     }
