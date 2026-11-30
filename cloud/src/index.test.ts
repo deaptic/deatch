@@ -30,6 +30,7 @@ const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   NEW_ERROR_LIMIT: { limit: () => Promise.resolve({ success: newPosts }) },
   USAGE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   UPDATE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  ACCOUNT_ID: "account",
   USAGE: { writeDataPoint: written },
   STORE: store,
   TAG_ERROR: "777",
@@ -184,4 +185,34 @@ test("updates are held back while paused and passed through otherwise", async ()
   expect(response.status).toBe(200);
   expect(await response.text()).toBe(latest);
   expect((await worker.fetch(ask(), env(false))).status).toBe(429);
+});
+
+test("the weekly run posts the summary to the stats channel", async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) => {
+      calls.push(url);
+      return Promise.resolve(
+        url.includes("analytics_engine")
+          ? Response.json({ data: [] })
+          : new Response(null, { status: 204 }),
+      );
+    }),
+  );
+  const waiting: Promise<unknown>[] = [];
+  worker.scheduled(
+    {},
+    {
+      ...env(),
+      ANALYTICS_TOKEN: "token",
+      STATS_WEBHOOK: "https://discord.test/stats",
+    },
+    { waitUntil: (promise) => waiting.push(promise) },
+  );
+  await Promise.all(waiting);
+  expect(calls.filter((url) => url.includes("analytics_engine")).length).toBe(
+    8,
+  );
+  expect(calls).toContain("https://discord.test/stats");
 });

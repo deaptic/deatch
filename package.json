@@ -16,7 +16,9 @@
     "cloud:webhook": "vp dlx wrangler@4 secret put DISCORD_WEBHOOK --config cloud/wrangler.toml",
     "cloud:store": "vp dlx wrangler@4 kv namespace create STORE --config cloud/wrangler.toml",
     "cloud:config": "vp dlx wrangler@4 kv key put config --binding STORE --remote --path cloud/config.json --config cloud/wrangler.toml",
-    "cloud:deploy": "vp dlx wrangler@4 deploy --config cloud/wrangler.toml"
+    "cloud:deploy": "vp dlx wrangler@4 deploy --config cloud/wrangler.toml",
+    "cloud:stats-token": "vp dlx wrangler@4 secret put ANALYTICS_TOKEN --config cloud/wrangler.toml",
+    "cloud:stats-webhook": "vp dlx wrangler@4 secret put STATS_WEBHOOK --config cloud/wrangler.toml"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.5",

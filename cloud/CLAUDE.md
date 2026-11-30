@@ -79,18 +79,15 @@ per value to the `deatch_usage` Analytics Engine dataset: `blob1` metric,
 `blob4` day, `blob5` app version, `blob6` Windows, `blob7` language, `blob8`
 Twitch status, `blob9` months since install.
 
-Read it with the SQL API and an API token with Account Analytics read access:
+Every Monday at 06:00 UTC the Worker posts a summary of the last 7 days to the
+Discord stats channel: daily users, streamers, stickiness, Twitch status,
+versions, crashes, feature use and the most changed settings. The queries live
+in `cloud/src/stats.ts`; the schedule is `[triggers]` in `wrangler.toml`.
 
-```powershell
-curl.exe https://api.cloudflare.com/client/v4/accounts/<account id>/analytics_engine/sql `
-  -H "Authorization: Bearer <token>" `
-  --data "<query>"
-```
+It needs two Worker secrets, set once:
 
-Useful queries:
+- `vp run cloud:stats-token`: an Account API token with only Account Analytics
+  Read.
+- `vp run cloud:stats-webhook`: the webhook URL of the stats text channel.
 
-- Daily users by Twitch status: `SELECT blob4 AS day, blob8 AS twitch, SUM(_sample_interval) AS users FROM deatch_usage WHERE blob1 = 'engagement.active_minutes' GROUP BY day, twitch ORDER BY day DESC`
-- Who streams: `SELECT blob4 AS day, SUM(_sample_interval * double1) AS streamers FROM deatch_usage WHERE blob1 = 'stream.went_live' GROUP BY day`
-- Stickiness: `SELECT blob4 AS day, SUM(_sample_interval * double1) / SUM(_sample_interval) AS avg_days_of_7 FROM deatch_usage WHERE blob1 = 'engagement.days_used_7d' GROUP BY day`
-- Feature use: `SELECT blob1 AS metric, SUM(_sample_interval) AS users, SUM(_sample_interval * double1) AS times FROM deatch_usage WHERE double1 > 0 AND blob2 = '' GROUP BY metric`
-- Changed defaults: `SELECT blob2 AS setting, blob3 AS value, SUM(_sample_interval) AS people FROM deatch_usage WHERE blob1 = 'settings.changed' GROUP BY setting, value ORDER BY people DESC`
+Without them the weekly run logs that it was skipped.

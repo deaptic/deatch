@@ -4,6 +4,9 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
 
+[triggers]
+crons = ["0 6 * * 1"]
+
 [[ratelimits]]
 name = "FEEDBACK_LIMIT"
 namespace_id = "1001"
@@ -34,6 +37,7 @@ binding = "STORE"
 id = "2cbb79b5f7bb4c08880c592b07222bc5"
 
 [vars]
+ACCOUNT_ID = "08308179c603d4d1703a236755f6c141"
 TAG_BUG = "1576940810778443776"
 TAG_FEATURE = "1576941212693434388"
 TAG_OTHER = "1576941230053400606"

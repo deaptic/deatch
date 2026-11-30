@@ -7,6 +7,14 @@ import {
 } from "./errors.ts";
 import { type DataPoint, dataPoints, parseUsage } from "./usage.ts";
 import { offered, updateRule } from "./update.ts";
+import {
+  queries,
+  report,
+  type Results,
+  type Row,
+  sinceDay,
+  statsMessage,
+} from "./stats.ts";
 import { UPDATE_BUCKET_HEADER } from "../../src/shared/update.ts";
 
 type RateLimit = {
@@ -31,6 +39,9 @@ export type Env = {
   USAGE: { writeDataPoint(point: DataPoint): void };
   USAGE_LIMIT: RateLimit;
   UPDATE_LIMIT: RateLimit;
+  ACCOUNT_ID: string;
+  ANALYTICS_TOKEN?: string;
+  STATS_WEBHOOK?: string;
   TAG_BUG?: string;
   TAG_FEATURE?: string;
   TAG_OTHER?: string;
@@ -47,6 +58,7 @@ const LATEST_RELEASE =
   "https://github.com/deaptic/deatch/releases/latest/download/latest.json";
 const RELEASE_CACHE_S = 300;
 const CONFIG_CACHE_MS = 60_000;
+const STATS_DAYS = 7;
 
 const status = (code: number) => new Response(null, { status: code });
 
@@ -193,6 +205,41 @@ async function config(env: Env): Promise<Response> {
   });
 }
 
+async function query(env: Env, token: string, sql: string): Promise<Row[]> {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${env.ACCOUNT_ID}/analytics_engine/sql`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: sql,
+  });
+  if (!response.ok) {
+    throw new Error(
+      `stats query failed: ${response.status} ${await response.text()}`,
+    );
+  }
+  return ((await response.json()) as { data: Row[] }).data;
+}
+
+async function postStats(env: Env, now: Date): Promise<void> {
+  if (!env.ANALYTICS_TOKEN || !env.STATS_WEBHOOK) {
+    console.error("stats skipped: ANALYTICS_TOKEN or STATS_WEBHOOK missing");
+    return;
+  }
+  const token = env.ANALYTICS_TOKEN;
+  const since = sinceDay(STATS_DAYS, now);
+  const entries = await Promise.all(
+    Object.entries(queries(since)).map(
+      async ([name, sql]) => [name, await query(env, token, sql)] as const,
+    ),
+  );
+  const text = report(
+    Object.fromEntries(entries) as Results,
+    STATS_DAYS,
+    since,
+  );
+  outcome(await postToDiscord(env.STATS_WEBHOOK, statsMessage(text)));
+}
+
 const POST_ROUTES: Record<string, (r: Request, e: Env) => Promise<Response>> = {
   "/v1/feedback": sendFeedback,
   "/v1/errors": sendError,
@@ -214,5 +261,12 @@ export default {
     if (!route) return status(404);
     if (request.method !== "POST") return status(405);
     return route(request, env);
+  },
+  scheduled(
+    _event: unknown,
+    env: Env,
+    ctx: { waitUntil(promise: Promise<unknown>): void },
+  ): void {
+    ctx.waitUntil(postStats(env, new Date()));
   },
 };
