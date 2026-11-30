@@ -25,9 +25,11 @@ export const listedBadge = (userId: string): ExternalBadge | undefined =>
   listed().get(userId);
 
 export function addListedBadges(badges: readonly ExternalBadge[]): void {
-  setListed(
-    (all) => new Map([...all, ...badges.map((b) => [b.userId, b] as const)]),
-  );
+  setListed((all) => {
+    const fresh = badges.filter((b) => all.get(b.userId)?.url !== b.url);
+    if (fresh.length === 0) return all;
+    return new Map([...all, ...fresh.map((b) => [b.userId, b] as const)]);
+  });
 }
 
 export const ffzListedBadges = (userId: string): ExternalBadge[] =>
@@ -36,13 +38,15 @@ export const ffzListedBadges = (userId: string): ExternalBadge[] =>
 export function addFfzListedBadges(badges: readonly ExternalBadge[]): void {
   setFfzListed((all) => {
     const next = new Map(all);
+    let changed = false;
     for (const badge of badges) {
       const own = next.get(badge.userId) ?? [];
       if (!own.some((b) => b.url === badge.url)) {
         next.set(badge.userId, [...own, badge]);
+        changed = true;
       }
     }
-    return next;
+    return changed ? next : all;
   });
 }
 
