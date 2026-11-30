@@ -40,11 +40,17 @@ The tag triggers `release.yml`, which runs the checks, builds with `tauri-action
 signs the updater artifacts with the `TAURI_SIGNING_PRIVATE_KEY*` secrets, and
 publishes a GitHub Release with the installers and `latest.json`.
 
-Installed copies check `latest.json` on boot, every six hours, and on window
+Installed copies ask the Worker's `/v1/update` for `latest.json` (falling back
+to GitHub), on boot, every six hours, and on window
 focus at most once an hour, then show an update banner. Clicking it saves
 pending data, installs, and relaunches. The `pubkey` in `tauri.conf.json` must match
 the signing secret; rotating one without the other breaks updates for every copy
 out there.
+
+To hold a release back, set `update` in `cloud/config.json` and run
+`vp run cloud:config`: `"paused": true` stops every copy from updating, and
+`"rollout": 10` offers it to about one in ten. No deploy or new release needed; it takes effect
+within a couple of minutes.
 
 ## Extension
 

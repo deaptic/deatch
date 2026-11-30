@@ -29,6 +29,7 @@ const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   ERROR_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   NEW_ERROR_LIMIT: { limit: () => Promise.resolve({ success: newPosts }) },
   USAGE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  UPDATE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   USAGE: { writeDataPoint: written },
   STORE: store,
   TAG_ERROR: "777",
@@ -168,19 +169,19 @@ test("a day summary becomes two rows, and odd ones are refused", async () => {
   expect(written).toHaveBeenCalledTimes(2);
 });
 
-test("usage pings are accepted even when usage storage is not set up", async () => {
-  const ping = JSON.stringify({
-    ping: { day: "2026-12-01" },
-    client: {
-      app_version: "0.6.0",
-      windows: "Windows 11",
-      language: "en-US",
-      twitch_status: "none",
-      months_since_install: 0,
-    },
-    metrics: { counter: { "chat.messages_sent": 1 } },
-  });
-  const { USAGE: _, ...withoutUsage } = env();
-  const sent = await worker.fetch(post(ping, "/v1/usage"), withoutUsage);
-  expect(sent.status).toBe(204);
+test("updates are held back while paused and passed through otherwise", async () => {
+  const latest = '{"version":"0.6.0"}';
+  const github = vi.fn(() => Promise.resolve(new Response(latest)));
+  vi.stubGlobal("fetch", github);
+  const ask = () =>
+    new Request("https://cloud.test/v1/update", {
+      headers: { "x-deatch-bucket": "5" },
+    });
+  const paused = memoryStore({ config: '{"update":{"paused":true}}' });
+  expect((await worker.fetch(ask(), env(true, paused))).status).toBe(204);
+  expect(github).not.toHaveBeenCalled();
+  const response = await worker.fetch(ask(), env());
+  expect(response.status).toBe(200);
+  expect(await response.text()).toBe(latest);
+  expect((await worker.fetch(ask(), env(false))).status).toBe(429);
 });

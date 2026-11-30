@@ -11,7 +11,9 @@ the Discord forum, and serves remote settings from KV (`/v1/config`).
   never pass text through to Discord without turning mentions off.
 - Pure logic (parsing, building messages) lives in its own file with tests;
   `index.ts` only routes and calls out.
-- The app's single base URL is `CLOUD_URL` in `src-tauri/src/platform/cloud.rs`.
+- The app's base URL is `CLOUD_URL` in `src-tauri/src/platform/cloud.rs`. The
+  updater endpoint in `src-tauri/tauri.conf.json` uses the same address; change
+  both.
 
 ## Deploy
 
@@ -29,6 +31,13 @@ The first deploy prints the Worker's address. Put it in `CLOUD_URL`.
 needed. `off` lists switches the app turns off (`sevenTv`, `betterTtv`,
 `frankerFaceZ`, `errorReports`, `usageStats`); `notice` is `{ "id", "en", "fi" }`, shown once
 on Home until dismissed. Give each new notice a new `id`.
+
+`update` is `{ "paused", "rollout" }`. The app's updater asks `/v1/update`
+first, sending its fixed random bucket (0–99) in `x-deatch-bucket`. The Worker
+answers 204 (no update) while paused or when the bucket is not below `rollout`,
+otherwise it passes GitHub's `latest.json` through. Installers still come from
+GitHub and are checked against the app's signing key. If the Worker fails, the
+updater falls back to GitHub directly.
 
 The KV store is created once with `vp run cloud:store`; its id goes in
 `wrangler.toml`.
@@ -62,17 +71,6 @@ ping is shaped like Mozilla Glean's:
     "labeled_string": { "settings.changed": { "feed.density": "comfortable" } }
   }
 }
-```
-
-Storage needs Analytics Engine enabled on the Cloudflare account. Until then
-the `USAGE` binding is left out of `wrangler.toml` and pings are accepted and
-dropped. To turn it on, enable Analytics Engine in the dashboard, add this to
-`wrangler.toml` and deploy:
-
-```toml
-[[analytics_engine_datasets]]
-binding = "USAGE"
-dataset = "deatch_usage"
 ```
 
 The Worker keeps only declared metrics of the declared type and writes one row

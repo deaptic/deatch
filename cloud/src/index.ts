@@ -6,6 +6,8 @@ import {
   repeatLine,
 } from "./errors.ts";
 import { type DataPoint, dataPoints, parseUsage } from "./usage.ts";
+import { offered, updateRule } from "./update.ts";
+import { UPDATE_BUCKET_HEADER } from "../../src/shared/update.ts";
 
 type RateLimit = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -26,8 +28,9 @@ export type Env = {
   ERROR_LIMIT: RateLimit;
   NEW_ERROR_LIMIT: RateLimit;
   STORE: Store;
-  USAGE?: { writeDataPoint(point: DataPoint): void };
+  USAGE: { writeDataPoint(point: DataPoint): void };
   USAGE_LIMIT: RateLimit;
+  UPDATE_LIMIT: RateLimit;
   TAG_BUG?: string;
   TAG_FEATURE?: string;
   TAG_OTHER?: string;
@@ -40,6 +43,10 @@ const REPEAT_TTL_S = 60 * 60;
 const CONFIG_KEY = "config";
 const DAILY_NEW_POSTS = 100;
 const DAY_TTL_S = 2 * 24 * 60 * 60;
+const LATEST_RELEASE =
+  "https://github.com/deaptic/deatch/releases/latest/download/latest.json";
+const RELEASE_CACHE_S = 300;
+const CONFIG_CACHE_MS = 60_000;
 
 const status = (code: number) => new Response(null, { status: code });
 
@@ -145,13 +152,40 @@ async function sendUsage(request: Request, env: Env): Promise<Response> {
   if (body instanceof Response) return body;
   const usage = parseUsage(body);
   if (!usage) return status(400);
-  for (const point of dataPoints(usage)) env.USAGE?.writeDataPoint(point);
+  for (const point of dataPoints(usage)) env.USAGE.writeDataPoint(point);
   return status(204);
 }
 
+const configCache = new WeakMap<Store, { at: number; text: string }>();
+
+async function storedConfig(store: Store): Promise<string> {
+  const cached = configCache.get(store);
+  if (cached && Date.now() - cached.at < CONFIG_CACHE_MS) return cached.text;
+  const text = (await store.get(CONFIG_KEY)) ?? "{}";
+  configCache.set(store, { at: Date.now(), text });
+  return text;
+}
+
+async function latestRelease(request: Request, env: Env): Promise<Response> {
+  if (!(await allowed(env.UPDATE_LIMIT, request))) return status(429);
+  const rule = updateRule(parseJson(await storedConfig(env.STORE)));
+  if (!offered(rule, request.headers.get(UPDATE_BUCKET_HEADER))) {
+    return status(204);
+  }
+  const latest = await fetch(LATEST_RELEASE, {
+    cf: { cacheTtl: RELEASE_CACHE_S, cacheEverything: true },
+  } as RequestInit);
+  if (!latest.ok) return status(502);
+  return new Response(latest.body, {
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    },
+  });
+}
+
 async function config(env: Env): Promise<Response> {
-  const stored = await env.STORE.get(CONFIG_KEY);
-  return new Response(stored ?? "{}", {
+  return new Response(await storedConfig(env.STORE), {
     headers: {
       "content-type": "application/json",
       "cache-control": "max-age=300",
@@ -170,6 +204,11 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === "/v1/config") {
       return request.method === "GET" ? config(env) : status(405);
+    }
+    if (pathname === "/v1/update") {
+      return request.method === "GET"
+        ? latestRelease(request, env)
+        : status(405);
     }
     const route = POST_ROUTES[pathname];
     if (!route) return status(404);

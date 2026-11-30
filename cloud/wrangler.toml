@@ -24,6 +24,11 @@ name = "USAGE_LIMIT"
 namespace_id = "1004"
 simple = { limit = 5, period = 60 }
 
+[[ratelimits]]
+name = "UPDATE_LIMIT"
+namespace_id = "1005"
+simple = { limit = 10, period = 60 }
+
 [[kv_namespaces]]
 binding = "STORE"
 id = "2cbb79b5f7bb4c08880c592b07222bc5"
@@ -33,3 +38,7 @@ TAG_BUG = "1576940810778443776"
 TAG_FEATURE = "1576941212693434388"
 TAG_OTHER = "1576941230053400606"
 TAG_ERROR = "1577002426169299094"
+
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "deatch_usage"

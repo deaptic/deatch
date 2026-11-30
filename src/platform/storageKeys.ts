@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   usageMilestones: "app:usage_milestones",
   usageSettingsOn: "app:usage_settings_on",
   usageRunning: "app:usage_running",
+  updateBucket: "app:update_bucket",
 } as const;
 
 const USER_EMOTES_PREFIX = "cache:user_emotes:";

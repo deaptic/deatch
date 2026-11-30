@@ -40,6 +40,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
+        "https://deatch.deaptic.workers.dev/v1/update",
         "https://github.com/deaptic/deatch/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVGMkVDQzhFOTQzRjZEM0QKUldROWJUK1Vqc3d1WDBUUUZwOHVvbUNOc2thaDRraFgzbkZWVlB0KzV2ZnhQUnZObCtLcUNrc2cK"
