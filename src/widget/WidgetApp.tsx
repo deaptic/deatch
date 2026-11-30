@@ -8,11 +8,13 @@ import { rememberBttvUser } from "../features/cosmetics/index.ts";
 import { addListedBadges } from "../features/badges/index.ts";
 import {
   setAppearanceTheme,
-  setProviderSetting,
+  providerSettings,
+  setProviderSettings,
   setFeedUserOverrideNameColor,
 } from "../features/preferences/index.ts";
 import {
   ChatWidget,
+  rememberSevenTvUser,
   type Frame,
   sampleMessages,
   sampleUsers,
@@ -34,7 +36,7 @@ const NO_ASSETS: Assets = {
   cheermotes: {},
   badges: {},
   me: null,
-  bttvEmotes: true,
+  providers: providerSettings(),
 };
 
 export default function WidgetApp(props: {
@@ -57,20 +59,19 @@ export default function WidgetApp(props: {
       case "style":
         return setStyle(frame);
       case "assets":
-        setProviderSetting("betterTtv", "emotes", frame.bttvEmotes);
+        setProviderSettings(frame.providers);
         return setAssets(frame);
       case "entries":
         if (props.preview) return;
         users.set(frame.users);
         for (const bttvUser of frame.bttv.users) rememberBttvUser(bttvUser);
         addListedBadges(frame.bttv.badges);
+        for (const user of frame.sevenTv) rememberSevenTvUser(user);
         return showRows(toRows(frame.entries));
     }
   }
 
   onMount(() => {
-    setProviderSetting("betterTtv", "badges", true);
-    setProviderSetting("betterTtv", "nameEffects", true);
     const stopClock = clock.start();
     const disconnect = connect(props.socketUrl, {
       frame: apply,

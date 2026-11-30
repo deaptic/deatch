@@ -2,7 +2,6 @@ import { expect, test } from "vite-plus/test";
 import type { FeedEntry, FeedEvent, FeedMessage } from "../feed/index.ts";
 import {
   arrange,
-  bttvForWidget,
   chatterIds,
   isExpired,
   streamEntries,
@@ -184,23 +183,4 @@ test("a row leaves at once when it was never measured", () => {
   );
   expect(keysOf(rows)).toEqual(["b"]);
   expect(leaving.size).toBe(0);
-});
-
-test("the widget only gets the BTTV extras that are turned on", () => {
-  const user = {
-    userId: "7",
-    emotes: [{ name: "MyPog", url: "u", overlay: false }],
-    badgeUrl: "pro.svg",
-    nameEffect: "glow",
-    nameFont: "comic",
-  };
-  expect(
-    bttvForWidget(user, { emotes: true, badges: false, nameEffects: false }),
-  ).toStrictEqual({
-    userId: "7",
-    emotes: user.emotes,
-    badgeUrl: null,
-    nameEffect: null,
-    nameFont: null,
-  });
 });

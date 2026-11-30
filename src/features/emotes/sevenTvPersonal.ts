@@ -12,3 +12,7 @@ export function applyUpdate(update: EmoteSetUpdated): void {
   const next = emoteSetUpdate.apply(sets[update.id] ?? [], update);
   setSets(update.id, reconcile(next));
 }
+
+export function setPersonalSet(setId: string, emotes: EmoteEntry[]): void {
+  setSets(setId, reconcile(emotes));
+}

@@ -58,3 +58,4 @@ export * from "./liveOrder.ts";
 export * from "./promos.ts";
 export { MAX_NICKNAME_LENGTH, MAX_NOTE_LENGTH } from "./schema/index.ts";
 export { load, start } from "./start.ts";
+export type { ProvidersPreferences } from "./schema/providers.ts";

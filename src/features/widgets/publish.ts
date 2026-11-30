@@ -5,22 +5,22 @@ import {
   channelEmoteChanges,
   cheermotes,
   emoteMapFor,
+  sevenTvPersonalEmotes,
 } from "../emotes/index.ts";
 import { badgeMapFor, listedBadge } from "../badges/index.ts";
-import { bttvUser } from "../cosmetics/index.ts";
+import { bttvUser, sevenTvBadge, sevenTvPaint } from "../cosmetics/index.ts";
 import { type FeedEntry, feeds } from "../feed/index.ts";
 import { isBlocked } from "../blocks/index.ts";
-import { providerSetting, savedWidgets } from "../preferences/index.ts";
+import {
+  providerSetting,
+  providerSettings,
+  savedWidgets,
+} from "../preferences/index.ts";
 import { EXTERNAL_PROVIDERS } from "../../shared/externalProviders.ts";
 import { knownUser, user, users } from "../users/index.ts";
 import type { User } from "../../shared/types/index.ts";
 import type { Frame } from "./frames.ts";
-import {
-  type BttvShown,
-  bttvForWidget,
-  chatterIds,
-  streamEntries,
-} from "./model.ts";
+import { type SevenTvWidgetUser, chatterIds, streamEntries } from "./model.ts";
 
 const FLUSH_MS = 100;
 
@@ -33,19 +33,19 @@ function pictured(ids: string[]): User[] {
 }
 
 function bttvExtras(ids: string[]) {
-  const shown: BttvShown = {
-    emotes: providerSetting("betterTtv", "emotes"),
-    badges: providerSetting("betterTtv", "badges"),
-    nameEffects: providerSetting("betterTtv", "nameEffects"),
-  };
   return {
-    users: ids.flatMap((id) => {
-      const found = bttvUser(id);
-      return found ? [bttvForWidget(found, shown)] : [];
-    }),
-    badges: shown.badges ? ids.flatMap((id) => listedBadge(id) ?? []) : [],
+    users: ids.flatMap((id) => bttvUser(id) ?? []),
+    badges: ids.flatMap((id) => listedBadge(id) ?? []),
   };
 }
+
+const sevenTvExtras = (ids: string[]): SevenTvWidgetUser[] =>
+  ids.map((userId) => ({
+    userId,
+    badge: sevenTvBadge(userId) ?? null,
+    paint: sevenTvPaint(userId) ?? null,
+    emotes: sevenTvPersonalEmotes(userId),
+  }));
 
 export function start(): () => void {
   const pending = new Map<string, PublishParams>();
@@ -115,7 +115,7 @@ export function start(): () => void {
         cheermotes: own ? cheermotes.forChannel(own) : {},
         badges: ownBadges() ?? {},
         me: me(),
-        bttvEmotes: providerSetting("betterTtv", "emotes"),
+        providers: providerSettings(),
       }));
     });
     createEffect(() => {
@@ -129,6 +129,7 @@ export function start(): () => void {
           entries: shown,
           users: w.style.showAvatars ? pictured(ids) : [],
           bttv: bttvExtras(ids),
+          sevenTv: sevenTvExtras(ids),
         });
       }
     });
