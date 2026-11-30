@@ -62,6 +62,8 @@ commits.
 - Then one line per change a user would not see but that changes how the app
   behaves, like retries or limits, in the same plain words.
 - Then, only if needed, one line on why, or what was removed.
+- If the change answers feedback someone sent, end the body with "From
+  feedback." so the release notes can credit it.
 - No file lists, no code walkthrough, no line-by-line retelling of the diff.
 
 ## Never

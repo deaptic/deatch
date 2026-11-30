@@ -9,6 +9,7 @@ import SectionTitle from "../../kit/SectionTitle.tsx";
 import Text from "../../kit/Text.tsx";
 import { loadChangelog } from "./load.ts";
 import Notes from "./Notes.tsx";
+import { feedback } from "../feedback/index.ts";
 
 const PAGE_SIZE = 5;
 
@@ -32,7 +33,10 @@ export default function Changelog() {
     <Page>
       <div class="flex items-center gap-3 pb-2">
         <SectionTitle>{t("CHANGELOG_TITLE")}</SectionTitle>
-        <span class="ml-auto">
+        <span class="ml-auto flex gap-2">
+          <Button variant="ghost" size="sm" onClick={() => feedback.open()}>
+            {t("FEEDBACK_TITLE")}
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => open(RELEASES_URL)}>
             {t("CHANGELOG_GITHUB_LABEL")}
           </Button>

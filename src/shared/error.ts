@@ -11,6 +11,8 @@ const MESSAGES: Record<GenericKind, MessageKey> = {
   discord: "ERROR_DISCORD_ERROR",
   io: "ERROR_IO_ERROR",
   invalid: "ERROR_INVALID_RESPONSE_ERROR",
+  rateLimited: "ERROR_RATE_LIMITED_ERROR",
+  unavailable: "ERROR_UNAVAILABLE_ERROR",
 };
 
 export function isAppError(e: unknown): e is AppError {

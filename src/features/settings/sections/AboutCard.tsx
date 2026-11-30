@@ -5,6 +5,7 @@ import FormRow from "../../../kit/FormRow.tsx";
 import Button from "../../../kit/Button.tsx";
 import { updates } from "../../updater/index.ts";
 import { about } from "../../about/index.ts";
+import { feedback } from "../../feedback/index.ts";
 
 export default function AboutCard() {
   const version = about.version;
@@ -70,6 +71,14 @@ export default function AboutCard() {
         description={version() ? status() : undefined}
       >
         {action()}
+      </FormRow>
+      <FormRow
+        label={t("SETTINGS_SYSTEM_FEEDBACK_LABEL")}
+        description={t("SETTINGS_SYSTEM_FEEDBACK_DESCRIPTION")}
+      >
+        <Button variant="neutral" onClick={() => feedback.open()}>
+          {t("FEEDBACK_TITLE")}
+        </Button>
       </FormRow>
     </Card>
   );

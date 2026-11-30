@@ -1,0 +1,15 @@
+name = "deatch"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[[ratelimits]]
+name = "FEEDBACK_LIMIT"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
+[vars]
+TAG_BUG = "1576940810778443776"
+TAG_FEATURE = "1576941212693434388"
+TAG_OTHER = "1576941230053400606"

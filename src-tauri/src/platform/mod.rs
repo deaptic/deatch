@@ -1,5 +1,6 @@
 pub mod blocking;
 pub mod clock;
+pub mod cloud;
 pub mod db;
 pub mod emit;
 pub mod error;

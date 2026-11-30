@@ -18,6 +18,7 @@ export const commands = {
 	discordConnect: () => __TAURI_INVOKE<null>("discord_connect"),
 	discordDisconnect: () => __TAURI_INVOKE<null>("discord_disconnect"),
 	discordSetActivity: (params: SetActivityParams) => __TAURI_INVOKE<null>("discord_set_activity", { params }),
+	sendFeedback: (params: SendFeedbackParams) => __TAURI_INVOKE<null>("send_feedback", { params }),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
 	cancelLogin: () => __TAURI_INVOKE<null>("cancel_login"),
 	restoreSession: () => __TAURI_INVOKE<{
@@ -578,7 +579,7 @@ export type EndPredictionParams = {
 
 export type Error = { kind: "notAuthenticated" } | { kind: "helix"; message: string } | { kind: "http"; message: string } | { kind: "auth"; message: string } | { kind: "missingScope"; message: {
 	scope: string,
-} } | { kind: "discord"; message: string } | { kind: "io"; message: string } | { kind: "invalid"; message: string };
+} } | { kind: "discord"; message: string } | { kind: "io"; message: string } | { kind: "invalid"; message: string } | { kind: "rateLimited" } | { kind: "unavailable"; message: string };
 
 export type EventKind = "channel.chat.message" | "channel.chat.notification" | "channel.chat.message_delete" | "channel.chat.clear" | "channel.chat.clear_user_messages" | "channel.chat.user_message_hold" | "channel.chat.user_message_update" | "channel.chat_settings.update" | "channel.shared_chat.begin" | "channel.shared_chat.update" | "channel.shared_chat.end" | "channel.shoutout.create" | "channel.shoutout.receive" | "channel.follow" | "channel.moderate" | "channel.unban_request.create" | "channel.unban_request.resolve" | "channel.warning.acknowledge" | "channel.suspicious_user.message" | "channel.suspicious_user.update" | "channel.shield_mode.begin" | "channel.shield_mode.end" | "automod.message.hold" | "automod.message.update" | "channel.channel_points_custom_reward_redemption.add" | "channel.channel_points_automatic_reward_redemption.add" | "channel.update" | "channel.hype_train.begin" | "channel.hype_train.progress" | "channel.hype_train.end" | "channel.poll.begin" | "channel.poll.progress" | "channel.poll.end" | "channel.prediction.begin" | "channel.prediction.progress" | "channel.prediction.lock" | "channel.prediction.end" | "channel.goal.begin" | "channel.goal.progress" | "channel.goal.end" | "channel.ad_break.begin" | "channel.bits.use" | "channel.charity_campaign.start" | "channel.charity_campaign.progress" | "channel.charity_campaign.stop" | "stream.online" | "stream.offline" | "user.whisper.message";
 
@@ -599,6 +600,13 @@ export type EventSubStats = {
 	waiting: number,
 	capped: number,
 	rejected: number,
+};
+
+export type FeedbackKind = "bug" | "feature" | "other";
+
+export type FeedbackSender = {
+	id: UserId,
+	login: string,
 };
 
 export type FeedlogHit = {
@@ -1053,6 +1061,14 @@ export type SendChatMessageParams = {
 	message: string,
 	replyParentMessageId?: MessageId | null,
 	pin?: boolean,
+};
+
+export type SendFeedbackParams = {
+	kind: FeedbackKind,
+	message: string,
+	language: string,
+	page?: string | null,
+	sender?: FeedbackSender | null,
 };
 
 export type SendMessageResult = {

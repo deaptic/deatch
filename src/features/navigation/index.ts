@@ -38,3 +38,4 @@ export {
   type SettingsSection,
   settingsSection,
 } from "./store.ts";
+export type { Page } from "./model.ts";

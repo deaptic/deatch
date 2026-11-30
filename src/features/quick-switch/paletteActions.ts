@@ -4,6 +4,7 @@ import {
   ChartColumn,
   Compass,
   House,
+  MessageSquare,
   Eraser,
   Inbox,
   Pencil,
@@ -35,6 +36,7 @@ import {
 import { showsControls } from "../permissions/index.ts";
 import { CHAT_MODES, isOn, presetLabel } from "../chat-modes/index.ts";
 import { SETTING_SWITCHES } from "./settingSwitches.ts";
+import { feedback } from "../feedback/index.ts";
 
 export type PaletteAction = {
   id: string;
@@ -63,6 +65,12 @@ function appActions(): PaletteAction[] {
       label: t("QUICK_SWITCH_OPEN_INBOX_LABEL"),
       icon: Inbox,
       run: showInbox,
+    },
+    {
+      id: "feedback",
+      label: t("FEEDBACK_TITLE"),
+      icon: MessageSquare,
+      run: () => feedback.open(),
     },
   ];
 }

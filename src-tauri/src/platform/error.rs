@@ -26,6 +26,10 @@ pub enum Error {
     Io(String),
     #[error("{0}")]
     Invalid(String),
+    #[error("rate limited")]
+    RateLimited,
+    #[error("{0}")]
+    Unavailable(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

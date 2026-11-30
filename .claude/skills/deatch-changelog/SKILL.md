@@ -53,6 +53,9 @@ GitHub Release text and an entry on the app's "What's new" page; its summary and
   `Improved`. They're what users see in the app, so each must make sense alone.
 - Fixes users would have hit get their own line; leave the rest out, with no
   catch-all line like "Many smaller fixes".
+- Commits whose body ends with "From feedback." came from users. End those
+  lines with "(thanks for the feedback)", so people see their reports lead
+  somewhere.
 - Plain text only: no bold, code marks or links. The app shows lines as written.
 - No line over about 20 words. One sentence per line, two at most.
 - A release with only invisible changes still gets a section: just the summary.

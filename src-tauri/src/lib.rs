@@ -1,6 +1,7 @@
 mod diagnostics;
 mod discord;
 mod emotes;
+mod feedback;
 mod feedlog;
 mod graphics;
 mod history;
@@ -57,6 +58,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             discord::commands::discord_connect,
             discord::commands::discord_disconnect,
             discord::commands::discord_set_activity,
+            feedback::commands::send_feedback,
             twitch::auth::commands::get_device_code,
             twitch::auth::commands::cancel_login,
             twitch::auth::commands::restore_session,

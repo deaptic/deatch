@@ -11,7 +11,10 @@
     "dev:extension": "node scripts/build-extension.ts --watch",
     "pack:extension": "node scripts/pack-extension.ts",
     "check:tauri": "node scripts/check-tauri.ts",
-    "locale": "node scripts/locale.ts"
+    "locale": "node scripts/locale.ts",
+    "cloud:login": "vp dlx wrangler@4 login",
+    "cloud:webhook": "vp dlx wrangler@4 secret put DISCORD_WEBHOOK --config cloud/wrangler.toml",
+    "cloud:deploy": "vp dlx wrangler@4 deploy --config cloud/wrangler.toml"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.5",

@@ -35,20 +35,20 @@ Name a key for where the text appears and what it is, never for its wording:
 - `WHAT` — the specific thing, short.
 - `KIND` — ends every key:
 
-| Suffix | Is |
-|---|---|
-| `_LABEL` | button, menu item, field, toggle, tab |
-| `_TITLE` | heading of a page, card, dialog |
-| `_DESCRIPTION` | helper text under a label |
-| `_PLACEHOLDER` | text in an empty input |
-| `_HINT` | short inline hint |
-| `_EMPTY` | empty-state text |
-| `_STATUS` | state word or phrase |
-| `_TOAST` | pop-up confirmation |
-| `_ERROR` | error message |
-| `_LINE` | sentence in a feed, log or activity stream |
-| `_REPLY` | text the app posts on the user's behalf (bots, auto-replies) |
-| `_VALUE` | fragment inserted into other text (units, plural nouns) |
+| Suffix         | Is                                                           |
+| -------------- | ------------------------------------------------------------ |
+| `_LABEL`       | button, menu item, field, toggle, tab                        |
+| `_TITLE`       | heading of a page, card, dialog                              |
+| `_DESCRIPTION` | helper text under a label                                    |
+| `_PLACEHOLDER` | text in an empty input                                       |
+| `_HINT`        | short inline hint                                            |
+| `_EMPTY`       | empty-state text                                             |
+| `_STATUS`      | state word or phrase                                         |
+| `_TOAST`       | pop-up confirmation                                          |
+| `_ERROR`       | error message                                                |
+| `_LINE`        | sentence in a feed, log or activity stream                   |
+| `_REPLY`       | text the app posts on the user's behalf (bots, auto-replies) |
+| `_VALUE`       | fragment inserted into other text (units, plural nouns)      |
 
 A new key goes into every locale file in the same change. Delete keys nothing
 uses. Same concept in two places may keep two keys (they can diverge in
