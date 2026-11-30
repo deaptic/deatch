@@ -10,8 +10,14 @@ type HostEvents = {
   onConnect: () => void;
 };
 
+export function appConnected(message: unknown): boolean | null {
+  const { type, connected } = asRecord(message);
+  return type === "app" ? connected === true : null;
+}
+
 export function createHost({ onMessage, onConnect }: HostEvents) {
   let port: chrome.runtime.Port | null = null;
+  let appUp = false;
   let delay = RECONNECT_MIN_MS;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -35,11 +41,14 @@ export function createHost({ onMessage, onConnect }: HostEvents) {
         chrome.runtime.lastError?.message ?? dig(closed, "error", "message"),
       );
       port = null;
+      appUp = false;
       scheduleReconnect();
     });
     port.onMessage.addListener((message: unknown) => {
       delay = RECONNECT_MIN_MS;
-      onMessage(message);
+      const app = appConnected(message);
+      appUp = app ?? true;
+      if (app === null) onMessage(message);
     });
     onConnect();
   }
@@ -55,5 +64,9 @@ export function createHost({ onMessage, onConnect }: HostEvents) {
     }
   }
 
-  return { start: connect, post, isConnected: () => port !== null };
+  return {
+    start: connect,
+    post,
+    isConnected: () => port !== null && appUp,
+  };
 }

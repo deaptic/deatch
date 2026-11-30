@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { snapshot } from "./snapshot.ts";
+import { pointsOf, snapshot } from "./snapshot.ts";
 
 const reward = (extra: object) => ({
   id: "reward1",
@@ -85,4 +85,15 @@ test("a channel without channel points still reports its drop", () => {
     drop,
     earnedAt: {},
   });
+});
+
+test("points only count for the channel the page is on", () => {
+  const points = {
+    channelID: "1",
+    channelLogin: "Broadcaster1",
+  } as Parameters<typeof pointsOf>[0];
+  expect(pointsOf(points, "broadcaster1")).toBe(points);
+  expect(pointsOf(points, "someone")).toBeNull();
+  expect(pointsOf(points, null)).toBeNull();
+  expect(pointsOf(null, "broadcaster1")).toBeNull();
 });

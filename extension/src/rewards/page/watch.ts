@@ -23,7 +23,7 @@ import { createProgress, readProgressEvent } from "./progress.ts";
 import { createPubsub } from "./pubsub.ts";
 import { fiberRoot, type FiberRoot } from "../../shared/react.ts";
 import { redeem } from "./redeem.ts";
-import { snapshot } from "./snapshot.ts";
+import { pointsOf, snapshot } from "./snapshot.ts";
 import type { TwitchPoints } from "./twitch.ts";
 
 const WATCHED: PageKey[] = ["channel", "autoClaim", "autoDrops"];
@@ -62,6 +62,9 @@ export function startRewardsPage(life: Life) {
     report(null);
   }
 
+  const pointsHere = (root: FiberRoot) =>
+    pointsOf(finder.points(root), readPage("channel"));
+
   function updatePoints(root: FiberRoot) {
     const channel = readPage("channel");
     if (channel !== lastChannel) {
@@ -71,14 +74,14 @@ export function startRewardsPage(life: Life) {
     }
     if (!channel) return forgetPoints();
     const missing =
-      !finder.points(root) ||
+      !pointsHere(root) ||
       !finder.button() ||
       !finder.client() ||
       finder.subscribed(root) === null;
     if (missing) finder.rescan(root);
     const button = finder.button();
     const claimable = button !== null && hasOffer(button);
-    const points = finder.points(root);
+    const points = pointsHere(root);
     const subscribed = finder.subscribed(root);
     const changed =
       stale ||
@@ -112,10 +115,8 @@ export function startRewardsPage(life: Life) {
     followedLogin = login;
     watchedChannelID = null;
     if (!login) return;
-    const points = finder.points(root);
-    if (points?.channelLogin.toLowerCase() === login) {
-      return watchDrops(points.channelID);
-    }
+    const points = pointsHere(root);
+    if (points) return watchDrops(points.channelID);
     void channelIds.idOf(login).then((id) => {
       if (id && followedLogin === login) watchDrops(id);
     });
@@ -141,7 +142,7 @@ export function startRewardsPage(life: Life) {
     redeeming = true;
     try {
       const root = fiberRoot();
-      answer(await redeem(finder.client(), root && finder.points(root), ask));
+      answer(await redeem(finder.client(), root && pointsHere(root), ask));
     } catch (error) {
       log.error("redeem failed", error);
       answer("FAILED");

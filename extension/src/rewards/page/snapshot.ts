@@ -6,6 +6,14 @@ import type {
 } from "../types.ts";
 import type { TwitchPoints, TwitchReward } from "./twitch.ts";
 
+export const pointsOf = (
+  points: TwitchPoints | null | undefined,
+  channel: string | null,
+): TwitchPoints | null =>
+  points && channel && points.channelLogin.toLowerCase() === channel
+    ? points
+    : null;
+
 function statusOf(reward: TwitchReward): RewardStatus {
   if (reward.isPaused === true) return "paused";
   if (reward.isInStock === false) return "sold_out";

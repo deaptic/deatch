@@ -40,7 +40,7 @@ export function channelFromUrl(url: string): string | null {
   } catch {
     return null;
   }
-  if (!/^(www\.|m\.)?twitch\.tv$/.test(parsed.hostname)) return null;
+  if (!/^(www\.)?twitch\.tv$/.test(parsed.hostname)) return null;
   return channelFromPath(parsed.pathname);
 }
 

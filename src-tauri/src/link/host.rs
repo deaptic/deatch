@@ -115,6 +115,9 @@ fn forward_to_gui(rx: mpsc::Receiver<Event>, tx: mpsc::Sender<Event>) {
     }
 }
 
+const APP_UP: &str = r#"{"type":"app","connected":true}"#;
+const APP_DOWN: &str = r#"{"type":"app","connected":false}"#;
+
 fn connect_to_gui(id: u64, rx: &mpsc::Receiver<Event>, tx: mpsc::Sender<Event>) -> Stream {
     let mut reported = false;
     let stream = loop {
@@ -136,13 +139,18 @@ fn connect_to_gui(id: u64, rx: &mpsc::Receiver<Event>, tx: mpsc::Sender<Event>) 
             std::thread::spawn(move || {
                 pump_to_browser(reader);
                 log("sink closed");
+                if let Err(e) = write_to_browser(APP_DOWN) {
+                    log(format_args!("message to browser failed: {e}"));
+                }
                 let _ = tx.send(Event::GuiClosed(id));
             });
         }
         Err(e) => log(format_args!("try_clone failed: {e}")),
     }
-    if let Err(e) = write_to_browser(r#"{"type":"get_state"}"#) {
-        log(format_args!("get_state nudge failed: {e}"));
+    for message in [APP_UP, r#"{"type":"get_state"}"#] {
+        if let Err(e) = write_to_browser(message) {
+            log(format_args!("message to browser failed: {e}"));
+        }
     }
     stream
 }

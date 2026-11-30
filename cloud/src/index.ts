@@ -28,6 +28,8 @@ async function sendFeedback(request: Request, env: Env): Promise<Response> {
   const caller = request.headers.get("CF-Connecting-IP") ?? "unknown";
   const { success } = await env.FEEDBACK_LIMIT.limit({ key: caller });
   if (!success) return status(429);
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY) return status(413);
   const raw = await request.text();
   if (raw.length > MAX_BODY) return status(413);
   const feedback = parseFeedback(parseJson(raw));

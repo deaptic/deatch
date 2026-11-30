@@ -16,11 +16,7 @@
     }
   },
   "permissions": ["nativeMessaging", "storage"],
-  "host_permissions": [
-    "https://twitch.tv/*",
-    "https://www.twitch.tv/*",
-    "https://m.twitch.tv/*"
-  ],
+  "host_permissions": ["https://twitch.tv/*", "https://www.twitch.tv/*"],
   "background": {
     "scripts": ["background.js"],
     "service_worker": "background.js"

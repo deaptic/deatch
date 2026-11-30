@@ -48,3 +48,14 @@ test("an oversized body is refused before it is read as feedback", async () => {
   expect(response.status).toBe(413);
   expect(discord).not.toHaveBeenCalled();
 });
+
+test("a body declared too large is refused without reading it", async () => {
+  const request = new Request("https://cloud.test/v1/feedback", {
+    method: "POST",
+    headers: { "content-length": String(90 * 1024 * 1024) },
+    body: "{}",
+  });
+  const read = vi.spyOn(request, "text");
+  expect((await worker.fetch(request, env())).status).toBe(413);
+  expect(read).not.toHaveBeenCalled();
+});

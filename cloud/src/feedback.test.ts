@@ -59,12 +59,17 @@ test("the post is the message with a details list, and never pings", () => {
   );
 });
 
-test("the longest message still fits in one Discord post", () => {
+test("the longest message with every detail at its longest fits one post", () => {
   const longest = parseFeedback({
-    ...valid,
+    kind: "feature",
     message: "a".repeat(MAX_MESSAGE),
+    appVersion: "1".repeat(32),
+    os: "w".repeat(100),
+    language: "l".repeat(16),
+    page: "p".repeat(40),
     sender: { id: "1".repeat(20), login: "a".repeat(25) },
   })!;
+  expect(longest.page).toBe("p".repeat(40));
   expect(discordMessage(longest).content.length).toBeLessThanOrEqual(2000);
 });
 
