@@ -12,7 +12,7 @@ import AnchoredPanel from "../../kit/AnchoredPanel.tsx";
 import Button from "../../kit/Button.tsx";
 import IconButton from "../../kit/IconButton.tsx";
 import IconTile from "../../kit/IconTile.tsx";
-import ListRow from "../../kit/ListRow.tsx";
+import CardButton from "../../kit/CardButton.tsx";
 import PanelHeader from "../../kit/PanelHeader.tsx";
 import Surface from "../../kit/Surface.tsx";
 import Text from "../../kit/Text.tsx";
@@ -57,7 +57,7 @@ function RewardTile(props: { reward: LinkReward }) {
   );
 }
 
-function Cost(props: { cost: number; note?: string }) {
+function Cost(props: { cost: number }) {
   return (
     <span class="flex items-center gap-1">
       <Text size="sm" tone="soft" class="flex">
@@ -66,18 +66,11 @@ function Cost(props: { cost: number; note?: string }) {
       <Text size="sm" tone="soft" tabular>
         {formatCount(props.cost)}
       </Text>
-      <Show when={props.note}>
-        {(note) => (
-          <Text size="sm" tone="soft" truncate>
-            · {note()}
-          </Text>
-        )}
-      </Show>
     </span>
   );
 }
 
-function RewardRow(props: {
+function RewardCard(props: {
   reward: LinkReward;
   viewer: Viewer;
   onSelect: () => void;
@@ -88,13 +81,26 @@ function RewardRow(props: {
     return found ? blockLabel(found) : undefined;
   };
   return (
-    <ListRow disabled={block() !== null} onClick={props.onSelect}>
+    <CardButton
+      variant="insetTile"
+      disabled={block() !== null}
+      onClick={props.onSelect}
+    >
       <RewardTile reward={props.reward} />
-      <span class="flex-1 min-w-0 flex flex-col">
-        <Text truncate>{props.reward.title}</Text>
-        <Cost cost={props.reward.cost} note={note()} />
+      <span class="w-full min-w-0 flex flex-col items-center">
+        <Text truncate class="max-w-full">
+          {props.reward.title}
+        </Text>
+        <Cost cost={props.reward.cost} />
+        <Show when={note()}>
+          {(shown) => (
+            <Text size="sm" tone="soft" truncate class="max-w-full">
+              {shown()}
+            </Text>
+          )}
+        </Show>
       </span>
-    </ListRow>
+    </CardButton>
   );
 }
 
@@ -140,11 +146,11 @@ export default function RewardsPanel(props: Props) {
               />
             </div>
             <Surface tone="none" edge="top" class="flex-1 min-h-0 flex">
-              <div class="flex-1 min-h-0 overflow-y-auto px-2 py-1.5 flex flex-col">
+              <div class="flex-1 min-h-0 overflow-y-auto px-2 py-1.5 grid grid-cols-2 content-start gap-1">
                 <For
                   each={rewards(props.login)}
                   fallback={
-                    <div class="px-2.5 py-2">
+                    <div class="col-span-2 px-2.5 py-2">
                       <Text as="p" size="sm" tone="soft">
                         {t("COMPOSER_REWARDS_EMPTY")}
                       </Text>
@@ -152,7 +158,7 @@ export default function RewardsPanel(props: Props) {
                   }
                 >
                   {(reward) => (
-                    <RewardRow
+                    <RewardCard
                       reward={reward}
                       viewer={{
                         balance: props.balance,

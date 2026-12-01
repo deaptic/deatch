@@ -1,7 +1,7 @@
 use super::events::{LinkAnswer, LinkChannel, LinkDisconnected, LinkState};
 use super::MAX_MESSAGE_SIZE;
 use crate::platform::emit::emit;
-use crate::platform::identity::PIPE_PREFIX;
+use crate::platform::identity::{HOST_PIPE_PREFIXES, PIPE_PREFIX};
 use interprocess::os::windows::security_descriptor::SecurityDescriptor;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -59,13 +59,28 @@ enum HostMessage {
 }
 
 pub fn connect_to_gui() -> std::io::Result<interprocess::local_socket::Stream> {
+    connect_first(&HOST_PIPE_PREFIXES)
+}
+
+fn connect_first(prefixes: &[&str]) -> std::io::Result<interprocess::local_socket::Stream> {
     use interprocess::local_socket::{prelude::*, GenericNamespaced, Stream, ToNsName};
     let own = current_user()?;
-    let name = pipe_name(&own).to_ns_name::<GenericNamespaced>()?;
-    let stream = Stream::connect(name)?;
-    let server = stream.peer_creds()?.pid().and_then(user_of);
-    same_user(Some(&own), server.as_ref())?;
-    Ok(stream)
+    let mut failure = std::io::Error::from(std::io::ErrorKind::NotFound);
+    for prefix in prefixes {
+        let attempt = pipe_name(prefix, &own)
+            .to_ns_name::<GenericNamespaced>()
+            .and_then(Stream::connect)
+            .and_then(|stream| {
+                let server = stream.peer_creds()?.pid().and_then(user_of);
+                same_user(Some(&own), server.as_ref())?;
+                Ok(stream)
+            });
+        match attempt {
+            Ok(stream) => return Ok(stream),
+            Err(e) => failure = e,
+        }
+    }
+    Err(failure)
 }
 
 type HostWriter = tokio::io::WriteHalf<interprocess::local_socket::tokio::Stream>;
@@ -265,7 +280,7 @@ async fn run_server(app: tauri::AppHandle, hosts: Hosts) -> std::io::Result<()> 
     use interprocess::os::windows::local_socket::ListenerOptionsExt;
 
     let own = current_user()?;
-    let name = pipe_name(&own).to_ns_name::<GenericNamespaced>()?;
+    let name = pipe_name(PIPE_PREFIX, &own).to_ns_name::<GenericNamespaced>()?;
     let listener = ListenerOptions::new()
         .name(name)
         .security_descriptor(only_for(&own)?)
@@ -288,8 +303,8 @@ fn current_user() -> std::io::Result<Uid> {
     user_of(std::process::id()).ok_or_else(|| std::io::Error::other("current user unknown"))
 }
 
-fn pipe_name(user: &Uid) -> String {
-    format!("{PIPE_PREFIX}-{}", **user)
+fn pipe_name(prefix: &str, user: &Uid) -> String {
+    format!("{prefix}-{}", **user)
 }
 
 fn only_for(user: &Uid) -> std::io::Result<SecurityDescriptor> {
@@ -414,8 +429,8 @@ async fn handle_connection(
 #[cfg(test)]
 mod tests {
     use super::{
-        current_user, merge, only_for, pipe_name, read_line, same_user, HostCommand, HostMessage,
-        Hosts, LinkAnswer, LinkChannel, LinkState, MAX_MESSAGE_SIZE, PIPE_PREFIX,
+        connect_first, current_user, merge, only_for, pipe_name, read_line, same_user, HostCommand,
+        HostMessage, Hosts, LinkAnswer, LinkChannel, LinkState, MAX_MESSAGE_SIZE, PIPE_PREFIX,
     };
     use serde_json::json;
     use sysinfo::Uid;
@@ -434,8 +449,11 @@ mod tests {
     fn each_user_gets_their_own_pipe() {
         let me: Uid = "S-1-5-21-1-2-3-1001".parse().unwrap();
         let other: Uid = "S-1-5-21-1-2-3-1002".parse().unwrap();
-        assert_eq!(pipe_name(&me), format!("{PIPE_PREFIX}-S-1-5-21-1-2-3-1001"));
-        assert_ne!(pipe_name(&me), pipe_name(&other));
+        assert_eq!(
+            pipe_name(PIPE_PREFIX, &me),
+            format!("{PIPE_PREFIX}-S-1-5-21-1-2-3-1001")
+        );
+        assert_ne!(pipe_name(PIPE_PREFIX, &me), pipe_name(PIPE_PREFIX, &other));
     }
 
     #[test]
@@ -469,6 +487,26 @@ mod tests {
         });
         assert!(listener.accept().is_ok());
         assert!(client.join().unwrap());
+    }
+
+    #[test]
+    fn the_host_falls_back_to_the_next_pipe_when_the_first_is_missing() {
+        use interprocess::local_socket::{GenericNamespaced, ListenerOptions, ToNsName};
+        use interprocess::os::windows::local_socket::ListenerOptionsExt;
+
+        let own = current_user().unwrap();
+        let missing = format!("deatch-test-missing-{}", std::process::id());
+        let present = format!("deatch-test-present-{}", std::process::id());
+        let _listener = ListenerOptions::new()
+            .name(
+                pipe_name(&present, &own)
+                    .to_ns_name::<GenericNamespaced>()
+                    .unwrap(),
+            )
+            .security_descriptor(only_for(&own).unwrap())
+            .create_sync()
+            .unwrap();
+        assert!(connect_first(&[&missing, &present]).is_ok());
     }
 
     #[test]

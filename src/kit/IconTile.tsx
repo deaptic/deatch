@@ -31,7 +31,7 @@ export default function IconTile(props: Props) {
           ? "bg-(--tile) text-on-accent"
           : props.active
             ? TONES[props.active]
-            : "bg-raised text-ink-soft group-hover:bg-overlay group-hover:text-ink"
+            : "bg-raised text-ink-soft group-not-disabled:group-hover:bg-overlay group-not-disabled:group-hover:text-ink"
       }`}
       style={props.color ? { "--tile": props.color } : undefined}
     >

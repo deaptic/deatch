@@ -114,6 +114,7 @@ redirects to the Vite server.
 | Widget server              | `http://127.0.0.1:47820`, `/w/<id>` and `/ws/<id>` |
 
 Dev builds (`tauri dev`) keep their own copy of everything above except the
-host manifests and the widget port: `deatch-dev` tokens, `%LOCALAPPDATA%\Deatch Dev`,
-`com.deaptic.deatch.dev` and their own WebView storage, so testing never
-touches the installed app. The names live in `src-tauri/src/platform/identity.rs`.
+host manifests: `deatch-dev` tokens, `%LOCALAPPDATA%\Deatch Dev`,
+`com.deaptic.deatch.dev`, their own pipe, widget port and WebView storage, so
+testing never touches the installed app. The installed host tries the dev pipe
+before its own, so the extension talks to a running dev build. The names live in `src-tauri/src/platform/identity.rs`.
