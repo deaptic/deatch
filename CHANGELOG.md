@@ -2,6 +2,24 @@
 
 What's new in each version of Deatch, newest first.
 
+## v0.5.3 — 3 December 2026
+
+Channel point rewards as cards, and previews for Twitch links in chat.
+
+### New
+
+- Channel point rewards show as cards, two per row. Rewards you can't redeem yet are faded and say why.
+- Twitch links in chat always show a preview, like a clip or channel, and open without asking first.
+
+### Improved
+
+- Releases now come only as the setup installer. The .msi download is gone.
+
+### Fixed
+
+- Opening unban requests as a moderator no longer shows errors.
+- The update pop-up no longer shows a send feedback button.
+
 ## v0.5.2 — 30 November 2026
 
 Send feedback from the app, and mark new accounts in channels you moderate.
