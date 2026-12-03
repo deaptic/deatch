@@ -20,7 +20,10 @@ const [pending, setPending] = createSignal<string | null>(null);
 
 export const pendingLink = pending;
 
-export const isTrusted = (url: string) => isOnDomain(url, trustedDomains());
+const ALWAYS_TRUSTED = ["twitch.tv"];
+
+export const isTrusted = (url: string) =>
+  isOnDomain(url, [...ALWAYS_TRUSTED, ...trustedDomains()]);
 
 export function get(url: string): Promise<LinkPreview | null> {
   const cached = cache.get(url);
