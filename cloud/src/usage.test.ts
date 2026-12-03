@@ -70,4 +70,7 @@ test("each value becomes one row with the context after it", () => {
     doubles: [37],
     indexes: ["chat.messages_sent"],
   });
+  expect(points.at(-1)?.indexes).toStrictEqual([
+    "settings.changed:feed.density",
+  ]);
 });

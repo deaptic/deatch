@@ -90,12 +90,27 @@ The Worker keeps only declared metrics of the declared type and writes one row
 per value to the `deatch_usage` Analytics Engine dataset: `blob1` metric,
 `blob2` label, `blob3` text, `double1` number (booleans are 1 or 0), then
 `blob4` day, `blob5` app version, `blob6` Windows, `blob7` language, `blob8`
-Twitch status, `blob9` months since install.
+Twitch status, `blob9` months since install. The index is `metric:label`
+(just the metric when unlabeled): Analytics Engine samples per index, so one
+ping must not write many rows to the same index.
 
-Every Monday at 06:00 UTC the Worker posts a summary of the 7 days ending two
-days earlier, so late pings have arrived, to the Discord stats channel: daily users, streamers, stickiness, Twitch status,
-versions, crashes, feature use and the most changed settings. The queries live
-in `cloud/src/stats.ts`; the schedule is `[triggers]` in `wrangler.toml`.
+The Worker posts three reports to the Discord stats channel, each compared with
+the period before. Each waits two days so late pings have arrived:
+
+- Daily, 06:00 UTC, health and pulse: the day before yesterday against the same
+  weekday a week earlier. Users, minutes, streamers, busiest hours, and users,
+  crashes and errors by version.
+- Weekly, Tuesday 06:05 UTC, how the app is used: Monday to Sunday. People,
+  users per weekday, minutes, streamers, stickiness, busiest hours, crashes,
+  feature use, promos and the most changed settings.
+- Monthly, the 3rd at 06:10 UTC, growth and audience: the last calendar month.
+  People, new installs, users a day, stickiness, Twitch status, languages,
+  Windows, install age and how soon new installs first use each feature.
+
+People is estimated without an ID by adding up `1 / days_used_7d` (monthly:
+`days_used_28d`) over the period's pings. Each report is a file in
+`cloud/src/stats/`; `SCHEDULE` in its `index.ts` maps each cron in
+`[triggers]` in `wrangler.toml` to its report.
 
 It needs two Worker secrets, set once:
 

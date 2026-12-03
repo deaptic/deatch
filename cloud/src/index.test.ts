@@ -1,5 +1,8 @@
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import worker, { type Env } from "./index.ts";
+import { SCHEDULE } from "./stats/index.ts";
 
 const body = JSON.stringify({
   kind: "feature",
@@ -186,34 +189,47 @@ test("updates are held back while paused and passed through otherwise", async ()
   expect((await worker.fetch(ask(), env(false))).status).toBe(429);
 });
 
-test("the weekly run posts the summary to the stats channel", async () => {
-  const calls: string[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: string) => {
-      calls.push(url);
-      return Promise.resolve(
-        url.includes("analytics_engine")
-          ? Response.json({ data: [] })
-          : new Response(null, { status: 204 }),
-      );
-    }),
+test("every scheduled run posts its report to the stats channel", async () => {
+  for (const [cron, stats] of Object.entries(SCHEDULE)) {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        calls.push(url);
+        return Promise.resolve(
+          url.includes("analytics_engine")
+            ? Response.json({ data: [] })
+            : new Response(null, { status: 204 }),
+        );
+      }),
+    );
+    const waiting: Promise<unknown>[] = [];
+    worker.scheduled(
+      { cron },
+      {
+        ...env(),
+        ANALYTICS_TOKEN: "token",
+        STATS_WEBHOOK: "https://discord.test/stats",
+      },
+      { waitUntil: (promise) => waiting.push(promise) },
+    );
+    await Promise.all(waiting);
+    const { current } = stats.periods(new Date());
+    expect(calls.filter((url) => url.includes("analytics_engine")).length).toBe(
+      Object.keys(stats.queries(current)).length * 2,
+    );
+    expect(calls).toContain("https://discord.test/stats");
+  }
+});
+
+test("each cron in wrangler.toml has a report", () => {
+  const config = readFileSync(
+    new URL("../wrangler.toml", import.meta.url),
+    "utf8",
   );
-  const waiting: Promise<unknown>[] = [];
-  worker.scheduled(
-    {},
-    {
-      ...env(),
-      ANALYTICS_TOKEN: "token",
-      STATS_WEBHOOK: "https://discord.test/stats",
-    },
-    { waitUntil: (promise) => waiting.push(promise) },
-  );
-  await Promise.all(waiting);
-  expect(calls.filter((url) => url.includes("analytics_engine")).length).toBe(
-    8,
-  );
-  expect(calls).toContain("https://discord.test/stats");
+  const line = config.match(/^crons = \[(.*)\]$/m)?.[1] ?? "";
+  const crons = [...line.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  expect(crons).toStrictEqual(Object.keys(SCHEDULE));
 });
 
 test("only the developer's Deatch token can change the remote settings", async () => {

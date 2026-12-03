@@ -25,6 +25,9 @@ const MAX_COUNT = 99;
 
 export const dayOf = (date: Date): string => date.toLocaleDateString("sv");
 
+export const hourOf = (date: Date): string =>
+  String(date.getHours()).padStart(2, "0");
+
 const blank = (day: string): DayRecord => ({
   day,
   active: false,
@@ -77,6 +80,14 @@ export const countLabeled =
       },
     };
   };
+
+export const activeMinute =
+  (hour: string) =>
+  (r: DayRecord): DayRecord =>
+    countLabeled(
+      "engagement.active_hours",
+      hour,
+    )({ ...r, active: true, minutes: r.minutes + 1 });
 
 export const unsent = (records: DayRecord[], today: string): DayRecord[] =>
   records.filter((r) => r.day < today && !r.sent);

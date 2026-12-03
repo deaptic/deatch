@@ -8,13 +8,11 @@ import {
 import { type DataPoint, dataPoints, parseUsage } from "./usage.ts";
 import { updatesPaused } from "./update.ts";
 import {
-  queries,
-  report,
   type Results,
   type Row,
-  weekBefore,
+  SCHEDULE,
   statsMessage,
-} from "./stats.ts";
+} from "./stats/index.ts";
 import { DEVELOPER_ID } from "../../src/shared/remote.ts";
 import { describeConfig, parseConfig } from "./config.ts";
 
@@ -290,20 +288,37 @@ async function query(env: Env, token: string, sql: string): Promise<Row[]> {
   return ((await response.json()) as { data: Row[] }).data;
 }
 
-async function postStats(env: Env, now: Date): Promise<void> {
+async function postStats(env: Env, cron: string, now: Date): Promise<void> {
+  const stats = SCHEDULE[cron];
+  if (!stats) {
+    console.error(`stats skipped: no report for cron ${cron}`);
+    return;
+  }
   if (!env.ANALYTICS_TOKEN || !env.STATS_WEBHOOK) {
     console.error("stats skipped: ANALYTICS_TOKEN or STATS_WEBHOOK missing");
     return;
   }
   const token = env.ANALYTICS_TOKEN;
-  const week = weekBefore(now);
+  const { current, previous } = stats.periods(now);
+  const [results, before] = await Promise.all([
+    periodResults(env, token, stats.queries(current)),
+    periodResults(env, token, stats.queries(previous)),
+  ]);
+  const text = stats.text(results, before, current);
+  outcome(await postToDiscord(env.STATS_WEBHOOK, statsMessage(text)));
+}
+
+async function periodResults(
+  env: Env,
+  token: string,
+  queries: Record<string, string>,
+): Promise<Results<string>> {
   const entries = await Promise.all(
-    Object.entries(queries(week)).map(
+    Object.entries(queries).map(
       async ([name, sql]) => [name, await query(env, token, sql)] as const,
     ),
   );
-  const text = report(Object.fromEntries(entries) as Results, week);
-  outcome(await postToDiscord(env.STATS_WEBHOOK, statsMessage(text)));
+  return Object.fromEntries(entries);
 }
 
 const POST_ROUTES: Record<string, (r: Request, e: Env) => Promise<Response>> = {
@@ -330,10 +345,10 @@ export default {
     return route(request, env);
   },
   scheduled(
-    _event: unknown,
+    event: { cron: string },
     env: Env,
     ctx: { waitUntil(promise: Promise<unknown>): void },
   ): void {
-    ctx.waitUntil(postStats(env, new Date()));
+    ctx.waitUntil(postStats(env, event.cron, new Date()));
   },
 };

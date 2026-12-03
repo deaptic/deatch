@@ -3,10 +3,12 @@ import { STORAGE_KEYS } from "../../platform/storageKeys.ts";
 import type { CounterName, LabeledCounterName } from "../../shared/usage.ts";
 import {
   count,
+  activeMinute,
   countLabeled,
   dayOf,
   type DayRecord,
   fromStored,
+  hourOf,
   installDays,
   update,
 } from "./days.ts";
@@ -75,7 +77,8 @@ export function noteActive(): void {
   const minute = Math.floor(Date.now() / MINUTE_MS);
   if (minute === lastMinute) return;
   lastMinute = minute;
-  change(today(), (r) => ({ ...r, active: true, minutes: r.minutes + 1 }));
+  const now = new Date();
+  change(dayOf(now), activeMinute(hourOf(now)));
 }
 
 let unsavedErrors = 0;

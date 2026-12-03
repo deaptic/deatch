@@ -104,5 +104,5 @@ export const dataPoints = (usage: Usage): DataPoint[] =>
   usage.rows.map((row) => ({
     blobs: [row.metric, row.label, row.text, ...usage.client],
     doubles: [row.number],
-    indexes: [row.metric],
+    indexes: [row.label ? `${row.metric}:${row.label}` : row.metric],
   }));

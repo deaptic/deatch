@@ -1,0 +1,80 @@
+import type { MetricName } from "../../../src/shared/usage.ts";
+import {
+  busiestHours,
+  cell,
+  keysOf,
+  type Row,
+  table,
+  valueOf,
+  versus,
+} from "./format.ts";
+import { dayPeriod, type Period, weekdayOf } from "./periods.ts";
+import type { Results, StatsReport } from "./report.ts";
+import { average, from, hours, listOf, total, userDays } from "./sql.ts";
+
+const HEALTH = [
+  "engagement.active_minutes",
+  "app.crashed",
+  "app.errors",
+] as const satisfies readonly MetricName[];
+
+const queries = (period: Period) => ({
+  users: userDays(period),
+  minutes: average(period, "engagement.active_minutes"),
+  streamers: total(period, "stream.went_live"),
+  hours: hours(period),
+  versions: `SELECT blob5 AS version, blob1 AS metric, SUM(_sample_interval) AS pings, SUM(_sample_interval * double1) AS total ${from(period)} blob1 IN (${listOf(HEALTH)}) GROUP BY version, metric`,
+});
+
+type Key = keyof ReturnType<typeof queries>;
+
+function versionRows(rows: Row[]): Row[] {
+  return keysOf(rows, "version")
+    .map((version) => ({
+      version,
+      users: cell(
+        rows,
+        { version, metric: "engagement.active_minutes" },
+        "pings",
+      ),
+      crashed: cell(rows, { version, metric: "app.crashed" }, "total"),
+      errors: cell(rows, { version, metric: "app.errors" }, "total"),
+    }))
+    .sort((a, b) => b.users - a.users);
+}
+
+function text(
+  current: Results<Key>,
+  previous: Results<Key>,
+  period: Period,
+): string {
+  const had = valueOf(previous.users) > 0;
+  const change = (now: number, before: number) =>
+    versus(now, had ? before : null);
+  const users = valueOf(current.users);
+  const minutes = Math.round(valueOf(current.minutes));
+  const streamers = valueOf(current.streamers);
+  const weekday = weekdayOf(period.first);
+  return [
+    `${weekday} ${period.first}, change from the ${weekday} before in brackets`,
+    "",
+    `Users            ${users}${change(users, valueOf(previous.users))}`,
+    `Minutes          ${minutes} per user${change(minutes, Math.round(valueOf(previous.minutes)))}`,
+    `Streamers        ${streamers}${change(streamers, valueOf(previous.streamers))}`,
+    `Busiest hours    ${busiestHours(current.hours)}`,
+    "",
+    "By version (users · crashed · errors)",
+    ...table(versionRows(current.versions), [
+      "version",
+      "users",
+      "crashed",
+      "errors",
+    ]),
+  ].join("\n");
+}
+
+export const daily: StatsReport<Key> = {
+  periods: (now) => ({ current: dayPeriod(now), previous: dayPeriod(now, 1) }),
+  queries,
+  text,
+};

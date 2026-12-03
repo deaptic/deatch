@@ -5,7 +5,7 @@ workers_dev = true
 preview_urls = false
 
 [triggers]
-crons = ["0 6 * * 1"]
+crons = ["0 6 * * *", "5 6 * * 2", "10 6 3 * *"]
 
 [[ratelimits]]
 name = "FEEDBACK_LIMIT"
@@ -52,3 +52,9 @@ TAG_ERROR = "1577002426169299094"
 [[analytics_engine_datasets]]
 binding = "USAGE"
 dataset = "deatch_usage"
+
+[observability]
+enabled = true
+
+[observability.logs]
+invocation_logs = false

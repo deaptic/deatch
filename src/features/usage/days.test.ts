@@ -1,10 +1,13 @@
 import { expect, test } from "vite-plus/test";
 import {
+  activeMinute,
   activeDays,
   count,
+  dayOf,
   type DayRecord,
   dayMetrics,
   fromStored,
+  hourOf,
   installDays,
   installMonths,
   nextToSend,
@@ -82,4 +85,17 @@ test("days saved by an older version get the fields added since", () => {
   expect(day.active).toBe(true);
   expect(day.labeled).toStrictEqual({});
   expect(day.wentLive).toBe(false);
+});
+
+test("an active minute marks the day used and counts it under its local hour", () => {
+  const evening = new Date(2026, 11, 1, 21, 5);
+  let days = update([], dayOf(evening), activeMinute(hourOf(evening)));
+  days = update(days, dayOf(evening), activeMinute(hourOf(evening)));
+  expect(hourOf(new Date(2026, 11, 1, 7, 0))).toBe("07");
+  expect(days[0]).toMatchObject({
+    day: "2026-12-01",
+    active: true,
+    minutes: 2,
+    labeled: { "engagement.active_hours": { "21": 2 } },
+  });
 });

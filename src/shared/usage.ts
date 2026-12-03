@@ -104,6 +104,10 @@ export const METRICS = {
     type: "counter",
     description: "Feedback messages sent.",
   },
+  "engagement.active_hours": {
+    type: "labeled_counter",
+    description: "Minutes with a click or key press, by local hour 00-23.",
+  },
   "promo.shown": {
     type: "labeled_counter",
     description: "Times each promo was shown, by promo.",
