@@ -1,6 +1,6 @@
 [package]
 name = "deatch"
-version = "0.5.2"
+version = "0.5.3"
 description = "Deatch"
 edition = "2021"
 
