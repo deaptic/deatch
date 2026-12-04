@@ -1,6 +1,6 @@
 use super::dto::LinkPreview;
 use super::entities;
-use crate::platform::error::Result;
+use crate::platform::error::{Error, Result};
 use crate::platform::public_net::is_local;
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use reqwest::Url;
@@ -12,13 +12,23 @@ pub async fn fetch(http: &reqwest::Client, url: Url) -> Result<Option<LinkPrevie
     if is_local(&url) {
         return Ok(None);
     }
-    let mut response = http
+    let mut response = match http
         .get(url)
         .header(ACCEPT, "text/html, image/*")
         .send()
-        .await?
-        .error_for_status()?;
-    if is_local(response.url()) {
+        .await
+    {
+        Err(e) if e.is_redirect() => return Ok(None),
+        sent => sent?,
+    };
+    let status = response.status();
+    if status.is_server_error() {
+        return Err(Error::Unreachable(format!(
+            "{} returned {status}",
+            response.url().host_str().unwrap_or_default()
+        )));
+    }
+    if !status.is_success() || is_local(response.url()) {
         return Ok(None);
     }
     let content_type = response

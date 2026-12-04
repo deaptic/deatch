@@ -1,6 +1,11 @@
 import { writeLog } from "../../platform/log.ts";
 import type { LogLevel } from "../../platform/logLevel.ts";
-import { formatLog, isMissedCallback, isReloadNotice } from "./formatLog.ts";
+import {
+  formatLog,
+  isMissedCallback,
+  isReloadNotice,
+  unreachableCommand,
+} from "./formatLog.ts";
 import * as orphanListeners from "../orphanListeners.ts";
 import { usage } from "../../features/usage/index.ts";
 
@@ -28,6 +33,8 @@ export function start(): () => void {
   console.warn = (...args: unknown[]) => {
     original.warn(...args);
     if (isMissedCallback(args)) orphanListeners.sweepSoon();
+    const command = unreachableCommand(args);
+    if (command) usage.markLabeled("app.unreachable", command);
     if (!isReloadNotice(args)) void forward("warn", args);
   };
   console.error = (...args: unknown[]) => {

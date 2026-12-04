@@ -1,5 +1,11 @@
-import { expect, test } from "vite-plus/test";
-import { formatLog, isMissedCallback, isReloadNotice } from "./formatLog.ts";
+import { expect, test, vi } from "vite-plus/test";
+import { invokeCommand } from "../../platform/invoke.ts";
+import {
+  formatLog,
+  isMissedCallback,
+  isReloadNotice,
+  unreachableCommand,
+} from "./formatLog.ts";
 
 test("joins strings and serializes objects", () => {
   expect(formatLog(["state", { kind: "raid", count: 2 }])).toBe(
@@ -75,4 +81,28 @@ test("recognises a callback that died with an old page", () => {
     ]),
   ).toBe(true);
   expect(isMissedCallback(["IPC custom protocol failed"])).toBe(false);
+});
+
+test("names the command that could not reach its service", () => {
+  expect(
+    unreachableCommand([
+      "[cmd] ffzGetGlobalEmotes failed: unreachable: error sending request (5012 ms)",
+    ]),
+  ).toBe("ffzGetGlobalEmotes");
+  expect(
+    unreachableCommand([
+      "[cmd] ffzGetGlobalEmotes failed: invalid: bad json (3 ms)",
+    ]),
+  ).toBeNull();
+  expect(unreachableCommand([{ kind: "unreachable" }])).toBeNull();
+});
+
+test("reads the command name from the warning a failed command logs", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  async function fetchThing(): Promise<never> {
+    throw { kind: "unreachable", message: "timed out" };
+  }
+  await expect(invokeCommand(fetchThing, [])).rejects.toBeTruthy();
+  expect(unreachableCommand(warn.mock.calls[0] ?? [])).toBe("fetchThing");
+  warn.mockRestore();
 });

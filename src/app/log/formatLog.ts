@@ -53,3 +53,8 @@ const MISSED_CALLBACK = "[TAURI] Couldn't find callback id";
 
 export const isMissedCallback = (args: unknown[]): boolean =>
   typeof args[0] === "string" && args[0].startsWith(MISSED_CALLBACK);
+
+const UNREACHABLE = /^\[cmd\] (\w+) failed: unreachable:/;
+
+export const unreachableCommand = (args: unknown[]): string | null =>
+  typeof args[0] === "string" ? (UNREACHABLE.exec(args[0])?.[1] ?? null) : null;

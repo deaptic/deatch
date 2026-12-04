@@ -30,13 +30,15 @@ pub enum Error {
     RateLimited,
     #[error("{0}")]
     Unavailable(String),
+    #[error("{0}")]
+    Unreachable(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
 
 impl From<ClientRequestError<reqwest::Error>> for Error {
     fn from(e: ClientRequestError<reqwest::Error>) -> Self {
-        match &e {
+        match e {
             ClientRequestError::HelixRequestGetError(HelixRequestGetError::Error {
                 message,
                 ..
@@ -56,8 +58,32 @@ impl From<ClientRequestError<reqwest::Error>> for Error {
             | ClientRequestError::HelixRequestPatchError(HelixRequestPatchError::Error {
                 message,
                 ..
-            }) => Self::Helix(message.clone()),
-            _ => Self::Http(e.to_string()),
+            }) => Self::Helix(message),
+            ClientRequestError::RequestError(e) => e.into(),
+            unreadable @ (ClientRequestError::HelixRequestGetError(_)
+            | ClientRequestError::HelixRequestDeleteError(_)
+            | ClientRequestError::HelixRequestPostError(_)
+            | ClientRequestError::HelixRequestPutError(_)
+            | ClientRequestError::HelixRequestPatchError(_)) => {
+                Self::Invalid(unreadable.to_string())
+            }
+            other => Self::Http(other.to_string()),
+        }
+    }
+}
+
+impl From<reqwest::Error> for Error {
+    fn from(e: reqwest::Error) -> Self {
+        let message = e.to_string();
+        if e.is_decode() {
+            Self::Invalid(message)
+        } else if e.is_builder()
+            || e.is_redirect()
+            || e.status().is_some_and(|s| s.is_client_error())
+        {
+            Self::Http(message)
+        } else {
+            Self::Unreachable(message)
         }
     }
 }
@@ -76,7 +102,6 @@ macro_rules! from_display {
 
 type OAuthError = CompatError<reqwest::Error>;
 
-from_display!(Http: reqwest::Error);
 from_display!(
     Auth: RefreshTokenError<OAuthError>,
     RetrieveTokenError<OAuthError>,
@@ -103,7 +128,7 @@ impl<T> From<tokio::sync::mpsc::error::SendError<T>> for Error {
 mod tests {
     use super::Error;
     use serde_json::json;
-    use twitch_api::helix::{ClientRequestError, HelixRequestPostError};
+    use twitch_api::helix::{ClientRequestError, HelixRequestGetError, HelixRequestPostError};
 
     #[test]
     fn serializes_as_kind_and_message() {
@@ -135,5 +160,32 @@ mod tests {
         let upstream: ClientRequestError<reqwest::Error> =
             ClientRequestError::Custom("socket closed".into());
         assert!(matches!(Error::from(upstream), Error::Http(m) if m.contains("socket closed")));
+    }
+
+    #[test]
+    fn maps_an_unreadable_twitch_reply_to_invalid() {
+        let upstream: ClientRequestError<reqwest::Error> =
+            ClientRequestError::HelixRequestGetError(HelixRequestGetError::InvalidResponse {
+                reason: "missing data",
+                response: "{}".into(),
+                status: http::StatusCode::OK,
+                uri: http::Uri::from_static("https://api.twitch.tv/helix/streams"),
+            });
+        assert!(matches!(Error::from(upstream), Error::Invalid(_)));
+    }
+
+    #[test]
+    fn maps_a_failed_twitch_connection_to_unreachable() {
+        let refused = tauri::async_runtime::block_on(async {
+            crate::platform::http::client()
+                .unwrap()
+                .get("http://127.0.0.1:1/helix/streams")
+                .send()
+                .await
+        })
+        .unwrap_err();
+        let upstream: ClientRequestError<reqwest::Error> =
+            ClientRequestError::RequestError(refused);
+        assert!(matches!(Error::from(upstream), Error::Unreachable(_)));
     }
 }

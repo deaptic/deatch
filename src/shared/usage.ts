@@ -36,6 +36,11 @@ export const METRICS = {
     type: "counter",
     description: "Errors the app logged.",
   },
+  "app.unreachable": {
+    type: "labeled_counter",
+    description:
+      "Requests that could not reach a service, by app command, like ffzGetGlobalEmotes.",
+  },
   "app.crashed": {
     type: "boolean",
     description: "The app did not close cleanly.",

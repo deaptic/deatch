@@ -26,6 +26,10 @@ test("the daily report shows the day's health by version", () => {
         { label: "20", count: 60 },
         { label: "21", count: 40 },
       ],
+      unreachable: [
+        { label: "ffzGetGlobalEmotes", count: 14 },
+        { label: "seventvGetChannelEmotes", count: 2 },
+      ],
       versions: [
         { version: "0.5.2", metric: "engagement.active_minutes", pings: 2 },
         { version: "0.6.0", metric: "engagement.active_minutes", pings: 17 },
@@ -41,6 +45,9 @@ test("the daily report shows the day's health by version", () => {
   expect(text).toContain("Minutes          48 per user (+2)");
   expect(text).toContain("Streamers        3 (+3)");
   expect(text).toContain("Busiest hours    20:00 60% · 21:00 40%");
+  expect(text).toContain(
+    "Couldn't reach   ffzGetGlobalEmotes 14 users (+14) · seventvGetChannelEmotes 2 users (+2)",
+  );
   expect(text).toContain("  0.6.0   17   1   29\n  0.5.2   2    0   0");
 });
 

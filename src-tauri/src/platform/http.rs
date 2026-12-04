@@ -56,6 +56,8 @@ pub async fn get_json<T: DeserializeOwned>(http: &reqwest::Client, url: impl Int
 fn check_status(status: StatusCode, path: &str) -> Result<()> {
     if status.is_success() || status == StatusCode::NOT_FOUND {
         Ok(())
+    } else if status.is_server_error() {
+        Err(Error::Unreachable(format!("{path} returned {status}")))
     } else {
         Err(Error::Http(format!("{path} returned {status}")))
     }
@@ -88,6 +90,7 @@ pub fn log_request<E: Display>(
 #[cfg(test)]
 mod tests {
     use super::{check_status, client, get_json, url};
+    use crate::platform::error::Error;
     use reqwest::StatusCode;
 
     #[test]
@@ -104,8 +107,14 @@ mod tests {
     fn only_not_found_passes_among_failures() {
         assert!(check_status(StatusCode::OK, "/x").is_ok());
         assert!(check_status(StatusCode::NOT_FOUND, "/x").is_ok());
-        assert!(check_status(StatusCode::TOO_MANY_REQUESTS, "/x").is_err());
-        assert!(check_status(StatusCode::BAD_GATEWAY, "/x").is_err());
+        assert!(matches!(
+            check_status(StatusCode::TOO_MANY_REQUESTS, "/x"),
+            Err(Error::Http(_))
+        ));
+        assert!(matches!(
+            check_status(StatusCode::BAD_GATEWAY, "/x"),
+            Err(Error::Unreachable(_))
+        ));
     }
 
     #[test]
@@ -114,7 +123,8 @@ mod tests {
             &client().unwrap(),
             "http://127.0.0.1:1/oauth2/revoke?token=secret",
         ));
-        let error = result.unwrap_err().to_string();
-        assert!(!error.contains("secret"), "{error}");
+        let error = result.unwrap_err();
+        assert!(matches!(error, Error::Unreachable(_)), "{error:?}");
+        assert!(!error.to_string().contains("secret"), "{error}");
     }
 }

@@ -3,6 +3,7 @@ import {
   busiestHours,
   cell,
   keysOf,
+  numberOf,
   type Row,
   table,
   valueOf,
@@ -18,11 +19,14 @@ const HEALTH = [
   "app.errors",
 ] as const satisfies readonly MetricName[];
 
+const UNREACHABLE_SHOWN = 10;
+
 const queries = (period: Period) => ({
   users: userDays(period),
   minutes: average(period, "engagement.active_minutes"),
   streamers: total(period, "stream.went_live"),
   hours: hours(period),
+  unreachable: `SELECT blob2 AS label, SUM(_sample_interval) AS count ${from(period)} blob1 = 'app.unreachable' GROUP BY label ORDER BY count DESC`,
   versions: `SELECT blob5 AS version, blob1 AS metric, SUM(_sample_interval) AS pings, SUM(_sample_interval * double1) AS total ${from(period)} blob1 IN (${listOf(HEALTH)}) GROUP BY version, metric`,
 });
 
@@ -41,6 +45,20 @@ function versionRows(rows: Row[]): Row[] {
       errors: cell(rows, { version, metric: "app.errors" }, "total"),
     }))
     .sort((a, b) => b.users - a.users);
+}
+
+function unreachable(rows: Row[], before: Row[] | null): string {
+  if (rows.length === 0) return "none";
+  const usersBefore = (label: unknown) =>
+    numberOf(before?.find((row) => row.label === label)?.count);
+  return rows
+    .slice(0, UNREACHABLE_SHOWN)
+    .map((row) => {
+      const users = numberOf(row.count);
+      const change = versus(users, before ? usersBefore(row.label) : null);
+      return `${row.label} ${users} users${change}`;
+    })
+    .join(" · ");
 }
 
 function text(
@@ -62,6 +80,7 @@ function text(
     `Minutes          ${minutes} per user${change(minutes, Math.round(valueOf(previous.minutes)))}`,
     `Streamers        ${streamers}${change(streamers, valueOf(previous.streamers))}`,
     `Busiest hours    ${busiestHours(current.hours)}`,
+    `Couldn't reach   ${unreachable(current.unreachable, had ? previous.unreachable : null)}`,
     "",
     "By version (users · crashed · errors)",
     ...table(versionRows(current.versions), [

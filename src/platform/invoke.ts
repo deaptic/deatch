@@ -6,6 +6,8 @@ function detailOf(e: unknown): string {
   return `unknown: ${e instanceof Error ? e.message : String(e)}`;
 }
 
+const isUnreachable = (e: unknown) => isAppError(e) && e.kind === "unreachable";
+
 export async function invokeCommand<A extends unknown[], T>(
   command: (...args: A) => Promise<T>,
   args: A,
@@ -16,7 +18,8 @@ export async function invokeCommand<A extends unknown[], T>(
     return await command(...args);
   } catch (e) {
     const ms = Math.round(performance.now() - start);
-    const log = failure === "warn" ? console.warn : console.error;
+    const log =
+      failure === "warn" || isUnreachable(e) ? console.warn : console.error;
     log(`[cmd] ${command.name} failed: ${detailOf(e)} (${ms} ms)`);
     throw e;
   }

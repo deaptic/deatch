@@ -98,8 +98,9 @@ The Worker posts three reports to the Discord stats channel, each compared with
 the period before. Each waits two days so late pings have arrived:
 
 - Daily, 06:00 UTC, health and pulse: the day before yesterday against the same
-  weekday a week earlier. Users, minutes, streamers, busiest hours, and users,
-  crashes and errors by version.
+  weekday a week earlier. Users, minutes, streamers, busiest hours, which
+  commands couldn't reach their service, and users, crashes and errors by
+  version.
 - Weekly, Tuesday 06:05 UTC, how the app is used: Monday to Sunday. People,
   users per weekday, minutes, streamers, stickiness, busiest hours, crashes,
   feature use, promos and the most changed settings.

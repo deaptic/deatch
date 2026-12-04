@@ -13,6 +13,7 @@ const MESSAGES: Record<GenericKind, MessageKey> = {
   invalid: "ERROR_INVALID_RESPONSE_ERROR",
   rateLimited: "ERROR_RATE_LIMITED_ERROR",
   unavailable: "ERROR_UNAVAILABLE_ERROR",
+  unreachable: "ERROR_NETWORK_ERROR",
 };
 
 export function isAppError(e: unknown): e is AppError {
