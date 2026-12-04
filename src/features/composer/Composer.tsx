@@ -67,7 +67,7 @@ type Props = {
 export default function Composer(props: Props) {
   const [input, setInput] = createSignal(getDraft(props.broadcasterId));
   onCleanup(() => setDraft(props.broadcasterId, input()));
-  const [sending, setSending] = createSignal(false);
+  let lastSend: Promise<unknown> = Promise.resolve();
   const [commandMode, setCommandMode] = createSignal<Command | null>(null);
   const [autocomplete, setAutocomplete] =
     createSignal<ChatAutocompleteHandle | null>(null);
@@ -105,37 +105,30 @@ export default function Composer(props: Props) {
 
   async function sendMessage() {
     const text = outgoing();
-    if (!text || tooLong() || sending()) return;
+    if (!text || tooLong()) return;
     const typed = input();
     const reply = props.replyTo();
-    setSending(true);
     setInput("");
     history.reset();
     setMentionIdx(0);
-    try {
-      const outcome = await chat.send({
+    pushSentMessage(props.broadcasterId, text);
+    const sent = lastSend.then(() =>
+      chat.send({
         broadcasterId: props.broadcasterId,
         message: text,
         replyParentMessageId: reply?.messageId ?? null,
-      });
-      if (outcome === "failed") {
-        if (input() === "") {
-          setInput(typed);
-          setDraft(props.broadcasterId, typed);
-        }
-        return;
-      }
-      if (outcome === "sent") {
-        emotes.recordSent(text);
-        usage.mark("chat.messages_sent");
-      }
-      pushSentMessage(props.broadcasterId, text);
-      if (getDraft(props.broadcasterId) === typed)
-        clearDraft(props.broadcasterId);
-      if (props.replyTo() === reply) props.onClearReply();
-    } finally {
-      setSending(false);
+      }),
+    );
+    lastSend = sent;
+    const outcome = await sent;
+    if (getDraft(props.broadcasterId) === typed)
+      clearDraft(props.broadcasterId);
+    if (outcome === "failed") return;
+    if (outcome === "sent") {
+      emotes.recordSent(text);
+      usage.mark("chat.messages_sent");
     }
+    if (props.replyTo() === reply) props.onClearReply();
   }
 
   async function runCommand(values: Record<string, unknown>) {
