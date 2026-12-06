@@ -2,6 +2,19 @@
 
 What's new in each version of Deatch, newest first.
 
+## v0.5.4 — 6 December 2026
+
+The message box always empties when you send, and fewer interruptions after small updates.
+
+### Improved
+
+- What's new only pops up after bigger updates. After small ones, a dot on the What's new button shows until you open it.
+
+### Fixed
+
+- The message box always empties when you press Enter. A message held by AutoMod no longer comes back into it.
+- You can send again while your last message is still sending, and messages go out in order.
+
 ## v0.5.3 — 3 December 2026
 
 Channel point rewards as cards, and previews for Twitch links in chat.
