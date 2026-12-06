@@ -27,7 +27,7 @@ function connect(): Promise<boolean> {
 
 async function open(): Promise<boolean> {
   try {
-    await discordConnect();
+    if (!(await discordConnect())) return false;
     connected = true;
     lastSerialized = null;
     if (activityMode === null) {

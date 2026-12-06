@@ -5,6 +5,7 @@ use crate::platform::lock::lock;
 use discord_rich_presence::activity::{
     Activity, ActivityType, Assets, Button as ActivityButton, StatusDisplayType, Timestamps,
 };
+use discord_rich_presence::error::Error as IpcError;
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
 use serde::Deserialize;
 use std::sync::Mutex;
@@ -36,15 +37,18 @@ pub struct SetActivityParams {
     pub buttons: Vec<Button>,
 }
 
-pub fn connect(state: &DiscordState) -> Result<()> {
+pub fn connect(state: &DiscordState) -> Result<bool> {
     let mut client = DiscordIpcClient::new(CLIENT_ID);
-    client.connect()?;
+    match client.connect() {
+        Err(IpcError::IPCNotFound | IpcError::IPCConnectionFailed) => return Ok(false),
+        result => result?,
+    }
     if let Some(mut previous) = lock(&state.0).replace(client) {
         if let Err(e) = previous.close() {
             log::warn!("discord close of previous client failed: {e}");
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 pub fn disconnect(state: &DiscordState) -> Result<()> {

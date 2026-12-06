@@ -2,6 +2,7 @@ const MAX_MESSAGE: usize = 300;
 const LONG_DIGITS: usize = 4;
 const LONG_TOKEN: usize = 20;
 const PROPERTY_READ: &str = "(reading ";
+const COMMAND_PREFIX: &str = "[cmd] ";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Quoted {
@@ -81,9 +82,14 @@ fn without_quotes(message: &str) -> String {
 }
 
 pub fn scrub(message: &str) -> String {
-    let cleaned: Vec<String> = without_quotes(message)
-        .split_whitespace()
-        .map(scrub_word)
+    let (command, rest) = message
+        .strip_prefix(COMMAND_PREFIX)
+        .and_then(|rest| rest.split_once(' '))
+        .map_or((None, message), |(name, rest)| (Some(name), rest));
+    let cleaned: Vec<String> = command
+        .map(|name| format!("{COMMAND_PREFIX}{name}"))
+        .into_iter()
+        .chain(without_quotes(rest).split_whitespace().map(scrub_word))
         .collect();
     cleaned.join(" ").chars().take(MAX_MESSAGE).collect()
 }
@@ -182,6 +188,14 @@ mod tests {
         assert_eq!(
             scrub("Cannot read properties of undefined (reading 'length')"),
             "Cannot read properties of undefined (reading 'length')"
+        );
+    }
+
+    #[test]
+    fn keeps_long_command_names() {
+        assert_eq!(
+            scrub("[cmd] seventvGetChannelEmotes failed: unreachable: abcdefghijklmnopqrstuvwxyz"),
+            "[cmd] seventvGetChannelEmotes failed: unreachable: *"
         );
     }
 

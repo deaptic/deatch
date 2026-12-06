@@ -75,12 +75,7 @@ impl From<ClientRequestError<reqwest::Error>> for Error {
 impl From<reqwest::Error> for Error {
     fn from(e: reqwest::Error) -> Self {
         let message = e.to_string();
-        if e.is_decode() {
-            Self::Invalid(message)
-        } else if e.is_builder()
-            || e.is_redirect()
-            || e.status().is_some_and(|s| s.is_client_error())
-        {
+        if e.is_builder() || e.is_redirect() || e.status().is_some_and(|s| s.is_client_error()) {
             Self::Http(message)
         } else {
             Self::Unreachable(message)
@@ -187,5 +182,29 @@ mod tests {
         let upstream: ClientRequestError<reqwest::Error> =
             ClientRequestError::RequestError(refused);
         assert!(matches!(Error::from(upstream), Error::Unreachable(_)));
+    }
+
+    #[test]
+    fn maps_a_reply_cut_off_midway_to_unreachable() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = stream.read(&mut [0; 1024]);
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n{");
+        });
+        let cut = tauri::async_runtime::block_on(async {
+            crate::platform::http::client()
+                .unwrap()
+                .get(format!("http://{address}/"))
+                .send()
+                .await?
+                .bytes()
+                .await
+        })
+        .unwrap_err();
+        assert!(cut.is_decode());
+        assert!(matches!(Error::from(cut), Error::Unreachable(_)));
     }
 }

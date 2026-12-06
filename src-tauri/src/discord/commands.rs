@@ -5,7 +5,7 @@ use tauri::Manager;
 
 #[tauri::command]
 #[specta::specta]
-pub async fn discord_connect(app: tauri::AppHandle) -> Result<()> {
+pub async fn discord_connect(app: tauri::AppHandle) -> Result<bool> {
     blocking::run(app, |app| super::connect(&app.state::<DiscordState>())).await?
 }
 
