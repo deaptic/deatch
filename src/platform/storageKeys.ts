@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   globalBadges: "cache:global_badges",
   globalEmotes: "cache:global_emotes",
   seenVersion: "app:seen_version",
+  notesUnread: "app:notes_unread",
   firstUsedAt: "app:first_used_at",
   promoHandledAt: "app:promo_handled_at",
   noticeDismissed: "app:notice_dismissed",

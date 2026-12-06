@@ -10,8 +10,10 @@ First add a `## vX.Y.Z — D Month YYYY` section to `CHANGELOG.md` (the
 without one, and the workflow puts the section on the GitHub Release page. The
 app bundles `CHANGELOG.md` and shows every release on its "What's new" page,
 opened from the title bar. The first time an updated copy starts, a popup shows
-the summary and the `New` and `Improved` lines, with a button to that page; new
-installs skip it.
+the summary and the `New` and `Improved` lines, with a button to that page, but
+only after a minor or major update (0.5.x to 0.6.0). A patch update shows a dot
+on the "What's new" button instead, until the page is opened. New installs
+skip both. Release new features as a minor so users see them.
 
 Write for streamers and mods, not developers:
 

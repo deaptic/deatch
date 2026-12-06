@@ -1,4 +1,11 @@
-import { createResource, createSignal, For, onCleanup, Show } from "solid-js";
+import {
+  createResource,
+  createSignal,
+  For,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { releases, RELEASES_URL } from "../../shared/changelog.ts";
 import { t } from "../../shared/i18n/index.ts";
 import { open } from "../../platform/browser.ts";
@@ -8,6 +15,7 @@ import Page from "../../kit/Page.tsx";
 import SectionTitle from "../../kit/SectionTitle.tsx";
 import Text from "../../kit/Text.tsx";
 import { loadChangelog } from "./load.ts";
+import { read } from "./store.ts";
 import Notes from "./Notes.tsx";
 import { feedback } from "../feedback/index.ts";
 
@@ -28,6 +36,7 @@ export default function Changelog() {
     { rootMargin: "400px" },
   );
   onCleanup(() => observer.disconnect());
+  onMount(read);
 
   return (
     <Page>

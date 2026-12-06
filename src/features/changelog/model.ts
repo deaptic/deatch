@@ -10,6 +10,12 @@ export function isNewToUser(
   return seen === null ? usedBefore : seen !== current;
 }
 
+const featureLine = (version: string) =>
+  version.split(".").slice(0, 2).join(".");
+
+export const isFeatureUpdate = (seen: string | null, current: string) =>
+  seen === null || featureLine(seen) !== featureLine(current);
+
 export function highlights(changelog: string, version: string): Notes | null {
   const text = notesFor(changelog, version);
   if (!text) return null;

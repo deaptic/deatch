@@ -7,7 +7,9 @@ description: Write the CHANGELOG.md section for the next Deatch release from the
 
 Writes one new section at the top of `CHANGELOG.md`. The section becomes the
 GitHub Release text and an entry on the app's "What's new" page; its summary and
-`New` and `Improved` lines also pop up the first time an updated copy starts.
+`New` and `Improved` lines also pop up the first time an updated copy starts,
+but only for a minor or major release; a patch only puts a dot on the "What's
+new" button.
 
 ## Steps
 
@@ -20,7 +22,8 @@ GitHub Release text and an entry on the app's "What's new" page; its summary and
    - Open a commit's diff only when its message still doesn't make clear what a
      user would notice.
 3. Ask which version this is if the user didn't say: the next patch, unless the
-   release adds something big enough for a minor.
+   release adds something users should hear about, then a minor, since only
+   minor and major releases pop up.
 4. Write the section under the `# Changelog` intro, following the writing rules
    in `docs/RELEASING.md`, in this shape:
 

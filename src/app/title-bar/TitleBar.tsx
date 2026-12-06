@@ -13,6 +13,8 @@ import {
 } from "lucide-solid";
 import { Show } from "solid-js";
 import { about } from "../../features/about/index.ts";
+import { changelog } from "../../features/changelog/index.ts";
+import Dot from "../../kit/Dot.tsx";
 import {
   closeWindow,
   minimizeWindow,
@@ -115,6 +117,11 @@ export default function TitleBar() {
               onClick={showChangelog}
             >
               <Sparkles class="size-4" />
+              <Show when={changelog.unread()}>
+                <span class="pointer-events-none absolute top-2 right-2.5 flex">
+                  <Dot tone="accent" />
+                </span>
+              </Show>
             </TitleBarButton>
           </Show>
           <TitleBarButton
