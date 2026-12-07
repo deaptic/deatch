@@ -2,6 +2,18 @@
 
 What's new in each version of Deatch, newest first.
 
+## v0.5.5 — 7 December 2026
+
+Jump to message in the Inbox works again, and mentions can all be marked as read at once.
+
+### New
+
+- Mark all as read on the Inbox Mentions tab moves every unread mention to Earlier in one click.
+
+### Fixed
+
+- Jump to message in the Inbox opens the channel at the mention instead of at the latest messages.
+
 ## v0.5.4 — 6 December 2026
 
 The message box always empties when you send, and fewer interruptions after small updates.
