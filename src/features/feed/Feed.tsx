@@ -310,9 +310,7 @@ export default function Feed(props: Props) {
     untrack(scroll.read);
     const loaded = messageList().some((m) => m.message_id === target.messageId);
     if (!loaded) {
-      if (ownsHistory() && feeds[props.broadcasterId]?.backfilled) {
-        untrack(() => lookUp(target.messageId));
-      }
+      if (ownsHistory()) untrack(() => lookUp(target.messageId));
       return;
     }
     jumping = target.messageId;

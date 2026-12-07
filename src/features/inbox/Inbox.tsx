@@ -1,3 +1,4 @@
+import { CheckCheck } from "lucide-solid";
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { t } from "../../shared/i18n/index.ts";
 import * as shortcuts from "../../shared/keyboard/shortcuts.ts";
@@ -6,6 +7,7 @@ import {
   createListNavigation,
   wrapIndex,
 } from "../../shared/solid/createListNavigation.ts";
+import IconButton from "../../kit/IconButton.tsx";
 import Segmented from "../../kit/Segmented.tsx";
 import SectionTitle from "../../kit/SectionTitle.tsx";
 import Surface from "../../kit/Surface.tsx";
@@ -118,7 +120,15 @@ export default function Inbox(props: Props) {
             onChange={setTab}
           />
           <Show when={tab() === "mentions"}>
-            <span class="ml-auto">
+            <span class="ml-auto flex gap-1">
+              <IconButton
+                label={t("INBOX_MARK_ALL_READ_LABEL")}
+                size="sm"
+                disabled={mentions.unreadCount() === 0}
+                onClick={mentions.markAllRead}
+              >
+                <CheckCheck class="size-4" />
+              </IconButton>
               <MentionFilter />
             </span>
           </Show>

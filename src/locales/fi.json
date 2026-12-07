@@ -611,6 +611,7 @@
   "INBOX_FILTER_REPLY_LABEL": "Vastaukset",
   "INBOX_JUMP_LABEL": "Siirry viestiin",
   "INBOX_MARK_READ_LABEL": "Merkitse luetuksi",
+  "INBOX_MARK_ALL_READ_LABEL": "Merkitse kaikki luetuiksi",
   "INBOX_MATCHED_LABEL": "”{word}” osui korostussanaan ”{term}”",
   "INBOX_MENTIONS_TAB_LABEL": "Maininnat",
   "INBOX_NEW_TITLE": "Uudet",

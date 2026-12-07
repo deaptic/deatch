@@ -99,6 +99,7 @@ export async function around(
     .catch(() => null);
   if (!current()) return "superseded";
   if (!entries || entries.length === 0) return "missing";
+  supersede(broadcasterId);
   setHistoryViews(broadcasterId, { entries, atOldest: false, atLive: false });
   return "opened";
 }

@@ -611,6 +611,7 @@
   "INBOX_FILTER_REPLY_LABEL": "Replies",
   "INBOX_JUMP_LABEL": "Jump to message",
   "INBOX_MARK_READ_LABEL": "Mark as read",
+  "INBOX_MARK_ALL_READ_LABEL": "Mark all as read",
   "INBOX_MATCHED_LABEL": "“{word}” matched “{term}”",
   "INBOX_MENTIONS_TAB_LABEL": "Mentions",
   "INBOX_NEW_TITLE": "New",

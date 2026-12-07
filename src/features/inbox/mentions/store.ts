@@ -107,6 +107,8 @@ function markReadWhere(match: (m: Mention) => boolean) {
 }
 
 export const markRead = (id: string) => markReadWhere((m) => m.id === id);
+export const markAllRead = () =>
+  markReadWhere((m) => inboxShows(m.reason.kind));
 export function markChannelSeen(broadcasterId: string): void {
   markSeen(broadcasterId);
   markReadWhere((m) => m.broadcasterId === broadcasterId);
