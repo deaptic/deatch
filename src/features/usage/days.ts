@@ -99,11 +99,26 @@ const isRun = (value: unknown): value is Run =>
   "startedAt" in value &&
   typeof value.startedAt === "number";
 
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function runFrom(stored: string | null): Run | null {
+  if (stored === null) return null;
+  if (DAY_ONLY.test(stored)) {
+    return { day: stored, startedAt: Date.parse(stored) };
+  }
+  try {
+    const value: unknown = JSON.parse(stored);
+    return isRun(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function crashedDay(
-  lastRun: unknown,
+  lastRun: Run | null,
   shutdownAt: number | null,
 ): string | null {
-  if (!isRun(lastRun)) return null;
+  if (!lastRun) return null;
   const windowsShutDown = shutdownAt !== null && shutdownAt > lastRun.startedAt;
   return windowsShutDown ? null : lastRun.day;
 }

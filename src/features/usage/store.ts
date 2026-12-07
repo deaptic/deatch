@@ -12,6 +12,7 @@ import {
   hourOf,
   installDays,
   type Run,
+  runFrom,
   update,
 } from "./days.ts";
 import { usageLastShutdown } from "../../platform/remote.ts";
@@ -107,7 +108,7 @@ export function markSent(days: string[]): void {
 }
 
 export async function noteRunning(): Promise<void> {
-  const lastRun = storage.read(STORAGE_KEYS.usageRunning);
+  const lastRun = runFrom(storage.readText(STORAGE_KEYS.usageRunning));
   const run: Run = { day: today(), startedAt: Date.now() };
   storage.write(STORAGE_KEYS.usageRunning, run);
   const shutdownAt = await usageLastShutdown().catch(() => null);

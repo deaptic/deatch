@@ -12,6 +12,7 @@ import {
   installDays,
   installMonths,
   nextToSend,
+  runFrom,
   unsent,
   update,
 } from "./days.ts";
@@ -107,5 +108,15 @@ test("a run that ended in a Windows shutdown is not a crash", () => {
   expect(crashedDay(run, 500)).toBe("2026-12-07");
   expect(crashedDay(run, null)).toBe("2026-12-07");
   expect(crashedDay(null, null)).toBeNull();
-  expect(crashedDay("2026-12-07", null)).toBeNull();
+});
+
+test("the running note is read in its new and old shapes", () => {
+  const run = { day: "2026-12-07", startedAt: 1_000 };
+  expect(runFrom(JSON.stringify(run))).toStrictEqual(run);
+  expect(runFrom("2026-12-07")).toStrictEqual({
+    day: "2026-12-07",
+    startedAt: Date.parse("2026-12-07"),
+  });
+  expect(runFrom(null)).toBeNull();
+  expect(runFrom("{broken")).toBeNull();
 });
