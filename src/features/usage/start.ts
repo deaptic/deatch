@@ -2,6 +2,7 @@ import { createEffect, createRoot, on, untrack } from "solid-js";
 import { usagePing } from "../../platform/remote.ts";
 import * as storage from "../../platform/storage.ts";
 import { STORAGE_KEYS } from "../../platform/storageKeys.ts";
+import { DEVELOPER_ID } from "../../shared/remote.ts";
 import type { Ping } from "../../shared/usage.ts";
 import { ownLive } from "../channels/index.ts";
 import { connected as linkConnected } from "../link/index.ts";
@@ -43,7 +44,9 @@ const SETTINGS_EVERY_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const sendingAllowed = () =>
-  loaded() && systemUsageStats() && !remoteOff("usageStats");
+  loaded() && user() !== null && systemUsageStats() && !remoteOff("usageStats");
+
+const keptPrivate = () => !systemUsageStats() || user()?.id === DEVELOPER_ID;
 
 function settingsDue(day: string): boolean {
   const last = storage.readText(STORAGE_KEYS.usageSettingsOn);
@@ -80,10 +83,11 @@ function dropPastDays(): void {
 
 export function start(): () => void {
   let sending = false;
+  let crashChecked = false;
 
   function sendPastDays() {
-    if (sending) return;
-    if (!systemUsageStats()) return dropPastDays();
+    if (sending || !crashChecked) return;
+    if (keptPrivate()) return dropPastDays();
     if (!sendingAllowed()) return;
     const records = load();
     const { skipped, next: record } = nextToSend(records, today());
@@ -107,7 +111,10 @@ export function start(): () => void {
       .catch(() => (sending = false));
   }
 
-  noteRunning();
+  void noteRunning().finally(() => {
+    crashChecked = true;
+    sendPastDays();
+  });
   const onInteract = () => noteActive();
   globalThis.addEventListener("pagehide", closedCleanly);
   globalThis.addEventListener("pointerdown", onInteract);

@@ -34,9 +34,9 @@ const queries = (period: Period) => ({
   stickiness: average(period, "engagement.days_used_7d"),
   crashed: average(period, "app.crashed"),
   hours: hours(period),
-  features: `SELECT blob1 AS metric, SUM(_sample_interval) AS days, SUM(_sample_interval * double1) AS times ${from(period)} blob1 IN (${listOf(COUNTERS)}) AND double1 > 0 GROUP BY metric ORDER BY times DESC LIMIT ${TOP_ROWS}`,
+  features: `SELECT blob1 AS metric, SUM(_sample_interval * double1) AS times ${from(period)} blob1 IN (${listOf(COUNTERS)}) AND double1 > 0 GROUP BY metric ORDER BY times DESC LIMIT ${TOP_ROWS}`,
   promos: `SELECT blob2 AS promo, blob1 AS metric, SUM(_sample_interval * double1) AS times ${from(period)} blob1 IN (${listOf(PROMO_METRICS)}) GROUP BY promo, metric`,
-  settings: `SELECT blob2 AS setting, blob3 AS value, SUM(_sample_interval) AS people ${from(period)} blob1 = 'settings.changed' GROUP BY setting, value ORDER BY people DESC LIMIT ${TOP_ROWS}`,
+  settings: `SELECT blob2 AS setting, blob3 AS value, SUM(_sample_interval) AS people ${from(period)} blob1 = 'settings.changed' AND blob2 NOT LIKE 'promos.%' GROUP BY setting, value ORDER BY people DESC LIMIT ${TOP_ROWS}`,
 });
 
 type Key = keyof ReturnType<typeof queries>;
@@ -65,6 +65,21 @@ function dailyUsers(period: Period, rows: Row[]): string {
   return daysOf(period)
     .map((day) => `${weekdayOf(day)} ${users.get(day) ?? 0}`)
     .join(" · ");
+}
+
+function featureRows(results: Results<Key>): Row[] {
+  const userDays = results.daily.reduce(
+    (sum, row) => sum + numberOf(row.users),
+    0,
+  );
+  return results.features.map((row) => {
+    const times = numberOf(row.times);
+    return {
+      metric: String(row.metric),
+      times,
+      perUser: userDays ? tenth(times / userDays) : "-",
+    };
+  });
 }
 
 function promoRows(rows: Row[]): Row[] {
@@ -103,8 +118,8 @@ function text(
     `Busiest hours    ${busiestHours(current.hours)}`,
     `Crashed days     ${now.crashed}%${change("crashed", " pt")}`,
     "",
-    "Feature use (days used · times)",
-    ...table(current.features, ["metric", "days", "times"]),
+    "Feature use (times this week · per user a day)",
+    ...table(featureRows(current), ["metric", "times", "perUser"]),
     "",
     "Promos (shown · clicked · dismissed · click rate)",
     ...table(promoRows(current.promos), [

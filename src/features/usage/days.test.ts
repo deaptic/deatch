@@ -3,6 +3,7 @@ import {
   activeMinute,
   activeDays,
   count,
+  crashedDay,
   dayOf,
   type DayRecord,
   dayMetrics,
@@ -98,4 +99,13 @@ test("an active minute marks the day used and counts it under its local hour", (
     minutes: 2,
     labeled: { "engagement.active_hours": { "21": 2 } },
   });
+});
+
+test("a run that ended in a Windows shutdown is not a crash", () => {
+  const run = { day: "2026-12-07", startedAt: 1_000 };
+  expect(crashedDay(run, 2_000)).toBeNull();
+  expect(crashedDay(run, 500)).toBe("2026-12-07");
+  expect(crashedDay(run, null)).toBe("2026-12-07");
+  expect(crashedDay(null, null)).toBeNull();
+  expect(crashedDay("2026-12-07", null)).toBeNull();
 });

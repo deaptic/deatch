@@ -5,13 +5,16 @@ import {
   count,
   activeMinute,
   countLabeled,
+  crashedDay,
   dayOf,
   type DayRecord,
   fromStored,
   hourOf,
   installDays,
+  type Run,
   update,
 } from "./days.ts";
+import { usageLastShutdown } from "../../platform/remote.ts";
 
 type Milestone = { days: number; sent: boolean };
 
@@ -103,10 +106,13 @@ export function markSent(days: string[]): void {
   );
 }
 
-export function noteRunning(): void {
-  const crashedOn = storage.readText(STORAGE_KEYS.usageRunning);
+export async function noteRunning(): Promise<void> {
+  const lastRun = storage.read(STORAGE_KEYS.usageRunning);
+  const run: Run = { day: today(), startedAt: Date.now() };
+  storage.write(STORAGE_KEYS.usageRunning, run);
+  const shutdownAt = await usageLastShutdown().catch(() => null);
+  const crashedOn = crashedDay(lastRun, shutdownAt);
   if (crashedOn) change(crashedOn, (r) => ({ ...r, crashed: true }));
-  storage.writeText(STORAGE_KEYS.usageRunning, today());
 }
 
 export function closedCleanly(): void {

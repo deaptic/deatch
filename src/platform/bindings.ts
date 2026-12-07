@@ -24,6 +24,7 @@ export const commands = {
 	remoteGetConfig: () => __TAURI_INVOKE<RemoteConfig>("remote_get_config"),
 	remoteSaveConfig: (params: RemoteConfig) => __TAURI_INVOKE<null>("remote_save_config", { params }),
 	usagePing: (params: UsageParams) => __TAURI_INVOKE<null>("usage_ping", { params }),
+	usageLastShutdown: () => __TAURI_INVOKE<number | null>("usage_last_shutdown"),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
 	cancelLogin: () => __TAURI_INVOKE<null>("cancel_login"),
 	restoreSession: () => __TAURI_INVOKE<{

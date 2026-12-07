@@ -64,7 +64,7 @@ export async function install(): Promise<void> {
     await update.install();
     await relaunchApp();
   } catch (e) {
-    usage.noteRunning();
+    void usage.noteRunning();
     setState({ kind: "failed", update, error: errorMessage(e) });
   }
 }

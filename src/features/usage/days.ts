@@ -89,6 +89,25 @@ export const activeMinute =
       hour,
     )({ ...r, active: true, minutes: r.minutes + 1 });
 
+export type Run = { day: string; startedAt: number };
+
+const isRun = (value: unknown): value is Run =>
+  typeof value === "object" &&
+  value !== null &&
+  "day" in value &&
+  typeof value.day === "string" &&
+  "startedAt" in value &&
+  typeof value.startedAt === "number";
+
+export function crashedDay(
+  lastRun: unknown,
+  shutdownAt: number | null,
+): string | null {
+  if (!isRun(lastRun)) return null;
+  const windowsShutDown = shutdownAt !== null && shutdownAt > lastRun.startedAt;
+  return windowsShutDown ? null : lastRun.day;
+}
+
 export const unsent = (records: DayRecord[], today: string): DayRecord[] =>
   records.filter((r) => r.day < today && !r.sent);
 

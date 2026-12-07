@@ -3,6 +3,8 @@ pub mod commands;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+use winreg::enums::HKEY_LOCAL_MACHINE;
+use winreg::RegKey;
 
 use crate::platform::cloud::{os_version, CLOUD_URL};
 use crate::platform::error::Result;
@@ -138,6 +140,22 @@ fn clean(metrics: &Metrics) -> Metrics {
     }
 }
 
+const SHUTDOWN_KEY: &str = r"SYSTEM\CurrentControlSet\Control\Windows";
+const FILETIME_TICKS_PER_MS: u64 = 10_000;
+const FILETIME_TO_UNIX_MS: u64 = 11_644_473_600_000;
+
+pub fn last_shutdown() -> Option<u64> {
+    let key = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(SHUTDOWN_KEY)
+        .ok()?;
+    unix_ms(&key.get_raw_value("ShutdownTime").ok()?.bytes)
+}
+
+fn unix_ms(filetime: &[u8]) -> Option<u64> {
+    let ticks = u64::from_le_bytes(filetime.try_into().ok()?);
+    (ticks / FILETIME_TICKS_PER_MS).checked_sub(FILETIME_TO_UNIX_MS)
+}
+
 pub async fn ping(client: &reqwest::Client, params: &UsageParams) -> Result<()> {
     if cfg!(debug_assertions) || !is_day(&params.ping.day) {
         return Ok(());
@@ -174,8 +192,15 @@ pub async fn ping(client: &reqwest::Client, params: &UsageParams) -> Result<()> 
 
 #[cfg(test)]
 mod tests {
-    use super::{clean, is_day, Metrics};
+    use super::{clean, is_day, unix_ms, Metrics};
     use std::collections::HashMap;
+
+    #[test]
+    fn reads_the_shutdown_time_windows_stores() {
+        let filetime = 133_778_304_000_000_000_u64.to_le_bytes();
+        assert_eq!(unix_ms(&filetime), Some(1_733_356_800_000));
+        assert_eq!(unix_ms(&[1, 2, 3]), None);
+    }
 
     #[test]
     fn only_plain_names_and_safe_values_are_sent() {

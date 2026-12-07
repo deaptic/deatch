@@ -71,7 +71,7 @@ test("the weekly report shows people, weekdays, hours, features, promos and sett
         { label: "09", count: 15 },
         { label: "10", count: 5 },
       ],
-      features: [{ metric: "chat.messages_sent", days: "12", times: "300" }],
+      features: [{ metric: "chat.messages_sent", times: "300" }],
       promos: [
         { promo: "feedback", metric: "promo.shown", times: "40" },
         { promo: "feedback", metric: "promo.clicked", times: "6" },
@@ -99,7 +99,7 @@ test("the weekly report shows people, weekdays, hours, features, promos and sett
     "Busiest hours    21:00 50% · 20:00 30% · 09:00 15%\n",
   );
   expect(text).toContain("Crashed days     2% (+2 pt)");
-  expect(text).toContain("chat.messages_sent   12   300");
+  expect(text).toContain("chat.messages_sent   300   12.5");
   expect(text).toContain("feedback    40   6   0   15%");
   expect(text).toContain("joinChats   0    0   2   -");
   expect(text).toContain("appearance.theme = dark   5");

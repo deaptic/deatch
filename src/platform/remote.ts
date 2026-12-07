@@ -23,6 +23,10 @@ export async function usagePing(params: UsageParams): Promise<void> {
   await invokeCommand(commands.usagePing, [params]);
 }
 
+export function usageLastShutdown(): Promise<number | null> {
+  return invokeCommand(commands.usageLastShutdown, []);
+}
+
 export async function remoteSaveConfig(params: RemoteConfig): Promise<void> {
   await invokeCommand(commands.remoteSaveConfig, [params]);
 }

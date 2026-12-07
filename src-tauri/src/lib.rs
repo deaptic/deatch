@@ -74,6 +74,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             remote::commands::remote_get_config,
             remote::commands::remote_save_config,
             usage::commands::usage_ping,
+            usage::commands::usage_last_shutdown,
             twitch::auth::commands::get_device_code,
             twitch::auth::commands::cancel_login,
             twitch::auth::commands::restore_session,
