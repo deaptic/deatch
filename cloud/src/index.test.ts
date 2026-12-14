@@ -13,6 +13,9 @@ const body = JSON.stringify({
 });
 
 const written = vi.fn();
+const ai = vi.fn(() =>
+  Promise.resolve({ choices: [{ message: { content: "es\nHello" } }] }),
+);
 
 const memoryStore = (entries: Record<string, string> = {}) => {
   const data = new Map(Object.entries(entries));
@@ -35,6 +38,8 @@ const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   UPDATE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
   ACCOUNT_ID: "account",
   CONFIG_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  TRANSLATE_LIMIT: { limit: () => Promise.resolve({ success: allowed }) },
+  AI: { run: ai },
   TWITCH_CLIENT_ID: "deatch",
   USAGE: { writeDataPoint: written },
   STORE: store,
@@ -291,4 +296,39 @@ test("only the developer's Deatch token can change the remote settings", async (
     settings,
   );
   expect(await read.json()).toStrictEqual(JSON.parse(config));
+});
+
+test("translations need a Deatch token and stop at the daily limit", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_url: string, init?: RequestInit) => {
+      const token = new Headers(init?.headers).get("authorization");
+      return Promise.resolve(
+        token === "OAuth viewer"
+          ? Response.json({ user_id: "123", client_id: "deatch" })
+          : new Response(null, { status: 401 }),
+      );
+    }),
+  );
+  ai.mockClear();
+  const store = memoryStore();
+  const ask = (token: string | null) =>
+    worker.fetch(
+      new Request("https://cloud.test/v1/translate", {
+        method: "POST",
+        body: JSON.stringify({ text: "hola", target: "en" }),
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      }),
+      env(true, store),
+    );
+  expect((await ask(null)).status).toBe(401);
+  expect((await ask("forged")).status).toBe(401);
+  expect(ai).not.toHaveBeenCalled();
+  const answered = await ask("viewer");
+  expect(await answered.json()).toStrictEqual({ from: "es", text: "Hello" });
+  const today = `translations:123:${new Date().toISOString().slice(0, 10)}`;
+  expect(store.data.get(today)).toBe("1");
+  store.data.set(today, "50");
+  expect((await ask("viewer")).status).toBe(429);
+  expect(ai).toHaveBeenCalledTimes(1);
 });

@@ -34,6 +34,7 @@ import Source from "./Source.tsx";
 import Text from "../../../kit/Text.tsx";
 import { isNewAccount, knownUser } from "../../users/index.ts";
 import { formatElapsed } from "../../../shared/format/duration.ts";
+import { translate, TranslationLine } from "../../translate/index.ts";
 
 export type MessageOptions = UserActions & {
   emotes: EmoteMap;
@@ -318,6 +319,18 @@ export default function Message(props: Props) {
           <LinkPreviews urls={links()} />
         </Show>
       </FeedItem.Content>
+      <Show
+        when={
+          (!item.deleted || props.showDeletedContent) &&
+          translate.of(item.message_id)
+        }
+      >
+        {(translation) => (
+          <FeedItem.Detail>
+            <TranslationLine translation={translation()} />
+          </FeedItem.Detail>
+        )}
+      </Show>
     </FeedItem>
   );
 }

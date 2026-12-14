@@ -1378,5 +1378,17 @@
   "WINDOW_TRAY_SETTINGS_LABEL": "Asetukset",
   "WINDOW_TRAY_STREAMER_MODE_LABEL": "Striimaajatila",
   "WINDOW_TRAY_UNREAD_LABEL": "{app} · {count} lukematta",
-  "WINDOW_ZOOM_STATUS": "Zoomaus {value}"
+  "WINDOW_ZOOM_STATUS": "Zoomaus {value}",
+  "MENU_TRANSLATE_LABEL": "Käännä",
+  "MENU_AI_LABEL": "AI",
+  "FEED_TRANSLATE_PROMPT_TITLE": "Käännetäänkö tekoälyllä?",
+  "FEED_TRANSLATE_PROMPT_DESCRIPTION": "Deatch lähettää viestin palvelimelleen, jossa tekoäly tunnistaa kielen ja kääntää viestin sovelluksen kielelle. Käännöksiä on 50 päivässä. Voit poistaa tämän käytöstä milloin tahansa kohdassa Asetukset, Järjestelmä.",
+  "FEED_TRANSLATE_PROMPT_CANCEL_LABEL": "Peruuta",
+  "FEED_TRANSLATE_PROMPT_CONFIRM_LABEL": "Ota käyttöön ja käännä",
+  "FEED_TRANSLATING_STATUS": "Käännetään…",
+  "FEED_TRANSLATED_LABEL": "Käännös, alkukieli: {language}",
+  "FEED_TRANSLATE_SAME_LABEL": "Valmiiksi kielellä: {language}",
+  "FEED_TRANSLATE_LIMIT_ERROR": "Käännösraja täynnä. Yritä myöhemmin uudelleen.",
+  "SETTINGS_SYSTEM_TRANSLATE_LABEL": "Käännä tekoälyllä",
+  "SETTINGS_SYSTEM_TRANSLATE_DESCRIPTION": "Lisää viestin valikkoon Käännä-kohdan. Viesti lähetetään Deatchin palvelimelle, ja tekoäly kääntää sen. Enintään 50 päivässä."
 }

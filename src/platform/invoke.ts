@@ -6,7 +6,11 @@ function detailOf(e: unknown): string {
   return `unknown: ${e instanceof Error ? e.message : String(e)}`;
 }
 
-const EXPECTED: ReadonlySet<unknown> = new Set(["unreachable", "helix"]);
+const EXPECTED: ReadonlySet<unknown> = new Set([
+  "unreachable",
+  "helix",
+  "rateLimited",
+]);
 
 const isExpected = (e: unknown) => isAppError(e) && EXPECTED.has(e.kind);
 

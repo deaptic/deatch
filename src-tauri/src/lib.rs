@@ -11,6 +11,7 @@ mod platform;
 mod previews;
 mod remote;
 mod reports;
+mod translate;
 mod tray;
 mod twitch;
 mod usage;
@@ -73,6 +74,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             reports::commands::reports_set_page,
             remote::commands::remote_get_config,
             remote::commands::remote_save_config,
+            translate::commands::translate_message,
             usage::commands::usage_ping,
             usage::commands::usage_last_shutdown,
             twitch::auth::commands::get_device_code,

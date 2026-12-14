@@ -37,6 +37,14 @@ name = "CONFIG_LIMIT"
 namespace_id = "1006"
 simple = { limit = 10, period = 60 }
 
+[[ratelimits]]
+name = "TRANSLATE_LIMIT"
+namespace_id = "1007"
+simple = { limit = 10, period = 60 }
+
+[ai]
+binding = "AI"
+
 [[kv_namespaces]]
 binding = "STORE"
 id = "2cbb79b5f7bb4c08880c592b07222bc5"

@@ -62,6 +62,10 @@ export const METRICS = {
     type: "counter",
     description: "Chat messages sent from the composer.",
   },
+  "chat.translated": {
+    type: "counter",
+    description: "Chat messages translated with AI.",
+  },
   "whisper.sent": {
     type: "counter",
     description: "Whispers sent.",

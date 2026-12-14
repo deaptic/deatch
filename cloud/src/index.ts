@@ -15,6 +15,13 @@ import {
 } from "./stats/index.ts";
 import { DEVELOPER_ID } from "../../src/shared/remote.ts";
 import { describeConfig, parseConfig } from "./config.ts";
+import {
+  DAILY_TRANSLATIONS,
+  MODEL,
+  modelInput,
+  parseAnswer,
+  parseRequest,
+} from "./translate.ts";
 
 type RateLimit = {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -39,6 +46,8 @@ export type Env = {
   USAGE_LIMIT: RateLimit;
   UPDATE_LIMIT: RateLimit;
   CONFIG_LIMIT: RateLimit;
+  TRANSLATE_LIMIT: RateLimit;
+  AI: { run(model: string, input: object): Promise<unknown> };
   ACCOUNT_ID: string;
   TWITCH_CLIENT_ID: string;
   ANALYTICS_TOKEN?: string;
@@ -242,17 +251,49 @@ async function identify(token: string): Promise<Identity | null> {
   return identity;
 }
 
-async function maintainer(request: Request, env: Env): Promise<number | null> {
+async function deatchUser(
+  request: Request,
+  env: Env,
+): Promise<string | number> {
   const token = request.headers
     .get("authorization")
     ?.match(/^Bearer (\S+)$/)?.[1];
   if (!token) return 401;
   const identity = await identify(token);
   if (!identity) return 401;
-  const isDeveloper =
-    identity.userId === DEVELOPER_ID &&
-    identity.clientId === env.TWITCH_CLIENT_ID;
-  return isDeveloper ? null : 403;
+  return identity.clientId === env.TWITCH_CLIENT_ID ? identity.userId : 403;
+}
+
+async function maintainer(request: Request, env: Env): Promise<number | null> {
+  const userId = await deatchUser(request, env);
+  if (typeof userId === "number") return userId;
+  return userId === DEVELOPER_ID ? null : 403;
+}
+
+async function translate(request: Request, env: Env): Promise<Response> {
+  const body = await readJson(request, env.TRANSLATE_LIMIT);
+  if (body instanceof Response) return body;
+  const userId = await deatchUser(request, env);
+  if (typeof userId === "number") return status(userId);
+  const wanted = parseRequest(body);
+  if (!wanted) return status(400);
+  const dayKey = `translations:${userId}:${new Date().toISOString().slice(0, 10)}`;
+  const used = Number(await env.STORE.get(dayKey)) || 0;
+  if (used >= DAILY_TRANSLATIONS) return status(429);
+  await env.STORE.put(dayKey, String(used + 1), { expirationTtl: DAY_TTL_S });
+  let answer: unknown;
+  try {
+    answer = await env.AI.run(MODEL, modelInput(wanted));
+  } catch (e) {
+    console.error(`translate failed: ${String(e)}`);
+    return status(502);
+  }
+  const translation = parseAnswer(answer);
+  if (!translation) {
+    console.error("translate failed: unreadable answer");
+    return status(502);
+  }
+  return Response.json(translation);
 }
 
 async function saveConfig(request: Request, env: Env): Promise<Response> {
@@ -325,6 +366,7 @@ const POST_ROUTES: Record<string, (r: Request, e: Env) => Promise<Response>> = {
   "/v1/feedback": sendFeedback,
   "/v1/errors": sendError,
   "/v1/usage": sendUsage,
+  "/v1/translate": translate,
 };
 
 export default {

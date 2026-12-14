@@ -1378,5 +1378,17 @@
   "WINDOW_TRAY_SETTINGS_LABEL": "Settings",
   "WINDOW_TRAY_STREAMER_MODE_LABEL": "Streamer mode",
   "WINDOW_TRAY_UNREAD_LABEL": "{app} · {count} unread",
-  "WINDOW_ZOOM_STATUS": "Zoom {value}"
+  "WINDOW_ZOOM_STATUS": "Zoom {value}",
+  "MENU_TRANSLATE_LABEL": "Translate",
+  "MENU_AI_LABEL": "AI",
+  "FEED_TRANSLATE_PROMPT_TITLE": "Translate with AI?",
+  "FEED_TRANSLATE_PROMPT_DESCRIPTION": "Deatch sends the message to its server, where an AI model detects the language and translates it into your app language. You get 50 translations a day. Turn this off any time in Settings, System.",
+  "FEED_TRANSLATE_PROMPT_CANCEL_LABEL": "Cancel",
+  "FEED_TRANSLATE_PROMPT_CONFIRM_LABEL": "Turn on and translate",
+  "FEED_TRANSLATING_STATUS": "Translating…",
+  "FEED_TRANSLATED_LABEL": "Translated from {language}",
+  "FEED_TRANSLATE_SAME_LABEL": "Already in {language}",
+  "FEED_TRANSLATE_LIMIT_ERROR": "Translation limit reached. Try again later.",
+  "SETTINGS_SYSTEM_TRANSLATE_LABEL": "Translate with AI",
+  "SETTINGS_SYSTEM_TRANSLATE_DESCRIPTION": "Adds Translate to the message menu. The message is sent to Deatch's server and translated by an AI model, up to 50 a day."
 }

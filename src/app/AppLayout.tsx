@@ -14,6 +14,7 @@ import { Explore } from "../features/explore/index.ts";
 import { Home } from "../features/home/index.ts";
 import ChatPanes from "./ChatPanes.tsx";
 import { LinkPrompt } from "../features/previews/index.ts";
+import { TranslatePrompt } from "../features/translate/index.ts";
 import {
   closeOverlay,
   isOverlayOpen,
@@ -159,6 +160,9 @@ export default function AppLayout(props: AppLayoutProps) {
         </Boundary>
         <Boundary silent>
           <LinkPrompt />
+        </Boundary>
+        <Boundary silent>
+          <TranslatePrompt />
         </Boundary>
         <Boundary silent>
           <UpdateNotes />

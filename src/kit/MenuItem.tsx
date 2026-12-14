@@ -1,5 +1,6 @@
 import { Check, ChevronRight } from "lucide-solid";
 import { type JSX, Show, useContext } from "solid-js";
+import Chip from "./Chip.tsx";
 import Kbd from "./Kbd.tsx";
 import { MenuClose } from "./menuClose.ts";
 
@@ -7,6 +8,7 @@ type Props = {
   label: string;
   icon?: JSX.Element;
   hint?: string;
+  tag?: string;
   shortcut?: string;
   submenu?: boolean;
   active?: boolean;
@@ -58,6 +60,9 @@ export default function MenuItem(props: Props) {
         </span>
       </Show>
       <span class="truncate">{props.label}</span>
+      <Show when={props.tag}>
+        {(tag) => <Chip variant="label" label={tag()} />}
+      </Show>
       <Show when={props.checked !== undefined}>
         <span
           class={`ml-auto shrink-0 size-4.5 grid place-items-center rounded-xs border transition-colors duration-snap [&>svg]:size-3.5 ${

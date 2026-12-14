@@ -88,6 +88,7 @@ const SECTIONS = {
     followedChannels: bool(false),
     errorReports: bool(true),
     usageStats: bool(true),
+    translate: bool(false),
   }),
   moderation: object({
     autoShoutoutOnRaid: bool(false),

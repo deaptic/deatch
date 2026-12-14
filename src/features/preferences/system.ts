@@ -44,3 +44,9 @@ export const systemUsageStats = () => prefs.system.usageStats;
 export function setSystemUsageStats(value: boolean) {
   setPrefs("system", "usageStats", value);
 }
+
+export const systemTranslate = () => prefs.system.translate;
+
+export function setSystemTranslate(value: boolean) {
+  setPrefs("system", "translate", value);
+}

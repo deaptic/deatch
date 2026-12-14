@@ -2,6 +2,7 @@ import {
   ClipboardPaste,
   Copy,
   CornerUpLeft,
+  Languages,
   Pin,
   PinOff,
   Reply,
@@ -21,6 +22,7 @@ import type { FeedMessage } from "../feed/index.ts";
 import { noticeOnFailure, textOf } from "../feed/index.ts";
 import * as clipboard from "../../kit/clipboard.ts";
 import { usage } from "../usage/index.ts";
+import { translate } from "../translate/index.ts";
 
 type Props = {
   x: number;
@@ -64,6 +66,16 @@ export default function MessageContextMenu(props: Props) {
         icon={<Copy />}
         onClick={() => clipboard.copy(textOf(props.msg))}
       />
+      <Show when={!props.msg.deleted && textOf(props.msg).trim()}>
+        <MenuItem
+          label={t("MENU_TRANSLATE_LABEL")}
+          tag={t("MENU_AI_LABEL")}
+          icon={<Languages />}
+          onClick={() =>
+            translate.request(props.msg.message_id, textOf(props.msg))
+          }
+        />
+      </Show>
       <Show when={props.showCopypasta}>
         <MenuItem
           label={t("MENU_COPYPASTA_LABEL")}

@@ -55,6 +55,15 @@ updater falls back to GitHub directly.
 The KV store is created once with `vp run cloud:store`; its id goes in
 `wrangler.toml`.
 
+## Translation
+
+`POST /v1/translate` takes `{ text, target }` with `Authorization: Bearer
+<Twitch token>` and answers `{ from, text }`. Only tokens made for Deatch are
+accepted, checked the same way as remote settings. Each Twitch account gets
+`DAILY_TRANSLATIONS` a day, counted in KV under `translations:<user>:<day>`,
+plus `TRANSLATE_LIMIT` per minute per IP. Workers AI (`MODEL` in
+`src/translate.ts`) detects the language and translates; nothing is stored.
+
 ## Usage statistics
 
 Every metric is declared once in `METRICS` in `src/shared/usage.ts`, with its

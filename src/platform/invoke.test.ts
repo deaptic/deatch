@@ -6,7 +6,7 @@ const failing = (error: unknown) =>
     throw error;
   };
 
-test("an unreachable server or a refusal from Twitch is a warning, broken data is an error", async () => {
+test("an unreachable server, a refusal or a hit limit is a warning, broken data is an error", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
@@ -22,7 +22,10 @@ test("an unreachable server or a refusal from Twitch is a warning, broken data i
       [],
     ),
   ).rejects.toBeTruthy();
-  expect(warn).toHaveBeenCalledTimes(2);
+  await expect(
+    invokeCommand(failing({ kind: "rateLimited" }), []),
+  ).rejects.toBeTruthy();
+  expect(warn).toHaveBeenCalledTimes(3);
   expect(error).not.toHaveBeenCalled();
 
   await expect(

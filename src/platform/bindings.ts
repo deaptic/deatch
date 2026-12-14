@@ -23,6 +23,7 @@ export const commands = {
 	reportsSetPage: (params: ReportsPageParams) => __TAURI_INVOKE<null>("reports_set_page", { params }),
 	remoteGetConfig: () => __TAURI_INVOKE<RemoteConfig>("remote_get_config"),
 	remoteSaveConfig: (params: RemoteConfig) => __TAURI_INVOKE<null>("remote_save_config", { params }),
+	translateMessage: (params: TranslateParams) => __TAURI_INVOKE<Translation>("translate_message", { params }),
 	usagePing: (params: UsageParams) => __TAURI_INVOKE<null>("usage_ping", { params }),
 	usageLastShutdown: () => __TAURI_INVOKE<number | null>("usage_last_shutdown"),
 	getDeviceCode: () => __TAURI_INVOKE<DcfAuthResponse>("get_device_code"),
@@ -1327,6 +1328,16 @@ export type TopClipsParams = {
 };
 
 export type Topic = "style" | "assets" | "entries";
+
+export type TranslateParams = {
+	text: string,
+	target: string,
+};
+
+export type Translation = {
+	from: string,
+	text: string,
+};
 
 export type TrayAction = TrayChoice;
 
