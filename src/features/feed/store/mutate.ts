@@ -50,6 +50,12 @@ const eventWithId =
   (e: FeedEntry): e is FeedEvent =>
     e.kind === "event" && e.id === id;
 
+export function markResent(broadcasterId: string, eventId: string) {
+  updateFirst(broadcasterId, eventWithId(eventId), (e) => {
+    if (e.unsent) e.unsent.resent = true;
+  });
+}
+
 export function markMessageDeleted(broadcasterId: string, messageId: string) {
   updateFirst(
     broadcasterId,

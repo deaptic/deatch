@@ -146,10 +146,11 @@ pub struct FfzRoomBadges {
 
 #[derive(Deserialize)]
 pub(super) struct FfzRoomResponse {
+    #[serde(default)]
     room: FfzRoom,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 struct FfzRoom {
     #[serde(default)]
     mod_urls: Option<Value>,
@@ -368,6 +369,15 @@ mod tests {
             serde_json::from_str(r#"{"error":"Not Found","message":"No such room","status":404}"#)
                 .unwrap();
         assert!(Vec::<EmoteEntry>::from(response).is_empty());
+    }
+
+    #[test]
+    fn missing_ffz_room_body_parses_as_no_room_badges() {
+        let response: FfzRoomResponse =
+            serde_json::from_str(r#"{"error":"Not Found","message":"No such room","status":404}"#)
+                .unwrap();
+        let badges = FfzRoomBadges::from(response);
+        assert!(badges.moderator.is_none() && badges.vip.is_none());
     }
 
     #[test]

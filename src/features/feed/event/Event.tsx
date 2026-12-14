@@ -21,6 +21,7 @@ export type EventOptions = UserActions & {
   emotes: EmoteMap;
   cheermotes: CheermoteMap;
   onEventContextMenu?: (x: number, y: number, item: FeedEvent) => void;
+  onResend?: (item: FeedEvent) => void;
 };
 
 type Props = ItemLayout & EventOptions & { item: FeedEvent };
@@ -106,8 +107,8 @@ export default function Event(props: Props) {
         </FeedItem.Tile>
       )}
       overlay={() => (
-        <Show when={item.clip || item.unban_request}>
-          <Actions item={item} />
+        <Show when={item.clip || item.unban_request || item.unsent}>
+          <Actions item={item} onResend={props.onResend} />
         </Show>
       )}
       onContextMenu={

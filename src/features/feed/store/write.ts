@@ -4,9 +4,9 @@ import { append, insert, prepend } from "./ops.ts";
 import { limitFor } from "./caps.ts";
 import type { ChannelFeed } from "./core.ts";
 import { isBackground } from "../../channels/index.ts";
-import type { FeedEntry, NoticeText } from "../types.ts";
-import { feedEvent } from "../entries/feedEvent.ts";
-import { LOCAL } from "../../../shared/moderateActions.ts";
+import type { FeedEntry, NoticeText, Unsent } from "../types.ts";
+import { feedEvent, noticeText } from "../entries/feedEvent.ts";
+import { LOCAL, UNSENT } from "../../../shared/moderateActions.ts";
 import { selectedChannel } from "../../navigation/index.ts";
 import { errorMessage } from "../../../shared/error.ts";
 
@@ -44,6 +44,20 @@ export function appendLocalNotice(
   appendItem(
     broadcasterId,
     feedEvent(noticeType, notice, Date.now(), { silent: true }),
+  );
+}
+
+export function appendUnsent(
+  broadcasterId: string,
+  reason: string,
+  unsent: Omit<Unsent, "resent">,
+) {
+  appendItem(
+    broadcasterId,
+    feedEvent(UNSENT, noticeText(reason, unsent.text), Date.now(), {
+      silent: true,
+      unsent: { ...unsent, resent: false },
+    }),
   );
 }
 

@@ -123,7 +123,6 @@ export default function Composer(props: Props) {
     const outcome = await sent;
     if (getDraft(props.broadcasterId) === typed)
       clearDraft(props.broadcasterId);
-    if (outcome === "failed") return;
     if (outcome === "sent") {
       emotes.recordSent(text);
       usage.mark("chat.messages_sent");

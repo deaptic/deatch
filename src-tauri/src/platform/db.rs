@@ -50,21 +50,6 @@ impl Databases {
         work(&mut conn)
     }
 
-    pub fn upkeep<R>(
-        &self,
-        account: &UserId,
-        work: impl FnOnce(&mut Connection) -> Result<R>,
-    ) -> Result<R> {
-        let cached = lock(&self.open).get(account).cloned();
-        if let Some(conn) = cached {
-            return work(&mut lock(&conn));
-        }
-        let mut conn = self.connect(account)?;
-        let result = work(&mut conn);
-        close(account, conn);
-        result
-    }
-
     pub fn close(&self) {
         for (account, conn) in lock(&self.open).drain() {
             match Arc::into_inner(conn) {

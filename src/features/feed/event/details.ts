@@ -154,6 +154,10 @@ const LOOKS: Record<string, Look> & { local: Look } = {
     color: "var(--color-ink-faint)",
     Icon: Info,
   },
+  unsent: {
+    color: "var(--color-negative)",
+    Icon: TriangleAlert,
+  },
 };
 
 const ANNOUNCEMENT_COLORS: Record<

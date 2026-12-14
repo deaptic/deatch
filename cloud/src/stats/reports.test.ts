@@ -30,6 +30,7 @@ test("the daily report shows the day's health by version", () => {
         { label: "ffzGetGlobalEmotes", count: 14 },
         { label: "seventvGetChannelEmotes", count: 2 },
       ],
+      refused: [{ label: "sendShoutout 429", count: 5 }],
       versions: [
         { version: "0.5.2", metric: "engagement.active_minutes", pings: 2 },
         { version: "0.6.0", metric: "engagement.active_minutes", pings: 17 },
@@ -48,6 +49,7 @@ test("the daily report shows the day's health by version", () => {
   expect(text).toContain(
     "Couldn't reach   ffzGetGlobalEmotes 14 users (+14) · seventvGetChannelEmotes 2 users (+2)",
   );
+  expect(text).toContain("Twitch refused   sendShoutout 429 5 users (+5)");
   expect(text).toContain("  0.6.0   17   1   29\n  0.5.2   2    0   0");
 });
 

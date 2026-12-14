@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vite-plus/test";
 import { invokeCommand } from "../../platform/invoke.ts";
 import {
+  commandFailure,
   formatLog,
   isMissedCallback,
   isReloadNotice,
-  unreachableCommand,
 } from "./formatLog.ts";
 
 test("joins strings and serializes objects", () => {
@@ -83,26 +83,35 @@ test("recognises a callback that died with an old page", () => {
   expect(isMissedCallback(["IPC custom protocol failed"])).toBe(false);
 });
 
-test("names the command that could not reach its service", () => {
+test("reads which command failed, how, and Twitch's status", () => {
   expect(
-    unreachableCommand([
+    commandFailure([
       "[cmd] ffzGetGlobalEmotes failed: unreachable: error sending request (5012 ms)",
     ]),
-  ).toBe("ffzGetGlobalEmotes");
+  ).toEqual({
+    command: "ffzGetGlobalEmotes",
+    kind: "unreachable",
+    status: null,
+  });
   expect(
-    unreachableCommand([
-      "[cmd] ffzGetGlobalEmotes failed: invalid: bad json (3 ms)",
+    commandFailure([
+      "[cmd] sendShoutout failed: helix 429: The broadcaster may not give another Shoutout (40 ms)",
     ]),
-  ).toBeNull();
-  expect(unreachableCommand([{ kind: "unreachable" }])).toBeNull();
+  ).toEqual({ command: "sendShoutout", kind: "helix", status: "429" });
+  expect(commandFailure(["something else"])).toBeNull();
+  expect(commandFailure([{ kind: "unreachable" }])).toBeNull();
 });
 
-test("reads the command name from the warning a failed command logs", async () => {
+test("reads the failure from the warning a failed command logs", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  async function fetchThing(): Promise<never> {
-    throw { kind: "unreachable", message: "timed out" };
+  async function sendThing(): Promise<never> {
+    throw { kind: "helix", message: { status: 400, message: "bad body" } };
   }
-  await expect(invokeCommand(fetchThing, [])).rejects.toBeTruthy();
-  expect(unreachableCommand(warn.mock.calls[0] ?? [])).toBe("fetchThing");
+  await expect(invokeCommand(sendThing, [])).rejects.toBeTruthy();
+  expect(commandFailure(warn.mock.calls[0] ?? [])).toEqual({
+    command: "sendThing",
+    kind: "helix",
+    status: "400",
+  });
   warn.mockRestore();
 });

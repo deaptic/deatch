@@ -102,6 +102,14 @@ export type FeedEvent = {
   announcement_color?: AnnouncementColor;
   clip?: { id: string };
   unban_request?: { id: string };
+  unsent?: Unsent;
+};
+
+export type Unsent = {
+  text: string;
+  reply: string | null;
+  pin: boolean;
+  resent: boolean;
 };
 
 export type FeedEntry = FeedMessage | FeedEvent;

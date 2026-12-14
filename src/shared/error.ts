@@ -27,11 +27,14 @@ export function isAppError(e: unknown): e is AppError {
 
 export function errorDetail(e: AppError): string {
   if (!("message" in e)) return e.kind;
+  if (e.kind === "helix") {
+    return `helix ${e.message.status}: ${e.message.message}`;
+  }
   const detail = typeof e.message === "string" ? e.message : e.message.scope;
   return `${e.kind}: ${detail}`;
 }
 
 export function errorMessage(e: unknown): string {
   if (!isAppError(e)) return e instanceof Error ? e.message : String(e);
-  return e.kind === "helix" ? e.message : t(MESSAGES[e.kind]);
+  return e.kind === "helix" ? e.message.message : t(MESSAGES[e.kind]);
 }
