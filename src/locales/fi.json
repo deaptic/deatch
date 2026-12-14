@@ -1382,7 +1382,7 @@
   "MENU_TRANSLATE_LABEL": "Käännä",
   "MENU_AI_LABEL": "AI",
   "FEED_TRANSLATE_PROMPT_TITLE": "Käännetäänkö tekoälyllä?",
-  "FEED_TRANSLATE_PROMPT_DESCRIPTION": "Deatch lähettää viestin palvelimelleen, jossa tekoäly tunnistaa kielen ja kääntää viestin sovelluksen kielelle. Käännöksiä on 50 päivässä. Voit poistaa tämän käytöstä milloin tahansa kohdassa Asetukset, Järjestelmä.",
+  "FEED_TRANSLATE_PROMPT_DESCRIPTION": "Deatch lähettää viestin palvelimelleen, jossa tekoäly tunnistaa kielen ja kääntää viestin sovelluksen kielelle. Käännöksiä on 50 päivässä. Voit poistaa tämän käytöstä milloin tahansa kohdassa Asetukset, Kieli ja aika.",
   "FEED_TRANSLATE_PROMPT_CANCEL_LABEL": "Peruuta",
   "FEED_TRANSLATE_PROMPT_CONFIRM_LABEL": "Ota käyttöön ja käännä",
   "FEED_TRANSLATING_STATUS": "Käännetään…",

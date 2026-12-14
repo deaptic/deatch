@@ -1382,7 +1382,7 @@
   "MENU_TRANSLATE_LABEL": "Translate",
   "MENU_AI_LABEL": "AI",
   "FEED_TRANSLATE_PROMPT_TITLE": "Translate with AI?",
-  "FEED_TRANSLATE_PROMPT_DESCRIPTION": "Deatch sends the message to its server, where an AI model detects the language and translates it into your app language. You get 50 translations a day. Turn this off any time in Settings, System.",
+  "FEED_TRANSLATE_PROMPT_DESCRIPTION": "Deatch sends the message to its server, where an AI model detects the language and translates it into your app language. You get 50 translations a day. Turn this off any time in Settings, Language and time.",
   "FEED_TRANSLATE_PROMPT_CANCEL_LABEL": "Cancel",
   "FEED_TRANSLATE_PROMPT_CONFIRM_LABEL": "Turn on and translate",
   "FEED_TRANSLATING_STATUS": "Translating…",
