@@ -2,6 +2,18 @@
 
 What's new in each version of Deatch, newest first.
 
+## v0.5.6 — 14 December 2026
+
+Messages Twitch won't send now stay in chat with a Resend button.
+
+### Improved
+
+- When Twitch won't send your message, it shows in chat as Not sent with the reason, like slow mode, and a Resend button.
+
+### Fixed
+
+- Whispers and other saved chat no longer fail to load with "database is locked" right after Deatch starts.
+
 ## v0.5.5 — 7 December 2026
 
 Jump to message in the Inbox works again, and mentions can all be marked as read at once.
