@@ -1,7 +1,9 @@
 import { expect, test } from "vite-plus/test";
-import { discordMessage, parseFeedback } from "./feedback.ts";
+import { discordMessage, FeedbackSchema } from "./feedback.ts";
 import { MAX_MESSAGE } from "../../src/shared/feedback.ts";
 
+const parseFeedback = (body: unknown) =>
+  FeedbackSchema.safeParse(body).data ?? null;
 const valid = {
   kind: "bug",
   message: "  The chat froze  ",

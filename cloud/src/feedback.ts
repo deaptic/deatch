@@ -1,66 +1,36 @@
+import { z } from "zod";
 import { KINDS, MAX_MESSAGE } from "../../src/shared/feedback.ts";
-
-export type Kind = (typeof KINDS)[number];
+import { optional, PAGE, text } from "./schema.ts";
 
 const MAX_TITLE = 100;
-
-export type Tags = Partial<Record<Kind, string>>;
-
-export type Sender = { id: string; login: string };
-
-export type Feedback = {
-  kind: Kind;
-  message: string;
-  appVersion: string;
-  os: string;
-  language: string;
-  page: string | null;
-  sender: Sender | null;
-};
-
 const TWITCH_ID = /^\d{1,20}$/;
 const TWITCH_LOGIN = /^[a-z0-9_]{1,25}$/i;
-const PAGE = /^[a-z0-9/-]{1,40}$/;
+
+export const FeedbackSchema = z.object({
+  kind: z.enum(KINDS),
+  message: text(MAX_MESSAGE),
+  appVersion: text(32),
+  os: text(100),
+  language: text(16),
+  page: optional(PAGE),
+  sender: z
+    .object({
+      id: z.string().regex(TWITCH_ID),
+      login: z.string().regex(TWITCH_LOGIN),
+    })
+    .nullish()
+    .transform((sender) => sender ?? null),
+});
+
+export type Feedback = z.infer<typeof FeedbackSchema>;
+export type Kind = Feedback["kind"];
+export type Tags = Partial<Record<Kind, string>>;
 
 const TITLES: Record<Kind, string> = {
   bug: "Bug",
   feature: "Feature",
   other: "Other",
 };
-
-function text(value: unknown, max: number): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed && trimmed.length <= max ? trimmed : null;
-}
-
-function sender(value: unknown): Sender | null | undefined {
-  if (value === undefined || value === null) return null;
-  if (typeof value !== "object") return undefined;
-  const { id, login } = value as Record<string, unknown>;
-  return typeof id === "string" &&
-    typeof login === "string" &&
-    TWITCH_ID.test(id) &&
-    TWITCH_LOGIN.test(login)
-    ? { id, login }
-    : undefined;
-}
-
-export function parseFeedback(body: unknown): Feedback | null {
-  if (typeof body !== "object" || body === null) return null;
-  const raw = body as Record<string, unknown>;
-  const kind = KINDS.find((k) => k === raw.kind);
-  const message = text(raw.message, MAX_MESSAGE);
-  const appVersion = text(raw.appVersion, 32);
-  const os = text(raw.os, 100);
-  const language = text(raw.language, 16);
-  const from = sender(raw.sender);
-  const page =
-    typeof raw.page === "string" && PAGE.test(raw.page) ? raw.page : null;
-  if (!kind || !message || !appVersion || !os || !language) return null;
-  if (from === undefined) return null;
-  return { kind, message, appVersion, os, language, page, sender: from };
-}
 
 function postTitle(feedback: Feedback, tagged: boolean): string {
   const text = feedback.message.replace(/\s+/g, " ");

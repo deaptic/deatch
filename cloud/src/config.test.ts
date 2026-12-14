@@ -1,6 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import { describeConfig, parseConfig } from "./config.ts";
+import { describeConfig, ConfigSchema } from "./config.ts";
 
+const parseConfig = (body: unknown) =>
+  ConfigSchema.safeParse(body).data ?? null;
 const valid = {
   off: ["sevenTv", "sevenTv"],
   notice: { id: "n1", en: " 7TV is down " },

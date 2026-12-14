@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
-import { dataPoints, parseUsage } from "./usage.ts";
+import { dataPoints, UsageSchema } from "./usage.ts";
 
+const parseUsage = (body: unknown) => UsageSchema.safeParse(body).data ?? null;
 const valid = {
   ping: { day: "2026-12-01" },
   client: {

@@ -1389,6 +1389,6 @@
   "FEED_TRANSLATED_LABEL": "Käännös, alkukieli: {language}",
   "FEED_TRANSLATE_SAME_LABEL": "Valmiiksi kielellä: {language}",
   "FEED_TRANSLATE_LIMIT_ERROR": "Käännösraja täynnä. Yritä myöhemmin uudelleen.",
-  "SETTINGS_SYSTEM_TRANSLATE_LABEL": "Käännä tekoälyllä",
-  "SETTINGS_SYSTEM_TRANSLATE_DESCRIPTION": "Lisää viestin valikkoon Käännä-kohdan. Viesti lähetetään Deatchin palvelimelle, ja tekoäly kääntää sen. Enintään 50 päivässä."
+  "SETTINGS_LANGUAGE_TRANSLATE_LABEL": "Käännä tekoälyllä",
+  "SETTINGS_LANGUAGE_TRANSLATE_DESCRIPTION": "Lisää viestin valikkoon Käännä-kohdan. Viesti lähetetään Deatchin palvelimelle, ja tekoäly kääntää sen. Enintään 50 päivässä."
 }

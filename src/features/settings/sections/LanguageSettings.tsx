@@ -12,11 +12,14 @@ import Page from "../../../kit/Page.tsx";
 import Card from "../../../kit/Card.tsx";
 import Segmented from "../../../kit/Segmented.tsx";
 import FormRow from "../../../kit/FormRow.tsx";
+import Toggle from "../../../kit/Toggle.tsx";
 import {
   appLanguage,
   timeFormat,
   setAppLanguage,
+  setSystemTranslate,
   setTimeFormat,
+  systemTranslate,
 } from "../../preferences/index.ts";
 
 const CLOCK_LABELS: Record<Clock, MessageKey> = {
@@ -69,6 +72,16 @@ export default function LanguageSettings() {
               label: t(CLOCK_LABELS[clock]),
             }))}
             onChange={setTimeFormat}
+          />
+        </FormRow>
+        <FormRow
+          label={t("SETTINGS_LANGUAGE_TRANSLATE_LABEL")}
+          description={t("SETTINGS_LANGUAGE_TRANSLATE_DESCRIPTION")}
+        >
+          <Toggle
+            label={t("SETTINGS_LANGUAGE_TRANSLATE_LABEL")}
+            checked={systemTranslate()}
+            onChange={setSystemTranslate}
           />
         </FormRow>
       </Card>

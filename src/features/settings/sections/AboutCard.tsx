@@ -6,10 +6,8 @@ import Button from "../../../kit/Button.tsx";
 import Toggle from "../../../kit/Toggle.tsx";
 import {
   setSystemErrorReports,
-  setSystemTranslate,
   setSystemUsageStats,
   systemErrorReports,
-  systemTranslate,
   systemUsageStats,
 } from "../../preferences/index.ts";
 import { updates } from "../../updater/index.ts";
@@ -107,16 +105,6 @@ export default function AboutCard() {
           label={t("SETTINGS_SYSTEM_USAGE_STATS_LABEL")}
           checked={systemUsageStats()}
           onChange={setSystemUsageStats}
-        />
-      </FormRow>
-      <FormRow
-        label={t("SETTINGS_SYSTEM_TRANSLATE_LABEL")}
-        description={t("SETTINGS_SYSTEM_TRANSLATE_DESCRIPTION")}
-      >
-        <Toggle
-          label={t("SETTINGS_SYSTEM_TRANSLATE_LABEL")}
-          checked={systemTranslate()}
-          onChange={setSystemTranslate}
         />
       </FormRow>
     </Card>

@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { text } from "./schema.ts";
+
 export const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 export const DAILY_TRANSLATIONS = 50;
 
@@ -7,22 +10,24 @@ const MAX_TOKENS = 400;
 const LANGUAGE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const DETECTED = /^[a-z]{2,3}$/;
 
-export type TranslateRequest = { text: string; target: string };
-export type Translation = { from: string; text: string };
+export const TranslateRequestSchema = z.object({
+  text: text(MAX_TEXT),
+  target: z.string().regex(LANGUAGE),
+});
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+const TranslationSchema = z.object({
+  from: z.string().regex(DETECTED),
+  text: text(MAX_TRANSLATION),
+});
 
-export function parseRequest(body: unknown): TranslateRequest | null {
-  if (!isObject(body)) return null;
-  const { text, target } = body;
-  if (typeof text !== "string" || typeof target !== "string") return null;
-  const trimmed = text.trim();
-  if (!trimmed || trimmed.length > MAX_TEXT || !LANGUAGE.test(target)) {
-    return null;
-  }
-  return { text: trimmed, target };
-}
+const ReplySchema = z.object({
+  choices: z
+    .array(z.object({ message: z.object({ content: z.string() }) }))
+    .min(1),
+});
+
+export type TranslateRequest = z.infer<typeof TranslateRequestSchema>;
+export type Translation = z.infer<typeof TranslationSchema>;
 
 function languageName(code: string): string {
   try {
@@ -47,22 +52,14 @@ export function modelInput(request: TranslateRequest) {
   };
 }
 
-function replyOf(answer: unknown): string | null {
-  if (!isObject(answer) || !Array.isArray(answer.choices)) return null;
-  const [choice] = answer.choices as unknown[];
-  if (!isObject(choice) || !isObject(choice.message)) return null;
-  const { content } = choice.message;
-  return typeof content === "string" ? content : null;
-}
-
 export function parseAnswer(answer: unknown): Translation | null {
-  const reply = replyOf(answer);
-  if (reply === null) return null;
+  const reply = ReplySchema.safeParse(answer).data?.choices[0]?.message.content;
+  if (reply === undefined) return null;
   const [first = "", ...rest] = reply.trim().split("\n");
-  const from = first.trim().toLowerCase();
-  const text = rest.join("\n").trim();
-  if (!DETECTED.test(from) || !text || text.length > MAX_TRANSLATION) {
-    return null;
-  }
-  return { from, text };
+  return (
+    TranslationSchema.safeParse({
+      from: first.trim().toLowerCase(),
+      text: rest.join("\n"),
+    }).data ?? null
+  );
 }

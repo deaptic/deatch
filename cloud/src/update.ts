@@ -1,8 +1,13 @@
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+import { z } from "zod";
 
-export function updatesPaused(config: unknown): boolean {
-  return isObject(config) && isObject(config.update)
-    ? config.update.paused === true
-    : false;
+const PausedSchema = z.object({
+  update: z.object({ paused: z.literal(true) }),
+});
+
+export function updatesPaused(stored: string): boolean {
+  try {
+    return PausedSchema.safeParse(JSON.parse(stored)).success;
+  } catch {
+    return false;
+  }
 }

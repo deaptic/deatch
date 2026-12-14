@@ -46,8 +46,14 @@ const env = (allowed = true, store = memoryStore(), newPosts = true): Env => ({
   TAG_ERROR: "777",
 });
 
+const JSON_TYPE = { "content-type": "application/json" };
+
 const post = (text: string, path = "/v1/feedback") =>
-  new Request(`https://cloud.test${path}`, { method: "POST", body: text });
+  new Request(`https://cloud.test${path}`, {
+    method: "POST",
+    body: text,
+    headers: JSON_TYPE,
+  });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -276,7 +282,9 @@ test("only the developer's Deatch token can change the remote settings", async (
       new Request("https://cloud.test/v1/config", {
         method: "PUT",
         body,
-        headers: token ? { authorization: `Bearer ${token}` } : {},
+        headers: token
+          ? { ...JSON_TYPE, authorization: `Bearer ${token}` }
+          : JSON_TYPE,
       }),
       settings,
     );
@@ -317,7 +325,9 @@ test("translations need a Deatch token and stop at the daily limit", async () =>
       new Request("https://cloud.test/v1/translate", {
         method: "POST",
         body: JSON.stringify({ text: "hola", target: "en" }),
-        headers: token ? { authorization: `Bearer ${token}` } : {},
+        headers: token
+          ? { ...JSON_TYPE, authorization: `Bearer ${token}` }
+          : JSON_TYPE,
       }),
       env(true, store),
     );

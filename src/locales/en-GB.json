@@ -1389,6 +1389,6 @@
   "FEED_TRANSLATED_LABEL": "Translated from {language}",
   "FEED_TRANSLATE_SAME_LABEL": "Already in {language}",
   "FEED_TRANSLATE_LIMIT_ERROR": "Translation limit reached. Try again later.",
-  "SETTINGS_SYSTEM_TRANSLATE_LABEL": "Translate with AI",
-  "SETTINGS_SYSTEM_TRANSLATE_DESCRIPTION": "Adds Translate to the message menu. The message is sent to Deatch's server and translated by an AI model, up to 50 a day."
+  "SETTINGS_LANGUAGE_TRANSLATE_LABEL": "Translate with AI",
+  "SETTINGS_LANGUAGE_TRANSLATE_DESCRIPTION": "Adds Translate to the message menu. The message is sent to Deatch's server and translated by an AI model, up to 50 a day."
 }

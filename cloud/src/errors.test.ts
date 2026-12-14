@@ -1,6 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import { newPost, parseReport, repeatLine } from "./errors.ts";
+import { newPost, ErrorReportSchema, repeatLine } from "./errors.ts";
 
+const parseReport = (body: unknown) =>
+  ErrorReportSchema.safeParse(body).data ?? null;
 const valid = {
   fingerprint: "0123456789abcdef",
   source: "deatch::emotes",

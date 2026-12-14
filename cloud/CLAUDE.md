@@ -9,6 +9,12 @@ the Discord forum, and serves remote settings from KV (`/v1/config`).
   months, so change a route's shape only by adding a new version.
 - Anyone can call the Worker. Check sizes, rate-limit and validate every field;
   never pass text through to Discord without turning mentions off.
+- Routes are a Hono app in `index.ts`. Each route lists its steps in order:
+  `limited` (429), `sized` (413), `signedIn` / `developer` (401, 403), then
+  `valid(schema)` (400), so the cheap refusals come first.
+- Every body is a Zod schema next to the logic that uses it (`FeedbackSchema`
+  in `feedback.ts`, ...); shared pieces are in `schema.ts`. Bodies must be sent
+  as `application/json`.
 - Pure logic (parsing, building messages) lives in its own file with tests;
   `index.ts` only routes and calls out.
 - The app's base URL is `CLOUD_URL` in `src-tauri/src/platform/cloud.rs`. The

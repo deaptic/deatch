@@ -1,6 +1,12 @@
 import { expect, test } from "vite-plus/test";
-import { modelInput, parseAnswer, parseRequest } from "./translate.ts";
+import {
+  modelInput,
+  parseAnswer,
+  TranslateRequestSchema,
+} from "./translate.ts";
 
+const parseRequest = (body: unknown) =>
+  TranslateRequestSchema.safeParse(body).data ?? null;
 test("keeps a trimmed message and a language code", () => {
   expect(parseRequest({ text: "  hola  ", target: "fi" })).toStrictEqual({
     text: "hola",
