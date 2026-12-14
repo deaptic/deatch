@@ -41,6 +41,11 @@ export const METRICS = {
     description:
       "Requests that could not reach a service, by app command, like ffzGetGlobalEmotes.",
   },
+  "app.refused": {
+    type: "labeled_counter",
+    description:
+      "Requests Twitch turned down, by app command and status, like sendShoutout 429.",
+  },
   "app.crashed": {
     type: "boolean",
     description: "The app did not close cleanly.",

@@ -85,6 +85,7 @@ type Props = UserActions & {
   onJumpToMessage?: (messageId: string) => void;
   onOpenChannel?: (broadcasterId: string) => void;
   onEventContextMenu?: (x: number, y: number, item: Event) => void;
+  onResend?: (item: Event) => void;
   header?: JSX.Element;
   class?: string;
   style?: JSX.CSSProperties;
@@ -409,6 +410,7 @@ export default function Feed(props: Props) {
       onShowUserCard={props.onShowUserCard}
       onUserContextMenu={props.onUserContextMenu}
       onEventContextMenu={props.onEventContextMenu}
+      onResend={props.onResend}
     />
   );
 

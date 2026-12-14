@@ -40,6 +40,7 @@ const TITLES: Record<string, MessageKey> = {
   prime_paid_upgrade: "FEED_EVENT_PRIME_PAID_UPGRADE_TITLE",
   pay_it_forward: "FEED_EVENT_PAY_IT_FORWARD_TITLE",
   unraid: "FEED_EVENT_RAID_CANCELED_TITLE",
+  unsent: "FEED_EVENT_UNSENT_TITLE",
 };
 
 export function baseType(noticeType: string): string {

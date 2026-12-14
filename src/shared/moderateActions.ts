@@ -56,6 +56,7 @@ export const STREAM_ONLINE = "stream_online";
 export const STREAM_OFFLINE = "stream_offline";
 export const FOLLOW = "follow";
 export const LOCAL = "local";
+export const UNSENT = "unsent";
 export const CHAT_CONNECTED = "chat_connected";
 export const CHAT_DISCONNECTED = "chat_disconnected";
 export const CHAT_CONNECT_FAILED = "chat_connect_failed";

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, test } from "vite-plus/test";
 import { unwrap } from "solid-js/store";
-import type { FeedEntry, FeedMessage } from "../types.ts";
+import type { FeedEntry, FeedEvent, FeedMessage } from "../types.ts";
 import {
   ensureFeed,
   feeds,
@@ -9,8 +9,8 @@ import {
   requeueUnlogged,
   takeUnlogged,
 } from "./core.ts";
-import { appendItem, queueItem } from "./write.ts";
-import { markMessageDeleted } from "./mutate.ts";
+import { appendItem, appendUnsent, queueItem } from "./write.ts";
+import { markMessageDeleted, markResent } from "./mutate.ts";
 
 const message = (id: string): FeedEntry =>
   ({ kind: "message", message_id: id, timestamp: 1 }) as unknown as FeedEntry;
@@ -29,6 +29,29 @@ test("every added or changed entry waits for the log once, in its latest state",
   ]);
   expect((unwrap(taken[0]) as FeedMessage).deleted).toBe(true);
   expect(takeUnlogged().size).toBe(0);
+});
+
+test("a message that wasn't sent stays in the feed until it is resent once", () => {
+  ensureFeed("u1");
+  appendUnsent("u1", "Unable to get request body", {
+    text: "hello",
+    reply: "m1",
+    pin: false,
+  });
+  const unsent = () =>
+    feeds.u1?.messages.findLast((e): e is FeedEvent => e.kind === "event");
+  const id = unsent()?.id ?? "";
+  expect(unsent()?.system_message).toBe("Unable to get request body");
+  expect(unsent()?.detail).toBe("hello");
+  expect(unsent()?.unsent).toStrictEqual({
+    text: "hello",
+    reply: "m1",
+    pin: false,
+    resent: false,
+  });
+
+  markResent("u1", id);
+  expect(unsent()?.unsent?.resent).toBe(true);
 });
 
 test("entries from a failed write go back ahead of newer ones, newer state winning", () => {

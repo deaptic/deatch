@@ -54,7 +54,18 @@ const MISSED_CALLBACK = "[TAURI] Couldn't find callback id";
 export const isMissedCallback = (args: unknown[]): boolean =>
   typeof args[0] === "string" && args[0].startsWith(MISSED_CALLBACK);
 
-const UNREACHABLE = /^\[cmd\] (\w+) failed: unreachable:/;
+const FAILURE = /^\[cmd\] (\w+) failed: (\w+)(?: (\d{3}))?:/;
 
-export const unreachableCommand = (args: unknown[]): string | null =>
-  typeof args[0] === "string" ? (UNREACHABLE.exec(args[0])?.[1] ?? null) : null;
+export type CommandFailure = {
+  command: string;
+  kind: string;
+  status: string | null;
+};
+
+export function commandFailure(args: unknown[]): CommandFailure | null {
+  if (typeof args[0] !== "string") return null;
+  const match = FAILURE.exec(args[0]);
+  if (!match) return null;
+  const [, command = "", kind = "", status] = match;
+  return { command, kind, status: status ?? null };
+}

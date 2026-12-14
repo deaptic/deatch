@@ -19,14 +19,18 @@ const HEALTH = [
   "app.errors",
 ] as const satisfies readonly MetricName[];
 
-const UNREACHABLE_SHOWN = 10;
+const COMMANDS_SHOWN = 10;
+
+const byLabel = (period: Period, metric: MetricName) =>
+  `SELECT blob2 AS label, SUM(_sample_interval) AS count ${from(period)} blob1 = '${metric}' GROUP BY label ORDER BY count DESC`;
 
 const queries = (period: Period) => ({
   users: userDays(period),
   minutes: average(period, "engagement.active_minutes"),
   streamers: total(period, "stream.went_live"),
   hours: hours(period),
-  unreachable: `SELECT blob2 AS label, SUM(_sample_interval) AS count ${from(period)} blob1 = 'app.unreachable' GROUP BY label ORDER BY count DESC`,
+  unreachable: byLabel(period, "app.unreachable"),
+  refused: byLabel(period, "app.refused"),
   versions: `SELECT blob5 AS version, blob1 AS metric, SUM(_sample_interval) AS pings, SUM(_sample_interval * double1) AS total ${from(period)} blob1 IN (${listOf(HEALTH)}) GROUP BY version, metric`,
 });
 
@@ -47,12 +51,12 @@ function versionRows(rows: Row[]): Row[] {
     .sort((a, b) => b.users - a.users);
 }
 
-function unreachable(rows: Row[], before: Row[] | null): string {
+function byCommand(rows: Row[], before: Row[] | null): string {
   if (rows.length === 0) return "none";
   const usersBefore = (label: unknown) =>
     numberOf(before?.find((row) => row.label === label)?.count);
   return rows
-    .slice(0, UNREACHABLE_SHOWN)
+    .slice(0, COMMANDS_SHOWN)
     .map((row) => {
       const users = numberOf(row.count);
       const change = versus(users, before ? usersBefore(row.label) : null);
@@ -80,7 +84,8 @@ function text(
     `Minutes          ${minutes} per user${change(minutes, Math.round(valueOf(previous.minutes)))}`,
     `Streamers        ${streamers}${change(streamers, valueOf(previous.streamers))}`,
     `Busiest hours    ${busiestHours(current.hours)}`,
-    `Couldn't reach   ${unreachable(current.unreachable, had ? previous.unreachable : null)}`,
+    `Couldn't reach   ${byCommand(current.unreachable, had ? previous.unreachable : null)}`,
+    `Twitch refused   ${byCommand(current.refused, had ? previous.refused : null)}`,
     "",
     "By version (users · crashed · errors)",
     ...table(versionRows(current.versions), [

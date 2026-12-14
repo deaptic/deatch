@@ -12,8 +12,8 @@ use twitch_api::twitch_oauth2::tokens::errors::{
 pub enum Error {
     #[error("not authenticated")]
     NotAuthenticated,
-    #[error("{0}")]
-    Helix(String),
+    #[error("{message} ({status})")]
+    Helix { status: u16, message: String },
     #[error("{0}")]
     Http(String),
     #[error("{0}")]
@@ -40,25 +40,33 @@ impl From<ClientRequestError<reqwest::Error>> for Error {
     fn from(e: ClientRequestError<reqwest::Error>) -> Self {
         match e {
             ClientRequestError::HelixRequestGetError(HelixRequestGetError::Error {
+                status,
                 message,
                 ..
             })
             | ClientRequestError::HelixRequestDeleteError(HelixRequestDeleteError::Error {
+                status,
                 message,
                 ..
             })
             | ClientRequestError::HelixRequestPostError(HelixRequestPostError::Error {
+                status,
                 message,
                 ..
             })
             | ClientRequestError::HelixRequestPutError(HelixRequestPutError::Error {
+                status,
                 message,
                 ..
             })
             | ClientRequestError::HelixRequestPatchError(HelixRequestPatchError::Error {
+                status,
                 message,
                 ..
-            }) => Self::Helix(message),
+            }) => Self::Helix {
+                status: status.as_u16(),
+                message,
+            },
             ClientRequestError::RequestError(e) => e.into(),
             unreadable @ (ClientRequestError::HelixRequestGetError(_)
             | ClientRequestError::HelixRequestDeleteError(_)
@@ -132,8 +140,12 @@ mod tests {
             json!({ "kind": "notAuthenticated" })
         );
         assert_eq!(
-            serde_json::to_value(Error::Helix("nope".into())).unwrap(),
-            json!({ "kind": "helix", "message": "nope" })
+            serde_json::to_value(Error::Helix {
+                status: 429,
+                message: "nope".into()
+            })
+            .unwrap(),
+            json!({ "kind": "helix", "message": { "status": 429, "message": "nope" } })
         );
     }
 
@@ -147,7 +159,10 @@ mod tests {
                 uri: http::Uri::from_static("https://api.twitch.tv/helix/moderation/bans"),
                 body: Default::default(),
             });
-        assert!(matches!(Error::from(upstream), Error::Helix(m) if m == "user is not a moderator"));
+        assert!(matches!(
+            Error::from(upstream),
+            Error::Helix { status: 403, message } if message == "user is not a moderator"
+        ));
     }
 
     #[test]

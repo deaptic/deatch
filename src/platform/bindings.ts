@@ -630,7 +630,10 @@ export type EndPredictionParams = {
 	end: PredictionEnd,
 };
 
-export type Error = { kind: "notAuthenticated" } | { kind: "helix"; message: string } | { kind: "http"; message: string } | { kind: "auth"; message: string } | { kind: "missingScope"; message: {
+export type Error = { kind: "notAuthenticated" } | { kind: "helix"; message: {
+	status: number,
+	message: string,
+} } | { kind: "http"; message: string } | { kind: "auth"; message: string } | { kind: "missingScope"; message: {
 	scope: string,
 } } | { kind: "discord"; message: string } | { kind: "io"; message: string } | { kind: "invalid"; message: string } | { kind: "rateLimited" } | { kind: "unavailable"; message: string } | { kind: "unreachable"; message: string };
 

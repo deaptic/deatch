@@ -169,6 +169,7 @@ export default function Chat(props: Props) {
           onEventContextMenu={(x, y, item) =>
             overlays.eventMenu.open(x, y, { item })
           }
+          onResend={(item) => void chat.resend(props.broadcasterId, item)}
           ref={setFeedApi}
         />
       </Boundary>

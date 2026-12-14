@@ -306,10 +306,13 @@ where
             return Ok(found.id.to_string());
         }
     }
-    Err(Error::Helix(format!(
-        "{} conflicted but no matching subscription exists",
-        E::EVENT_TYPE
-    )))
+    Err(Error::Helix {
+        status: http::StatusCode::CONFLICT.as_u16(),
+        message: format!(
+            "{} conflicted but no matching subscription exists",
+            E::EVENT_TYPE
+        ),
+    })
 }
 
 fn is_same(

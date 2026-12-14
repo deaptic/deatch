@@ -6,14 +6,23 @@ const failing = (error: unknown) =>
     throw error;
   };
 
-test("an unreachable server is a warning, broken data is an error", async () => {
+test("an unreachable server or a refusal from Twitch is a warning, broken data is an error", async () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
   await expect(
     invokeCommand(failing({ kind: "unreachable", message: "timed out" }), []),
   ).rejects.toBeTruthy();
-  expect(warn).toHaveBeenCalledOnce();
+  await expect(
+    invokeCommand(
+      failing({
+        kind: "helix",
+        message: { status: 429, message: "shoutout cooldown" },
+      }),
+      [],
+    ),
+  ).rejects.toBeTruthy();
+  expect(warn).toHaveBeenCalledTimes(2);
   expect(error).not.toHaveBeenCalled();
 
   await expect(

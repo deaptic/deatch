@@ -1,8 +1,13 @@
 import { expect, test } from "vite-plus/test";
-import { errorMessage } from "./error.ts";
+import { errorDetail, errorMessage } from "./error.ts";
 
-test("shows Twitch's helix message as-is", () => {
-  expect(errorMessage({ kind: "helix", message: "nope" })).toBe("nope");
+test("shows Twitch's helix message as-is, and logs its status too", () => {
+  const refused = {
+    kind: "helix" as const,
+    message: { status: 429, message: "nope" },
+  };
+  expect(errorMessage(refused)).toBe("nope");
+  expect(errorDetail(refused)).toBe("helix 429: nope");
 });
 
 test("translates other backend error kinds", () => {
