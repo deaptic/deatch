@@ -28,6 +28,7 @@ pub const SCHEMA: Schema = Schema {
         CREATE INDEX feed_entries_by_time ON feed_entries (timestamp);",
         DROP_CONNECTION_NOTICES,
         INDEX_BY_AUTHOR,
+        SEARCH_INDEX,
     ],
 };
 
@@ -35,6 +36,49 @@ const INDEX_BY_AUTHOR: &str = "CREATE INDEX feed_entries_by_author ON feed_entri
     (CASE WHEN json_valid(entry) THEN json_extract(entry, '$.chatter_user_id') END),
     timestamp
 );";
+
+macro_rules! search_table {
+    () => {
+        "CREATE VIRTUAL TABLE feed_search USING fts5(text, tokenize = 'trigram');"
+    };
+}
+
+macro_rules! search_delete_trigger {
+    () => {
+        "CREATE TRIGGER feed_search_delete AFTER DELETE ON feed_entries BEGIN
+    DELETE FROM feed_search WHERE rowid = old.rowid;
+END;"
+    };
+}
+
+const SEARCH_INDEX: &str = concat!(
+    "CREATE VIEW feed_message_text AS
+    SELECT rowid,
+        coalesce(json_extract(entry, '$.chatter_login'), '') || char(10) ||
+        coalesce(json_extract(entry, '$.chatter_name'), '') || char(10) ||
+        coalesce((
+            SELECT group_concat(json_extract(fragment.value, '$.text'), char(10))
+            FROM json_each(entry, '$.fragments') AS fragment
+        ), '') AS text
+    FROM feed_entries
+    WHERE json_valid(entry) AND json_extract(entry, '$.kind') = 'message';
+",
+    search_table!(),
+    "\nINSERT INTO feed_search (rowid, text) SELECT rowid, text FROM feed_message_text;
+CREATE TRIGGER feed_search_insert AFTER INSERT ON feed_entries BEGIN
+    INSERT INTO feed_search (rowid, text)
+    SELECT rowid, text FROM feed_message_text WHERE rowid = new.rowid;
+END;
+CREATE TRIGGER feed_search_update AFTER UPDATE OF entry ON feed_entries BEGIN
+    DELETE FROM feed_search WHERE rowid = old.rowid;
+    INSERT INTO feed_search (rowid, text)
+    SELECT rowid, text FROM feed_message_text WHERE rowid = new.rowid;
+END;
+",
+    search_delete_trigger!()
+);
+
+const TRIGRAM: usize = 3;
 
 const DROP_CONNECTION_NOTICES: &str = "DELETE FROM feed_entries
     WHERE json_valid(entry)
@@ -104,6 +148,10 @@ pub struct FeedlogHit {
     pub entry: String,
 }
 
+fn phrase(query: &str) -> String {
+    format!("\"{}\"", query.replace('"', "\"\""))
+}
+
 fn like_pattern(query: &str) -> String {
     let escaped = query
         .replace('\\', "\\\\")
@@ -117,6 +165,37 @@ pub fn search(db: &Connection, params: FeedlogSearchParams) -> Result<Vec<Feedlo
     if query.is_empty() {
         return Ok(Vec::new());
     }
+    let (filter, pattern) = if query.chars().count() >= TRIGRAM {
+        ("feed_search MATCH ?1", phrase(&query))
+    } else {
+        register_fold(db)?;
+        (
+            "fold(feed_search.text) LIKE ?1 ESCAPE '\\'",
+            like_pattern(&query),
+        )
+    };
+    let mut statement = db.prepare_cached(&format!(
+        "SELECT channel, entry FROM (
+            SELECT feed_entries.channel, feed_entries.entry, feed_entries.timestamp, feed_search.rowid AS line
+            FROM feed_search JOIN feed_entries ON feed_entries.rowid = feed_search.rowid
+            WHERE {filter} AND (?2 IS NULL OR feed_entries.channel = ?2)
+            ORDER BY feed_search.rowid DESC
+            LIMIT ?3
+        ) ORDER BY timestamp DESC, line DESC"
+    ))?;
+    let channel = params.broadcaster_id.as_ref().map(|id| id.as_str());
+    let hits = statement
+        .query_map(params![pattern, channel, params.limit], |row| {
+            Ok(FeedlogHit {
+                broadcaster_id: row.get(0)?,
+                entry: row.get(1)?,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(hits)
+}
+
+fn register_fold(db: &Connection) -> Result<()> {
     db.create_scalar_function(
         "fold",
         1,
@@ -127,35 +206,7 @@ pub fn search(db: &Connection, params: FeedlogSearchParams) -> Result<Vec<Feedlo
                 .map(|text| text.to_lowercase()))
         },
     )?;
-    let mut statement = db.prepare_cached(
-        "SELECT channel, entry FROM feed_entries
-         WHERE json_valid(entry)
-           AND json_extract(entry, '$.kind') = 'message'
-           AND (?2 IS NULL OR channel = ?2)
-           AND (
-             fold(json_extract(entry, '$.chatter_login')) LIKE ?1 ESCAPE '\\'
-             OR fold(json_extract(entry, '$.chatter_name')) LIKE ?1 ESCAPE '\\'
-             OR EXISTS (
-               SELECT 1 FROM json_each(entry, '$.fragments') AS fragment
-               WHERE fold(json_extract(fragment.value, '$.text')) LIKE ?1 ESCAPE '\\'
-             )
-           )
-         ORDER BY timestamp DESC, rowid DESC
-         LIMIT ?3",
-    )?;
-    let channel = params.broadcaster_id.as_ref().map(|id| id.as_str());
-    let hits = statement
-        .query_map(
-            params![like_pattern(&query), channel, params.limit],
-            |row| {
-                Ok(FeedlogHit {
-                    broadcaster_id: row.get(0)?,
-                    entry: row.get(1)?,
-                })
-            },
-        )?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(hits)
+    Ok(())
 }
 
 #[derive(Deserialize, specta::Type)]
@@ -296,7 +347,13 @@ fn after(db: &Connection, channel: &str, at: Position, limit: usize) -> Result<V
 }
 
 pub fn clear(db: &Connection) -> Result<()> {
-    db.execute("DELETE FROM feed_entries", [])?;
+    let tx = db.unchecked_transaction()?;
+    tx.execute_batch(concat!(
+        "DROP TRIGGER feed_search_delete; DROP TABLE feed_search; DELETE FROM feed_entries; ",
+        search_table!(),
+        search_delete_trigger!()
+    ))?;
+    tx.commit()?;
     db.execute_batch("PRAGMA incremental_vacuum")?;
     Ok(())
 }
@@ -438,19 +495,27 @@ mod tests {
                 ),
             )
         };
-        let db = log(vec![
+        let mut db = log(vec![
             message("a", 1, "viewer1", "good game"),
             message("b", 2, "viewer2", "100% sure"),
             message("c", 3, "gamer", "hello"),
             message("e", 5, "Äiti", "Привет KAIKKI"),
             entry("d", 4, r#"{"kind":"event","text":"game"}"#),
         ]);
-        let ids = |query: &str| {
+        append(
+            &mut db,
+            AppendParams {
+                broadcaster_id: "other".into(),
+                entries: vec![message("f", 6, "elsewhere", "good game")],
+            },
+        )
+        .unwrap();
+        let ids_in = |query: &str, broadcaster_id: Option<&str>| {
             search(
                 &db,
                 FeedlogSearchParams {
                     query: query.into(),
-                    broadcaster_id: None,
+                    broadcaster_id: broadcaster_id.map(Into::into),
                     limit: 10,
                 },
             )
@@ -464,12 +529,66 @@ mod tests {
             })
             .collect::<Vec<_>>()
         };
+        let ids = |query: &str| ids_in(query, Some("c"));
         assert_eq!(ids("game"), ["c", "a"]);
+        assert_eq!(ids_in("good game", None), ["f", "a"]);
+        assert_eq!(ids_in("good game", Some("other")), ["f"]);
         assert_eq!(ids("100%"), ["b"]);
         assert_eq!(ids("  "), Vec::<String>::new());
         assert_eq!(ids("äiti"), ["e"]);
         assert_eq!(ids("привет"), ["e"]);
         assert_eq!(ids("Kaikki"), ["e"]);
+        assert_eq!(ids("go"), ["a"]);
+        assert_eq!(ids("0%"), ["b"]);
+    }
+
+    #[test]
+    fn search_follows_rewritten_and_removed_lines() {
+        let message = |text: &str| {
+            entry(
+                "a",
+                1,
+                &format!(
+                    r#"{{"kind":"message","chatter_login":"v","fragments":[{{"text":"{text}"}}]}}"#
+                ),
+            )
+        };
+        let mut db = log(vec![message("first words")]);
+        let found = |db: &Connection, query: &str| {
+            search(
+                db,
+                FeedlogSearchParams {
+                    query: query.into(),
+                    broadcaster_id: None,
+                    limit: 10,
+                },
+            )
+            .unwrap()
+            .len()
+        };
+        append(
+            &mut db,
+            AppendParams {
+                broadcaster_id: "c".into(),
+                entries: vec![message("second words")],
+            },
+        )
+        .unwrap();
+        assert_eq!(found(&db, "first"), 0);
+        assert_eq!(found(&db, "second"), 1);
+        clear(&db).unwrap();
+        assert_eq!(found(&db, "second"), 0);
+        append(
+            &mut db,
+            AppendParams {
+                broadcaster_id: "c".into(),
+                entries: vec![message("third words")],
+            },
+        )
+        .unwrap();
+        assert_eq!(found(&db, "third"), 1);
+        db.execute("DELETE FROM feed_entries", []).unwrap();
+        assert_eq!(found(&db, "third"), 0);
     }
 
     #[test]
