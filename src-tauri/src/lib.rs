@@ -66,6 +66,10 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             twitch::whispers::commands::whispers_save,
             twitch::whispers::commands::whispers_list,
             twitch::whispers::commands::whispers_mark_read,
+            twitch::follow_history::commands::followers_save_page,
+            twitch::follow_history::commands::followers_save_finish,
+            twitch::follow_history::commands::followers_saved,
+            twitch::follow_history::commands::followers_clear,
             discord::commands::discord_connect,
             discord::commands::discord_disconnect,
             discord::commands::discord_set_activity,
@@ -211,7 +215,11 @@ fn export_to(bindings: &tauri_specta::Builder<tauri::Wry>, path: &std::path::Pat
         .expect("failed to export typescript bindings");
 }
 
-const SCHEMAS: &[platform::db::Schema] = &[feedlog::SCHEMA, twitch::whispers::SCHEMA];
+const SCHEMAS: &[platform::db::Schema] = &[
+    feedlog::SCHEMA,
+    twitch::whispers::SCHEMA,
+    twitch::follow_history::SCHEMA,
+];
 
 pub fn run() {
     let bindings = bindings();

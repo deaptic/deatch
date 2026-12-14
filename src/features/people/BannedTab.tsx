@@ -4,22 +4,15 @@ import { getBannedUsers, unbanUser } from "../../platform/twitch/moderation.ts";
 import * as clock from "../../shared/clock.ts";
 import { formatElapsed } from "../../shared/format/duration.ts";
 import { matchesPerson } from "./model.ts";
-import type { BannedUser, UserRef } from "../../shared/types/index.ts";
+import type { BannedUser } from "../../shared/types/index.ts";
 import Button from "../../kit/Button.tsx";
 import Loading from "../../kit/Loading.tsx";
 import PersonRow from "./PersonRow.tsx";
 import { createPaged } from "./createPaged.ts";
 import EmptyState from "../../kit/EmptyState.tsx";
+import TabLayout, { type TabProps } from "./TabLayout.tsx";
 
-type Props = {
-  onCount: (count: number, more: boolean) => void;
-  broadcasterId: string;
-  query: string;
-  onShowUserCard: (x: number, y: number, user: UserRef) => void;
-  onUserContextMenu: (x: number, y: number, user: UserRef) => void;
-};
-
-export default function BannedTab(props: Props) {
+export default function BannedTab(props: TabProps) {
   const paged = createPaged(
     (cursor) =>
       getBannedUsers({ broadcasterId: props.broadcasterId, cursor }).then(
@@ -59,8 +52,9 @@ export default function BannedTab(props: Props) {
     (banned() ?? []).filter((b) => matchesPerson(b.user, props.query));
 
   return (
-    <div
-      class="flex-1 min-h-0 overflow-y-auto -mx-2 px-2"
+    <TabLayout
+      query={props.query}
+      onQuery={props.onQuery}
       onScroll={paged.nearEnd}
     >
       <Show when={banned()} fallback={<Loading block />}>
@@ -93,6 +87,6 @@ export default function BannedTab(props: Props) {
           </For>
         </Show>
       </Show>
-    </div>
+    </TabLayout>
   );
 }

@@ -53,3 +53,18 @@ export function groupChatters(
       : [];
   });
 }
+
+const FOLLOWERS_PER_PAGE = 100;
+const SECONDS_PER_PAGE = 0.35;
+const BYTES_PER_FOLLOWER = 80;
+
+export function fetchEstimate(followers: number): {
+  seconds: number;
+  bytes: number;
+} {
+  const pages = Math.max(1, Math.ceil(followers / FOLLOWERS_PER_PAGE));
+  return {
+    seconds: Math.ceil(pages * SECONDS_PER_PAGE),
+    bytes: Math.max(0, followers) * BYTES_PER_FOLLOWER,
+  };
+}

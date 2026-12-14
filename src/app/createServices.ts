@@ -75,6 +75,7 @@ export function createServices(): void {
       explore.start(),
       channels.start(),
       people.start(),
+      people.followerSave.start(),
       blocks.start(),
       streamerMode.start(),
       timers.start(),

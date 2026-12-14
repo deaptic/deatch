@@ -8,19 +8,25 @@ import Transition from "./Transition.tsx";
 
 type Variant = "menu" | "panel";
 
-type Props = {
+type Face =
+  | { value: string; icon?: undefined }
+  | { icon: JSX.Element; value?: undefined };
+
+type Props = Face & {
   label: string;
-  icon: JSX.Element;
   variant: Variant;
-  value?: string;
-  tip?: string;
+  align?: "start" | "end";
+  fit?: boolean;
+  tip?: string | false;
   pressed?: boolean;
   disabled?: boolean;
   children: (close: () => void) => JSX.Element;
 };
 
 export default function PopoverButton(props: Props) {
-  const { anchor, toggle, close } = createAnchoredToggle("start");
+  const { anchor, toggle, close } = createAnchoredToggle(
+    props.align ?? "start",
+  );
   let button: HTMLButtonElement | undefined;
 
   return (
@@ -31,7 +37,7 @@ export default function PopoverButton(props: Props) {
         size="sm"
         icon={props.icon}
         aria-label={props.label}
-        data-tip={props.tip ?? props.label}
+        data-tip={props.tip === false ? undefined : (props.tip ?? props.label)}
         pressed={props.pressed || anchor() !== null}
         disabled={props.disabled}
         aria-haspopup={props.variant === "menu" ? "menu" : "dialog"}
@@ -40,18 +46,35 @@ export default function PopoverButton(props: Props) {
         onClick={() => toggle(button)}
       >
         <Show when={props.value}>
-          <span class="tabular-nums">{props.value}</span>
+          {(value) => (
+            <>
+              <span class="tabular-nums">{value()}</span>
+              <ChevronDown class="size-3.5 -ml-1 -mr-1 text-ink-faint" />
+            </>
+          )}
         </Show>
-        <ChevronDown class="size-3.5 -ml-1 -mr-1 text-ink-faint" />
       </Button>
       <Transition when={anchor()}>
         {(a) =>
           props.variant === "menu" ? (
-            <Menu x={a().x} y={a().y} opener={() => button} onClose={close}>
+            <Menu
+              x={a().x}
+              y={a().y}
+              align={props.align}
+              minWidth={props.fit ? button?.offsetWidth : undefined}
+              opener={() => button}
+              onClose={close}
+            >
               {props.children(close)}
             </Menu>
           ) : (
-            <Popover x={a().x} y={a().y} opener={() => button} onClose={close}>
+            <Popover
+              x={a().x}
+              y={a().y}
+              align={props.align}
+              opener={() => button}
+              onClose={close}
+            >
               {props.children(close)}
             </Popover>
           )

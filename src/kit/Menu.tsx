@@ -41,6 +41,7 @@ type Props = {
   x: number;
   y: number;
   align?: "start" | "center" | "end";
+  minWidth?: number;
   opener?: () => HTMLElement | undefined;
   onClose: () => void;
   children: JSX.Element;
@@ -79,7 +80,12 @@ export default function Menu(props: Props) {
         <div
           ref={menu}
           role="menu"
-          class="min-w-55 max-w-full p-1.5 flex flex-col"
+          style={
+            props.minWidth === undefined
+              ? undefined
+              : { "--min-w": `${props.minWidth}px` }
+          }
+          class={`${props.minWidth === undefined ? "min-w-55" : "min-w-(--min-w)"} max-w-full p-1.5 flex flex-col`}
           onKeyDown={moveFocus}
         >
           <MenuHost>{props.children}</MenuHost>

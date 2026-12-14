@@ -1,27 +1,26 @@
-import { Search, X } from "lucide-solid";
+import { X } from "lucide-solid";
 import {
+  type Component,
   createSignal,
-  Match,
   onCleanup,
   onMount,
   Show,
-  Switch,
 } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { type MessageKey, t } from "../../shared/i18n/index.ts";
 import * as chatters from "./store.ts";
 import { hasPermission, type Capability } from "../permissions/index.ts";
 import { formatCount } from "../../shared/format/stream.ts";
-import { autofocus } from "../../shared/solid/focus.ts";
 import type { UserRef } from "../../shared/types/index.ts";
-import Field from "../../kit/Field.tsx";
 import IconButton from "../../kit/IconButton.tsx";
 import Modal from "../../kit/Modal.tsx";
 import Segmented from "../../kit/Segmented.tsx";
+import PanelHeader from "../../kit/PanelHeader.tsx";
 import BannedTab from "./BannedTab.tsx";
 import ChattersTab from "./ChattersTab.tsx";
 import FollowersTab from "./FollowersTab.tsx";
 import RolesTab from "./RolesTab.tsx";
-import PanelHeader from "../../kit/PanelHeader.tsx";
+import type { TabProps } from "./TabLayout.tsx";
 
 const REFRESH_MS = 120_000;
 
@@ -41,6 +40,13 @@ const TABS: { tab: Tab; label: MessageKey; capability: Capability }[] = [
   { tab: "roles", label: "PEOPLE_ROLES_TAB_LABEL", capability: "manageRoles" },
   { tab: "banned", label: "PEOPLE_BANNED_TAB_LABEL", capability: "viewBans" },
 ];
+
+const VIEWS: Record<Tab, Component<TabProps>> = {
+  chatters: ChattersTab,
+  followers: FollowersTab,
+  roles: RolesTab,
+  banned: BannedTab,
+};
 
 type Props = {
   broadcasterId: string;
@@ -110,52 +116,16 @@ export default function PeopleDialog(props: Props) {
           }}
         />
       </Show>
-      <div class="h-112 min-h-0 flex flex-col gap-4">
-        <Show when={tab() !== "roles"}>
-          <Field
-            ref={autofocus}
-            icon={<Search class="size-4" />}
-            placeholder={t("PEOPLE_SEARCH_PLACEHOLDER")}
-            aria-label={t("PEOPLE_SEARCH_PLACEHOLDER")}
-            value={query()}
-            onInput={(e) => setQuery(e.currentTarget.value)}
-          />
-        </Show>
-        <Switch>
-          <Match when={tab() === "chatters"}>
-            <ChattersTab
-              broadcasterId={props.broadcasterId}
-              query={query()}
-              onShowUserCard={props.onShowUserCard}
-              onUserContextMenu={props.onUserContextMenu}
-            />
-          </Match>
-          <Match when={tab() === "followers"}>
-            <FollowersTab
-              onCount={(count, more) => setPaged({ count, more })}
-              broadcasterId={props.broadcasterId}
-              query={query()}
-              onShowUserCard={props.onShowUserCard}
-              onUserContextMenu={props.onUserContextMenu}
-            />
-          </Match>
-          <Match when={tab() === "roles"}>
-            <RolesTab
-              broadcasterId={props.broadcasterId}
-              onShowUserCard={props.onShowUserCard}
-              onUserContextMenu={props.onUserContextMenu}
-            />
-          </Match>
-          <Match when={tab() === "banned"}>
-            <BannedTab
-              onCount={(count, more) => setPaged({ count, more })}
-              broadcasterId={props.broadcasterId}
-              query={query()}
-              onShowUserCard={props.onShowUserCard}
-              onUserContextMenu={props.onUserContextMenu}
-            />
-          </Match>
-        </Switch>
+      <div class="h-112 min-h-0 flex flex-col">
+        <Dynamic
+          component={VIEWS[tab()]}
+          broadcasterId={props.broadcasterId}
+          query={query()}
+          onQuery={setQuery}
+          onCount={(count: number, more: boolean) => setPaged({ count, more })}
+          onShowUserCard={props.onShowUserCard}
+          onUserContextMenu={props.onUserContextMenu}
+        />
       </div>
     </Modal>
   );

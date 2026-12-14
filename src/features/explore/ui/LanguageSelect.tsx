@@ -1,4 +1,3 @@
-import { Languages } from "lucide-solid";
 import { languageName, searchLanguages } from "../languages.ts";
 import Combobox from "../../../kit/Combobox.tsx";
 import { t } from "../../../shared/i18n/index.ts";
@@ -18,7 +17,6 @@ export default function LanguageSelect(props: Props) {
       label={languageName}
       placeholder={t("EXPLORE_LANGUAGE_ALL_LABEL")}
       ariaLabel={t("EXPLORE_LANGUAGE_LABEL")}
-      icon={<Languages />}
       onChange={props.onChange}
     />
   );

@@ -1,11 +1,4 @@
-import {
-  createEffect,
-  createSignal,
-  For,
-  type JSX,
-  onCleanup,
-  Show,
-} from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { Check, ChevronDown, X } from "lucide-solid";
 import * as shortcuts from "../shared/keyboard/shortcuts.ts";
 import { createListbox } from "../shared/solid/createListbox.ts";
@@ -21,7 +14,6 @@ type Props = {
   label: (value: string) => string;
   placeholder: string;
   ariaLabel: string;
-  icon?: JSX.Element;
   required?: boolean;
   size?: "md" | "lg";
   onChange: (value: string) => void;
@@ -77,7 +69,6 @@ export default function Combobox(props: Props) {
       <Field
         ref={input}
         size={props.size ?? "lg"}
-        icon={props.icon}
         aria-label={props.ariaLabel}
         {...listbox.field}
         placeholder={props.placeholder}

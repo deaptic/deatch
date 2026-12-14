@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { ListFilter, X } from "lucide-solid";
+import { X } from "lucide-solid";
 import IconButton from "../../kit/IconButton.tsx";
 import MenuItem from "../../kit/MenuItem.tsx";
 import PopoverButton from "../../kit/PopoverButton.tsx";
@@ -50,7 +50,6 @@ export default function ConditionRow(props: Props) {
         <PopoverButton
           variant="menu"
           label={t("SETTINGS_TRIGGERS_COMPARISON_LABEL")}
-          icon={<ListFilter class="size-4" />}
           value={t(OP_LABELS[props.condition.op])}
         >
           {(close) =>

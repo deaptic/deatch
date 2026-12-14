@@ -1,23 +1,29 @@
-import { Gem, Plus, Sword } from "lucide-solid";
-import { createSignal, For, type JSX, Show } from "solid-js";
+import { Gem, Sword } from "lucide-solid";
+import { createResource, For, type JSX, Show } from "solid-js";
 import { type MessageKey, t } from "../../shared/i18n/index.ts";
+import { createDebounced } from "../../shared/solid/createDebounced.ts";
 import { channelSearch } from "../channels/index.ts";
 import * as chatters from "./store.ts";
-import type { Role } from "./store.ts";
+import type { ChatterList, Role } from "./store.ts";
 import { feeds } from "../feed/index.ts";
-import type { SearchChannel, UserRef } from "../../shared/types/index.ts";
-import Avatar from "../../kit/Avatar.tsx";
-import { avatarZoom } from "../../shared/avatar.ts";
-import Chip from "../../kit/Chip.tsx";
-import IconMenuButton from "../../kit/IconMenuButton.tsx";
+import type { UserRef } from "../../shared/types/index.ts";
 import MenuItem from "../../kit/MenuItem.tsx";
-import SearchPicker from "../../kit/SearchPicker.tsx";
-import PersonRow from "./PersonRow.tsx";
+import PopoverButton from "../../kit/PopoverButton.tsx";
+import Chip from "../../kit/Chip.tsx";
 import EmptyState from "../../kit/EmptyState.tsx";
+import PersonRow from "./PersonRow.tsx";
+import PeopleGroup from "./PeopleGroup.tsx";
+import { matchesPerson } from "./model.ts";
+import TabLayout, { type TabProps } from "./TabLayout.tsx";
+
+const SEARCH_DELAY_MS = 250;
+const MIN_SEARCH = 2;
+const SHOWN_RESULTS = 5;
 
 type RoleLook = {
   role: Role;
   label: MessageKey;
+  holders: (list: ChatterList) => UserRef[];
   badge: string;
   fallback: () => JSX.Element;
 };
@@ -26,26 +32,23 @@ const ROLES: RoleLook[] = [
   {
     role: "moderator",
     label: "PEOPLE_ROLE_MOD_LABEL",
+    holders: (list) => list.moderators,
     badge: "moderator/1",
     fallback: () => <Sword class="size-3.5" />,
   },
   {
     role: "vip",
     label: "PEOPLE_ROLE_VIP_LABEL",
+    holders: (list) => list.vips,
     badge: "vip/1",
     fallback: () => <Gem class="size-3.5" />,
   },
 ];
 
-type Props = {
-  broadcasterId: string;
-  onShowUserCard: (x: number, y: number, user: UserRef) => void;
-  onUserContextMenu: (x: number, y: number, user: UserRef) => void;
-};
-
-export default function RolesTab(props: Props) {
-  const [picked, setPicked] = createSignal<UserRef | null>(null);
+export default function RolesTab(props: TabProps) {
   const list = () => chatters.listFor(props.broadcasterId);
+  const held = (userId: string) =>
+    ROLES.filter((r) => r.holders(list()).some((u) => u.id === userId));
   const icon = (look: RoleLook) => {
     const badge = feeds[props.broadcasterId]?.badges[look.badge];
     return badge ? (
@@ -54,108 +57,109 @@ export default function RolesTab(props: Props) {
       look.fallback()
     );
   };
-  const rolesOf = (userId: string): Role[] => [
-    ...(list().moderators.some((u) => u.id === userId)
-      ? (["moderator"] as const)
-      : []),
-    ...(list().vips.some((u) => u.id === userId) ? (["vip"] as const) : []),
-  ];
-  const people = (): UserRef[] => {
-    const withRoles = [...list().moderators, ...list().vips].toSorted((a, b) =>
-      a.login.localeCompare(b.login),
-    );
-    const p = picked();
-    return p && !withRoles.some((u) => u.id === p.id)
-      ? [p, ...withRoles]
-      : withRoles;
+
+  const withRoles = () => {
+    const byId = new Map<string, UserRef>();
+    for (const look of ROLES) {
+      for (const user of look.holders(list())) byId.set(user.id, user);
+    }
+    return [...byId.values()]
+      .filter((u) => matchesPerson(u, props.query))
+      .toSorted((a, b) => a.login.localeCompare(b.login));
   };
 
+  const query = createDebounced(() => props.query.trim(), SEARCH_DELAY_MS);
+  const [found] = createResource(
+    () => (query().length >= MIN_SEARCH ? query() : false),
+    (q) => channelSearch.find(q),
+  );
+  const candidates = () =>
+    (found() ?? [])
+      .map((c) => c.user)
+      .filter((u) => held(u.id).length === 0)
+      .slice(0, SHOWN_RESULTS);
+
   function give(user: UserRef, role: Role) {
-    chatters
-      .setRole(props.broadcasterId, user.id, rolesOf(user.id)[0] ?? null, role)
-      .catch(() => {});
+    chatters.setRole(props.broadcasterId, user.id, null, role).catch(() => {});
   }
 
   function take(user: UserRef, role: Role) {
     chatters.setRole(props.broadcasterId, user.id, role, null).catch(() => {});
   }
 
-  return (
-    <div class="flex-1 min-h-0 flex flex-col gap-2">
-      <SearchPicker
-        autofocus
-        floating
-        label={t("PEOPLE_FIND_PERSON_PLACEHOLDER")}
-        placeholder={t("PEOPLE_FIND_PERSON_PLACEHOLDER")}
-        search={(query) => channelSearch.find(query)}
-        name={(c) => c.user.displayName}
-        picture={(c) => (
-          <Avatar
-            src={c.profileImageUrl}
-            zoom={avatarZoom(c.profileImageUrl)}
-            alt={c.user.displayName}
-            size="xs"
-          />
-        )}
-        onSelect={(c: SearchChannel | null) => {
-          if (c) setPicked(c.user);
-        }}
-      />
-      <div class="flex-1 min-h-0 overflow-y-auto -mx-2 px-2">
-        <Show
-          when={people().length}
-          fallback={
-            <EmptyState variant="list" body={t("PEOPLE_ROLES_EMPTY")} />
-          }
-        >
-          <For each={people()}>
-            {(user) => {
-              const held = () => rolesOf(user.id);
-              const missing = () =>
-                ROLES.filter((r) => !held().includes(r.role));
-              return (
-                <PersonRow
-                  user={user}
-                  onShowUserCard={props.onShowUserCard}
-                  onUserContextMenu={props.onUserContextMenu}
-                  action={
-                    <div class="shrink-0 flex items-center gap-1.5">
-                      <For each={ROLES.filter((r) => held().includes(r.role))}>
-                        {(r) => (
-                          <Chip
-                            label={t(r.label)}
-                            icon={icon(r)}
-                            onRemove={() => take(user, r.role)}
-                          />
-                        )}
-                      </For>
-                      <Show when={missing().length}>
-                        <IconMenuButton
-                          label={t("PEOPLE_ADD_ROLE_FOR_LABEL", {
-                            name: user.displayName,
-                          })}
-                          tip={false}
-                          icon={<Plus class="size-4" />}
-                        >
-                          <For each={missing()}>
-                            {(r) => (
-                              <MenuItem
-                                label={t(r.label)}
-                                icon={icon(r)}
-                                onClick={() => give(user, r.role)}
-                              />
-                            )}
-                          </For>
-                        </IconMenuButton>
-                      </Show>
-                    </div>
-                  }
+  const row = (user: UserRef) => {
+    const mine = () => held(user.id);
+    return (
+      <PersonRow
+        user={user}
+        onShowUserCard={props.onShowUserCard}
+        onUserContextMenu={props.onUserContextMenu}
+        action={
+          <div class="shrink-0 flex items-center gap-1.5">
+            <For each={mine()}>
+              {(r) => (
+                <Chip
+                  label={t(r.label)}
+                  icon={icon(r)}
+                  onRemove={() => take(user, r.role)}
                 />
-              );
-            }}
-          </For>
-        </Show>
-      </div>
-    </div>
+              )}
+            </For>
+            <Show when={mine().length === 0}>
+              <PopoverButton
+                variant="menu"
+                align="end"
+                fit
+                tip={false}
+                label={t("PEOPLE_GIVE_ROLE_FOR_LABEL", {
+                  name: user.displayName,
+                })}
+                value={t("PEOPLE_GIVE_ROLE_LABEL")}
+              >
+                {(close) => (
+                  <For each={ROLES}>
+                    {(r) => (
+                      <MenuItem
+                        label={t(r.label)}
+                        icon={icon(r)}
+                        onClick={() => {
+                          give(user, r.role);
+                          close();
+                        }}
+                      />
+                    )}
+                  </For>
+                )}
+              </PopoverButton>
+            </Show>
+          </div>
+        }
+      />
+    );
+  };
+
+  return (
+    <TabLayout query={props.query} onQuery={props.onQuery}>
+      <For each={withRoles()}>{row}</For>
+      <Show when={candidates().length}>
+        <PeopleGroup title={t("PEOPLE_GIVE_ROLE_TITLE")}>
+          <For each={candidates()}>{row}</For>
+        </PeopleGroup>
+      </Show>
+      <Show
+        when={
+          withRoles().length === 0 &&
+          candidates().length === 0 &&
+          !found.loading
+        }
+      >
+        <EmptyState
+          variant="list"
+          body={t(
+            props.query.trim() ? "PEOPLE_NO_MATCH_EMPTY" : "PEOPLE_ROLES_EMPTY",
+          )}
+        />
+      </Show>
+    </TabLayout>
   );
 }

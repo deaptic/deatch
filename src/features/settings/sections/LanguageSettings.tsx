@@ -1,4 +1,3 @@
-import { Languages } from "lucide-solid";
 import {
   LANGUAGE_NAMES,
   LANGUAGES,
@@ -52,7 +51,6 @@ export default function LanguageSettings() {
               }
               placeholder={t("SETTINGS_LANGUAGE_LANGUAGE_LABEL")}
               ariaLabel={t("SETTINGS_LANGUAGE_LANGUAGE_LABEL")}
-              icon={<Languages />}
               onChange={(value) => {
                 const language = LANGUAGES.find((l) => l === value);
                 if (language) setAppLanguage(language);

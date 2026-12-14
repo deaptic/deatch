@@ -7,9 +7,17 @@ use super::HELIX_HOST;
 
 const MAX_PAUSE: Duration = Duration::from_secs(60);
 
+const BULK_LEAVES: u32 = 400;
+
+#[derive(Clone, Copy)]
+struct Budget {
+    remaining: u32,
+    resets_at: u64,
+}
+
 #[derive(Default)]
 pub struct RateLimit {
-    resets_at: Mutex<Option<u64>>,
+    budget: Mutex<Option<Budget>>,
 }
 
 impl RateLimit {
@@ -19,9 +27,21 @@ impl RateLimit {
         }
     }
 
+    pub async fn wait_for_spare(&self) {
+        if let Some(wait) = self.short_of(BULK_LEAVES) {
+            tokio::time::sleep(wait).await;
+        }
+    }
+
     pub fn paused_for(&self) -> Option<Duration> {
-        let resets_at = *lock(&self.resets_at);
-        resets_at.and_then(|at| until(at, now()))
+        self.short_of(1)
+    }
+
+    fn short_of(&self, needed: u32) -> Option<Duration> {
+        let budget = (*lock(&self.budget))?;
+        (budget.remaining < needed)
+            .then(|| until(budget.resets_at, now()))
+            .flatten()
     }
 
     pub fn observe(&self, host: Option<&str>, headers: &HeaderMap) {
@@ -31,7 +51,10 @@ impl RateLimit {
         let remaining = header_number::<u32>(headers, "ratelimit-remaining");
         let resets_at = header_number::<u64>(headers, "ratelimit-reset");
         if let (Some(remaining), Some(resets_at)) = (remaining, resets_at) {
-            *lock(&self.resets_at) = (remaining == 0).then_some(resets_at);
+            *lock(&self.budget) = Some(Budget {
+                remaining,
+                resets_at,
+            });
         }
     }
 }
@@ -72,6 +95,17 @@ mod tests {
         assert!(limit.paused_for().is_some());
         limit.observe(HELIX, &headers("799", &future()));
         assert!(limit.paused_for().is_none());
+    }
+
+    #[test]
+    fn bulk_work_waits_while_half_the_budget_is_used() {
+        let limit = RateLimit::default();
+        assert!(limit.short_of(BULK_LEAVES).is_none());
+        limit.observe(HELIX, &headers("399", &future()));
+        assert!(limit.short_of(BULK_LEAVES).is_some());
+        assert!(limit.paused_for().is_none());
+        limit.observe(HELIX, &headers("400", &future()));
+        assert!(limit.short_of(BULK_LEAVES).is_none());
     }
 
     #[test]

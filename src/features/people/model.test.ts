@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { groupChatters } from "./model.ts";
+import { fetchEstimate, groupChatters } from "./model.ts";
 
 const user = (id: string, login: string) => ({
   id,
@@ -42,4 +42,10 @@ test("search keeps matching chatters and drops empty groups", () => {
       g.users.map((u) => u.login),
     ]),
   ).toEqual([["viewers", ["viewer3"]]]);
+});
+
+test("estimates fetch time by pages and disk space by followers", () => {
+  expect(fetchEstimate(0)).toEqual({ seconds: 1, bytes: 0 });
+  expect(fetchEstimate(250)).toEqual({ seconds: 2, bytes: 20_000 });
+  expect(fetchEstimate(100_000)).toEqual({ seconds: 350, bytes: 8_000_000 });
 });

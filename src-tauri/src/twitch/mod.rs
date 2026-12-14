@@ -9,6 +9,7 @@ pub mod chatters;
 pub mod client;
 pub mod clips;
 pub mod eventsub;
+pub mod follow_history;
 pub mod goals;
 pub mod hype_train;
 pub mod moderation;

@@ -15,6 +15,10 @@ export const commands = {
 	whispersSave: (params: SaveWhispersParams) => __TAURI_INVOKE<null>("whispers_save", { params }),
 	whispersList: () => __TAURI_INVOKE<Whisper[]>("whispers_list"),
 	whispersMarkRead: (params: MarkWhispersReadParams) => __TAURI_INVOKE<null>("whispers_mark_read", { params }),
+	followersSavePage: (params: FetchFollowersPageParams) => __TAURI_INVOKE<FetchedPage>("followers_save_page", { params }),
+	followersSaveFinish: (params: FinishFollowersSaveParams) => __TAURI_INVOKE<null>("followers_save_finish", { params }),
+	followersSaved: (params: SavedFollowersParams) => __TAURI_INVOKE<SavedFollowersPage>("followers_saved", { params }),
+	followersClear: () => __TAURI_INVOKE<null>("followers_clear"),
 	discordConnect: () => __TAURI_INVOKE<boolean>("discord_connect"),
 	discordDisconnect: () => __TAURI_INVOKE<null>("discord_disconnect"),
 	discordSetActivity: (params: SetActivityParams) => __TAURI_INVOKE<null>("discord_set_activity", { params }),
@@ -683,6 +687,17 @@ export type FeedlogSearchParams = {
 	limit: number,
 };
 
+export type FetchFollowersPageParams = {
+	startedAt: number,
+	cursor?: string | null,
+};
+
+export type FetchedPage = {
+	fetched: number,
+	total: number,
+	cursor: string | null,
+};
+
 export type FfzBadge = {
 	id: number,
 	title: string,
@@ -699,12 +714,25 @@ export type FfzRoomBadges = {
 	vip: string | null,
 };
 
+export type FinishFollowersSaveParams = {
+	startedAt: number,
+};
+
 export type Focus = "focused" | "background";
+
+export type FollowState = { kind: "following" } | { kind: "unfollowed"; after: number; before: number };
 
 export type Follower = {
 	user: UserRef,
 	followedAt: string,
 };
+
+export type FollowerCounts = {
+	following: number,
+	unfollowed: number,
+};
+
+export type FollowerFilter = "following" | "unfollowed" | "everyone";
 
 export type FollowersPage = {
 	followers: Follower[],
@@ -1141,6 +1169,26 @@ export type RewardId = string;
 
 export type SaveWhispersParams = {
 	whispers: Whisper[],
+};
+
+export type SavedFollower = {
+	user: UserRef,
+	followedAt: number,
+	firstFollowedAt: number,
+	state: FollowState,
+};
+
+export type SavedFollowersPage = {
+	followers: SavedFollower[],
+	more: boolean,
+	counts: FollowerCounts,
+	savedAt: number | null,
+};
+
+export type SavedFollowersParams = {
+	filter: FollowerFilter,
+	query: string,
+	offset: number,
 };
 
 export type ScheduledStream = {

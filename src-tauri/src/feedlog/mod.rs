@@ -1,7 +1,7 @@
 pub mod commands;
 
 use crate::platform::clock::unix_ms;
-use crate::platform::db::{Databases, Schema};
+use crate::platform::db::{like_pattern, Databases, Schema};
 use crate::platform::error::Result;
 use crate::twitch::client::ids::UserId;
 use rusqlite::functions::FunctionFlags;
@@ -150,14 +150,6 @@ pub struct FeedlogHit {
 
 fn phrase(query: &str) -> String {
     format!("\"{}\"", query.replace('"', "\"\""))
-}
-
-fn like_pattern(query: &str) -> String {
-    let escaped = query
-        .replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_");
-    format!("%{escaped}%")
 }
 
 pub fn search(db: &Connection, params: FeedlogSearchParams) -> Result<Vec<FeedlogHit>> {

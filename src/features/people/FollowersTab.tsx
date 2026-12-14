@@ -1,145 +1,192 @@
-import {
-  createEffect,
-  createResource,
-  createSignal,
-  For,
-  Show,
-} from "solid-js";
+import { createSignal, type JSX, onMount, Show } from "solid-js";
 import { t } from "../../shared/i18n/index.ts";
-import { getFollowers } from "../../platform/twitch/channels.ts";
 import { Time } from "../../shared/time.ts";
-import { matchesPerson } from "./model.ts";
-import { loginOf, userRefOf } from "../../shared/user.ts";
-import type { Follower, UserRef } from "../../shared/types/index.ts";
-import { type FollowStatus, users } from "../users/index.ts";
+import { formatApproxDuration } from "../../shared/format/duration.ts";
+import { formatBytes } from "../../shared/format/size.ts";
+import { followerCount, refreshFollowers } from "../channels/index.ts";
 import Button from "../../kit/Button.tsx";
-import Loading from "../../kit/Loading.tsx";
-import PersonRow from "./PersonRow.tsx";
-import { createPaged } from "./createPaged.ts";
-import EmptyState from "../../kit/EmptyState.tsx";
+import FormDialog from "../../kit/FormDialog.tsx";
+import Meter from "../../kit/Meter.tsx";
 import Text from "../../kit/Text.tsx";
+import Transition from "../../kit/Transition.tsx";
+import { fetchEstimate } from "./model.ts";
+import * as followerSave from "./followerSave.ts";
+import LiveFollowers from "./LiveFollowers.tsx";
+import SavedFollowers from "./SavedFollowers.tsx";
+import type { TabProps } from "./TabLayout.tsx";
 
-type Check =
-  | { kind: "missing" }
-  | { kind: "found"; user: UserRef; follow: FollowStatus };
+export default function FollowersTab(props: TabProps) {
+  const own = () => followerSave.savesFor(props.broadcasterId);
+  const saved = () => own() && typeof followerSave.savedAt() === "number";
 
-type Props = {
-  onCount: (count: number, more: boolean) => void;
-  broadcasterId: string;
-  query: string;
-  onShowUserCard: (x: number, y: number, user: UserRef) => void;
-  onUserContextMenu: (x: number, y: number, user: UserRef) => void;
-};
-
-export default function FollowersTab(props: Props) {
-  const [checked, setChecked] = createSignal<string | null>(null);
-  const paged = createPaged<Follower>((cursor) =>
-    getFollowers({ broadcasterId: props.broadcasterId, cursor }).then(
-      (page) => ({
-        items: page.followers,
-        cursor: page.cursor,
-        total: page.total,
-      }),
-    ),
-  );
-  const followers = paged.items;
-
-  createEffect(() => {
-    const c = paged.count();
-    if (c) props.onCount(c.count, c.more);
+  onMount(() => {
+    if (own()) {
+      followerSave.loadSavedAt();
+      void refreshFollowers(props.broadcasterId);
+    }
   });
 
-  const [check] = createResource(checked, async (login): Promise<Check> => {
-    const lookup = await users.findByLogin(login);
-    if (lookup.status !== "found") return { kind: "missing" };
-    const user = userRefOf(lookup.user);
-    return {
-      kind: "found",
-      user,
-      follow: await users.followStatus(props.broadcasterId, user.id),
-    };
-  });
-
-  const login = () => loginOf(props.query);
-  const shown = () =>
-    (followers() ?? []).filter((f) => matchesPerson(f.user, props.query));
-  const loaded = () => shown().some((f) => f.user.login === login());
-  const result = () => (checked() === login() ? check() : undefined);
-  const found = () => {
-    const r = result();
-    return r?.kind === "found" ? r : null;
-  };
-
-  const followedOn = (at: string) =>
-    t("PEOPLE_FOLLOWED_ON_STATUS", { date: new Time(at, "f").toString() });
-  const followText = (follow: FollowStatus) =>
-    follow.kind === "since"
-      ? followedOn(follow.at)
-      : follow.kind === "none"
-        ? t("USER_CARD_NOT_FOLLOWING_STATUS")
-        : t("USER_CARD_FOLLOW_UNKNOWN_STATUS");
+  const footer = () =>
+    own() ? <SaveFooter broadcasterId={props.broadcasterId} /> : undefined;
 
   return (
-    <div
-      class="flex-1 min-h-0 overflow-y-auto -mx-2 px-2"
-      onScroll={paged.nearEnd}
+    <Show
+      when={saved()}
+      fallback={<LiveFollowers {...props} footer={footer()} />}
     >
-      <Show when={login() && !loaded()}>
-        <Show
-          when={found()}
-          fallback={
-            <Show
-              when={result()?.kind === "missing"}
-              fallback={
-                <div class="px-2 py-1">
-                  <Button
-                    variant="neutral"
-                    size="sm"
-                    loading={check.loading && checked() === login()}
-                    onClick={() => setChecked(login())}
-                  >
-                    {t("PEOPLE_CHECK_FOLLOW_LABEL", { name: login() })}
+      <SavedFollowers {...props} footer={footer()} />
+    </Show>
+  );
+}
+
+function FooterLine(props: {
+  text: string;
+  detail?: string;
+  tone?: "faint" | "negative";
+  action: JSX.Element;
+}) {
+  return (
+    <div class="flex items-center justify-between gap-3">
+      <span class="min-w-0 flex flex-col">
+        <Text size="sm" tone={props.tone ?? "soft"} truncate>
+          {props.text}
+        </Text>
+        <Show when={props.detail}>
+          <Text size="sm" tone="faint" truncate>
+            {props.detail}
+          </Text>
+        </Show>
+      </span>
+      {props.action}
+    </div>
+  );
+}
+
+function SaveFooter(props: { broadcasterId: string }) {
+  const state = followerSave.state;
+  const savedAt = followerSave.savedAt;
+  const saving = () => {
+    const s = state();
+    return s.kind === "saving" ? s : null;
+  };
+  const estimate = () => {
+    const count = followerCount(props.broadcasterId);
+    if (count === undefined) return undefined;
+    const { seconds, bytes } = fetchEstimate(count);
+    return t("PEOPLE_SAVE_OFFER_HINT", {
+      count,
+      time: formatApproxDuration(seconds),
+      size: formatBytes(bytes),
+    });
+  };
+  const progress = (s: { saved: number; total: number }) =>
+    t("PEOPLE_SAVE_PROGRESS_STATUS", {
+      saved: s.saved,
+      total: s.total,
+      time: formatApproxDuration(fetchEstimate(s.total - s.saved).seconds),
+    });
+  const begin = () => void followerSave.begin();
+  const [stopping, setStopping] = createSignal(false);
+  const stopButton = () => (
+    <Button variant="ghost" size="sm" onClick={() => setStopping(true)}>
+      {t("PEOPLE_STOP_TRACKING_LABEL")}
+    </Button>
+  );
+
+  return (
+    <>
+      <Transition when={stopping()}>
+        {() => (
+          <FormDialog
+            title={t("PEOPLE_STOP_TRACKING_CONFIRM_TITLE")}
+            description={t("PEOPLE_STOP_TRACKING_CONFIRM_DESCRIPTION")}
+            submitLabel={t("PEOPLE_STOP_TRACKING_LABEL")}
+            submitVariant="negative"
+            canSubmit
+            onSubmit={followerSave.clear}
+            onClose={() => setStopping(false)}
+          />
+        )}
+      </Transition>
+      <Show
+        when={saving()}
+        fallback={
+          <Show
+            when={state().kind === "failed"}
+            fallback={
+              <Show
+                when={savedAt()}
+                fallback={
+                  <FooterLine
+                    text={t("PEOPLE_SAVE_OFFER_TITLE")}
+                    detail={estimate()}
+                    action={
+                      <Button variant="neutral" size="sm" onClick={begin}>
+                        {t("PEOPLE_SAVE_LABEL")}
+                      </Button>
+                    }
+                  />
+                }
+              >
+                {(at) => (
+                  <FooterLine
+                    text={t("PEOPLE_SAVED_STATUS", {
+                      date: new Time(at(), "f").toString(),
+                    })}
+                    tone="faint"
+                    action={
+                      <div class="shrink-0 flex items-center gap-1">
+                        {stopButton()}
+                        <Button variant="ghost" size="sm" onClick={begin}>
+                          {t("PEOPLE_UPDATE_LABEL")}
+                        </Button>
+                      </div>
+                    }
+                  />
+                )}
+              </Show>
+            }
+          >
+            <FooterLine
+              text={t("PEOPLE_SAVE_FAILED_ERROR")}
+              tone="negative"
+              action={
+                <div class="shrink-0 flex items-center gap-1">
+                  <Show when={typeof savedAt() === "number"}>
+                    {stopButton()}
+                  </Show>
+                  <Button variant="ghost" size="sm" onClick={begin}>
+                    {t("PEOPLE_SAVE_RETRY_LABEL")}
                   </Button>
                 </div>
               }
-            >
-              <div class="px-2 py-1">
-                <Text as="p" size="md" tone="faint">
-                  {t("PEOPLE_NO_SUCH_USER_STATUS", { name: login() })}
-                </Text>
-              </div>
-            </Show>
-          }
-        >
-          {(f) => (
-            <PersonRow
-              user={f().user}
-              detail={followText(f().follow)}
-              onShowUserCard={props.onShowUserCard}
-              onUserContextMenu={props.onUserContextMenu}
             />
-          )}
-        </Show>
+          </Show>
+        }
+      >
+        {(s) => (
+          <>
+            <FooterLine
+              text={progress(s())}
+              action={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => followerSave.cancel()}
+                >
+                  {t("UI_CANCEL_LABEL")}
+                </Button>
+              }
+            />
+            <Meter
+              value={s().saved}
+              max={s().total}
+              label={progress(s())}
+              tone="accent"
+            />
+          </>
+        )}
       </Show>
-      <Show when={followers()} fallback={<Loading block />}>
-        <Show
-          when={shown().length || login()}
-          fallback={
-            <EmptyState variant="list" body={t("PEOPLE_FOLLOWERS_EMPTY")} />
-          }
-        >
-          <For each={shown()}>
-            {(follower) => (
-              <PersonRow
-                user={follower.user}
-                detail={followedOn(follower.followedAt)}
-                onShowUserCard={props.onShowUserCard}
-                onUserContextMenu={props.onUserContextMenu}
-              />
-            )}
-          </For>
-        </Show>
-      </Show>
-    </div>
+    </>
   );
 }

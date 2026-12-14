@@ -32,6 +32,10 @@ impl HelixTransport {
         self.rate_limit.paused_for()
     }
 
+    pub async fn wait_for_spare(&self) {
+        self.rate_limit.wait_for_spare().await;
+    }
+
     pub fn take_unauthorized(&self) -> bool {
         self.unauthorized.swap(false, Ordering::Relaxed)
     }

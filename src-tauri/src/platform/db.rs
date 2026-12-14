@@ -78,6 +78,14 @@ impl Databases {
     }
 }
 
+pub fn like_pattern(query: &str) -> String {
+    let escaped = query
+        .replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_");
+    format!("%{escaped}%")
+}
+
 fn close(account: &UserId, conn: Connection) {
     if let Err((_, e)) = conn.close() {
         log::warn!("database for {account} not closed cleanly: {e}");
