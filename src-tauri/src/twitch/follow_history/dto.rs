@@ -26,11 +26,19 @@ pub struct FollowerCounts {
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
+pub struct FollowerChanges {
+    pub joined: u32,
+    pub left: u32,
+}
+
+#[derive(Debug, Clone, Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
 pub struct SavedFollowersPage {
     pub followers: Vec<SavedFollower>,
     pub more: bool,
     pub counts: FollowerCounts,
     pub saved_at: Option<u64>,
+    pub changes: Option<FollowerChanges>,
 }
 
 #[derive(Debug, Clone, Serialize, specta::Type)]

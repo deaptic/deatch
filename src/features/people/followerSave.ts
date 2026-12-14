@@ -5,6 +5,10 @@ import {
   savedFollowers,
   saveFollowersPage,
 } from "../../platform/twitch/followHistory.ts";
+import type {
+  FollowerChanges,
+  SavedFollowersPage,
+} from "../../shared/types/index.ts";
 import { user } from "../users/index.ts";
 
 export type SaveState =
@@ -14,23 +18,25 @@ export type SaveState =
 
 const [state, setState] = createSignal<SaveState>({ kind: "idle" });
 const [savedAt, setSavedAt] = createSignal<number | null | undefined>();
+const [changes, setChanges] = createSignal<FollowerChanges | null>(null);
 const [version, setVersion] = createSignal(0);
 let run = 0;
 let current: Promise<void> = Promise.resolve();
 
-export { state, savedAt, version };
+export { state, savedAt, changes, version };
 
 export function savesFor(broadcasterId: string): boolean {
   return broadcasterId === user()?.id;
 }
 
-export function noteSavedAt(at: number | null): void {
-  setSavedAt(at);
+export function note(page: SavedFollowersPage): void {
+  setSavedAt(page.savedAt);
+  setChanges(page.changes);
 }
 
 export function loadSavedAt(): void {
   savedFollowers({ filter: "following", query: "", offset: 0 })
-    .then((page) => setSavedAt(page.savedAt))
+    .then(note)
     .catch(() => {});
 }
 
@@ -74,6 +80,7 @@ export async function clear(): Promise<void> {
   await current;
   await clearSavedFollowers();
   setSavedAt(null);
+  setChanges(null);
   setVersion((n) => n + 1);
 }
 
@@ -85,6 +92,7 @@ export function start(): () => void {
         () => {
           cancel();
           setSavedAt(undefined);
+          setChanges(null);
         },
       ),
     );

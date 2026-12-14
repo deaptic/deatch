@@ -727,6 +727,11 @@ export type Follower = {
 	followedAt: string,
 };
 
+export type FollowerChanges = {
+	joined: number,
+	left: number,
+};
+
 export type FollowerCounts = {
 	following: number,
 	unfollowed: number,
@@ -1183,6 +1188,7 @@ export type SavedFollowersPage = {
 	more: boolean,
 	counts: FollowerCounts,
 	savedAt: number | null,
+	changes: FollowerChanges | null,
 };
 
 export type SavedFollowersParams = {

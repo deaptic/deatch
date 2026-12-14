@@ -8,7 +8,9 @@ use crate::platform::error::Result;
 use crate::twitch::channels::{self, GetFollowersParams};
 use crate::twitch::client::ids::UserId;
 use crate::twitch::users::dto::UserRef;
-use dto::{FetchedPage, FollowState, FollowerCounts, SavedFollower, SavedFollowersPage};
+use dto::{
+    FetchedPage, FollowState, FollowerChanges, FollowerCounts, SavedFollower, SavedFollowersPage,
+};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::Deserialize;
 
@@ -16,7 +18,8 @@ const SHOWN_PER_PAGE: u32 = 100;
 
 pub const SCHEMA: Schema = Schema {
     feature: "saved_followers",
-    steps: &["CREATE TABLE saved_followers (
+    steps: &[
+        "CREATE TABLE saved_followers (
             user_id TEXT PRIMARY KEY,
             login TEXT NOT NULL,
             name TEXT NOT NULL,
@@ -28,7 +31,9 @@ pub const SCHEMA: Schema = Schema {
         CREATE TABLE saved_followers_runs (
             id INTEGER PRIMARY KEY CHECK (id = 1),
             saved_at INTEGER NOT NULL
-        );"],
+        );",
+        "ALTER TABLE saved_followers_runs ADD COLUMN previous_saved_at INTEGER;",
+    ],
 };
 
 #[derive(Deserialize, specta::Type)]
@@ -140,7 +145,9 @@ pub fn finish(db: &mut Connection, started_at: u64) -> Result<()> {
     )?;
     tx.execute(
         "INSERT INTO saved_followers_runs (id, saved_at) VALUES (1, ?1)
-         ON CONFLICT (id) DO UPDATE SET saved_at = excluded.saved_at",
+         ON CONFLICT (id) DO UPDATE SET
+            previous_saved_at = saved_at,
+            saved_at = excluded.saved_at",
         [started_at],
     )?;
     tx.commit()?;
@@ -198,16 +205,31 @@ pub fn saved(db: &Connection, params: &SavedFollowersParams) -> Result<SavedFoll
             })
         },
     )?;
-    let saved_at = db
-        .query_row("SELECT saved_at FROM saved_followers_runs", [], |r| {
-            r.get(0)
-        })
-        .optional()?;
+    let (saved_at, changes) = db
+        .query_row(
+            "SELECT r.saved_at, r.previous_saved_at,
+                (SELECT count(*) FROM saved_followers
+                 WHERE left_at IS NULL AND followed_at > r.previous_saved_at),
+                (SELECT count(*) FROM saved_followers WHERE left_at = r.saved_at)
+             FROM saved_followers_runs r",
+            [],
+            |r| {
+                let previous: Option<u64> = r.get(1)?;
+                let changes = FollowerChanges {
+                    joined: r.get(2)?,
+                    left: r.get(3)?,
+                };
+                Ok((Some(r.get(0)?), previous.map(|_| changes)))
+            },
+        )
+        .optional()?
+        .unwrap_or((None, None));
     Ok(SavedFollowersPage {
         followers,
         more,
         counts,
         saved_at,
+        changes,
     })
 }
 
@@ -346,6 +368,19 @@ mod tests {
         save(&mut db, 100, &[("ann", 1)]);
         finish(&mut db, 200).unwrap();
         assert_eq!(shown(&db, FollowerFilter::Everyone, ""), ["ann"]);
+    }
+
+    #[test]
+    fn an_update_counts_who_followed_and_who_left_since_the_last_save() {
+        let mut db = in_memory(&[SCHEMA]);
+        save_all(&mut db, 100, &[("ann", 10), ("bob", 20)]);
+        assert!(list(&db, FollowerFilter::Everyone, "", 0).changes.is_none());
+        save_all(&mut db, 200, &[("ann", 10), ("cat", 150), ("dan", 160)]);
+        let changes = list(&db, FollowerFilter::Everyone, "", 0).changes.unwrap();
+        assert_eq!((changes.joined, changes.left), (2, 1));
+        save_all(&mut db, 300, &[("ann", 10), ("cat", 150), ("dan", 160)]);
+        let changes = list(&db, FollowerFilter::Everyone, "", 0).changes.unwrap();
+        assert_eq!((changes.joined, changes.left), (0, 0));
     }
 
     #[test]

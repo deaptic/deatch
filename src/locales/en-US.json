@@ -1407,6 +1407,7 @@
   "PEOPLE_SAVE_OFFER_TITLE": "Keep track of followers",
   "PEOPLE_SAVE_RETRY_LABEL": "Try again",
   "PEOPLE_SAVED_STATUS": "Saved {date}",
+  "PEOPLE_SAVE_CHANGES_STATUS": "{joined, number} new · {left, number} unfollowed",
   "PEOPLE_GIVE_ROLE_TITLE": "Search results",
   "PEOPLE_NO_MATCH_EMPTY": "No one found",
   "PEOPLE_GIVE_ROLE_LABEL": "Give role",

@@ -1407,6 +1407,7 @@
   "PEOPLE_SAVE_OFFER_TITLE": "Pidä kirjaa seuraajista",
   "PEOPLE_SAVE_RETRY_LABEL": "Yritä uudelleen",
   "PEOPLE_SAVED_STATUS": "Tallennettu {date}",
+  "PEOPLE_SAVE_CHANGES_STATUS": "{joined, plural, one {# uusi} other {# uutta}} · {left, plural, one {# lopettanut} other {# lopettanutta}}",
   "PEOPLE_GIVE_ROLE_TITLE": "Hakutulokset",
   "PEOPLE_NO_MATCH_EMPTY": "Ei tuloksia",
   "PEOPLE_GIVE_ROLE_LABEL": "Anna rooli",

@@ -86,6 +86,10 @@ function SaveFooter(props: { broadcasterId: string }) {
       time: formatApproxDuration(fetchEstimate(s.total - s.saved).seconds),
     });
   const begin = () => void followerSave.begin();
+  const changesText = () => {
+    const c = followerSave.changes();
+    return c ? t("PEOPLE_SAVE_CHANGES_STATUS", { ...c }) : undefined;
+  };
   const [stopping, setStopping] = createSignal(false);
   const stopButton = () => (
     <Button variant="ghost" size="sm" onClick={() => setStopping(true)}>
@@ -133,6 +137,7 @@ function SaveFooter(props: { broadcasterId: string }) {
                     text={t("PEOPLE_SAVED_STATUS", {
                       date: new Time(at(), "f").toString(),
                     })}
+                    detail={changesText()}
                     tone="faint"
                     action={
                       <div class="shrink-0 flex items-center gap-1">

@@ -48,7 +48,7 @@ export default function SavedFollowers(props: Props) {
         if (id !== request) return;
         setPage(next);
         setRows((list) => [...(offset ? list : []), ...next.followers]);
-        followerSave.noteSavedAt(next.savedAt);
+        followerSave.note(next);
       })
       .catch(() => {
         if (id !== request || offset) return;
@@ -58,6 +58,7 @@ export default function SavedFollowers(props: Props) {
           more: false,
           counts: { following: 0, unfollowed: 0 },
           savedAt: followerSave.savedAt() ?? null,
+          changes: followerSave.changes(),
         });
       })
       .finally(() => {
