@@ -4,7 +4,9 @@ import {
   unlistenAll,
 } from "../../../platform/listen.ts";
 import type { RawChatMessage } from "../../../platform/twitch/eventsubPayloads.ts";
-import { queueItem } from "../store/index.ts";
+import { queueItem, removeFirst } from "../store/index.ts";
+import * as feedLog from "../history/feedLog.ts";
+import { isHeldCopyOf } from "../entries/message.ts";
 import { knownUser, recordChatter, user } from "../../users/index.ts";
 import * as inbox from "../../inbox/index.ts";
 import { highlightWords } from "../../preferences/index.ts";
@@ -41,6 +43,14 @@ export function start(): () => void {
       const msg = mapChatMessage(raw, ts);
       if (msg.source) badges.loadSource(msg.source);
       recordChatter(raw.broadcaster_user_id, chatterOf(msg));
+      const me = user();
+      const held =
+        raw.chatter_user_id === me?.id
+          ? removeFirst(raw.broadcaster_user_id, (entry) =>
+              isHeldCopyOf(entry, msg),
+            )
+          : null;
+      if (held) feedLog.remove(raw.broadcaster_user_id, held).catch(() => {});
       queueItem(raw.broadcaster_user_id, msg);
       noteRename(raw);
       if (raw.channel_points_custom_reward_id) {
@@ -64,7 +74,6 @@ export function start(): () => void {
         badgeSets: raw.badges.map((b) => b.set_id),
       });
 
-      const me = user();
       if (!me || raw.chatter_user_id === me.id) return;
 
       const reason = mentionReason(msg, me.login, highlightWords());

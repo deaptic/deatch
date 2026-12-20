@@ -10,6 +10,7 @@ export const commands = {
 	feedlogAround: (params: AroundParams) => __TAURI_INVOKE<string[] | null>("feedlog_around", { params }),
 	feedlogSearch: (params: FeedlogSearchParams) => __TAURI_INVOKE<FeedlogHit[]>("feedlog_search", { params }),
 	feedlogChattedChannels: (params: ChattedParams) => __TAURI_INVOKE<ChattedChannel[]>("feedlog_chatted_channels", { params }),
+	feedlogRemove: (params: RemoveParams) => __TAURI_INVOKE<null>("feedlog_remove", { params }),
 	feedlogClear: () => __TAURI_INVOKE<null>("feedlog_clear"),
 	sendWhisper: (params: SendWhisperParams) => __TAURI_INVOKE<null>("send_whisper", { params }),
 	whispersSave: (params: SaveWhispersParams) => __TAURI_INVOKE<null>("whispers_save", { params }),
@@ -1127,6 +1128,11 @@ export type RemoteSwitch = "sevenTv" | "betterTtv" | "frankerFaceZ" | "errorRepo
 export type RemoveBlockedTermParams = {
 	broadcasterId: UserId,
 	termId: string,
+};
+
+export type RemoveParams = {
+	broadcasterId: UserId,
+	id: string,
 };
 
 export type Rename = {

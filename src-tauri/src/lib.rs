@@ -61,6 +61,7 @@ fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             feedlog::commands::feedlog_around,
             feedlog::commands::feedlog_search,
             feedlog::commands::feedlog_chatted_channels,
+            feedlog::commands::feedlog_remove,
             feedlog::commands::feedlog_clear,
             twitch::whispers::commands::send_whisper,
             twitch::whispers::commands::whispers_save,

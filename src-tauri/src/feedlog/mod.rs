@@ -103,6 +103,13 @@ pub struct AppendParams {
 
 #[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
+pub struct RemoveParams {
+    pub broadcaster_id: UserId,
+    pub id: String,
+}
+
+#[derive(Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
 pub enum Side {
     Before,
     After,
@@ -256,6 +263,14 @@ pub fn append(db: &mut Connection, params: AppendParams) -> Result<()> {
         }
     }
     tx.commit()?;
+    Ok(())
+}
+
+pub fn remove(db: &Connection, params: RemoveParams) -> Result<()> {
+    db.execute(
+        "DELETE FROM feed_entries WHERE channel = ?1 AND id = ?2",
+        params![params.broadcaster_id.as_str(), params.id],
+    )?;
     Ok(())
 }
 
@@ -568,6 +583,23 @@ mod tests {
         .unwrap();
         assert_eq!(found(&db, "first"), 0);
         assert_eq!(found(&db, "second"), 1);
+        remove(
+            &db,
+            RemoveParams {
+                broadcaster_id: "c".into(),
+                id: "a".into(),
+            },
+        )
+        .unwrap();
+        assert_eq!(found(&db, "second"), 0);
+        append(
+            &mut db,
+            AppendParams {
+                broadcaster_id: "c".into(),
+                entries: vec![message("second words")],
+            },
+        )
+        .unwrap();
         clear(&db).unwrap();
         assert_eq!(found(&db, "second"), 0);
         append(

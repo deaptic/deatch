@@ -1,4 +1,6 @@
 import { ensureFeed, feeds, setFeeds, toLog, updateFeed } from "./core.ts";
+import { getEntryId } from "./entryId.ts";
+import { historyViews, setHistoryViews } from "../history/views.ts";
 import { enforceCap, FEED_CAP } from "./caps.ts";
 import type {
   AutomodHoldStatus,
@@ -149,10 +151,29 @@ export function addGiftRecipient(
   });
 }
 
-export function releaseHeldMessage(broadcasterId: string, messageId: string) {
-  updateFirst(broadcasterId, messageWithId(messageId), (m) => {
-    delete m.automod_hold;
+export function removeFirst(
+  broadcasterId: string,
+  find: (entry: FeedEntry) => boolean,
+): string | null {
+  let removed = null as string | null;
+  updateFeed(broadcasterId, (f) => {
+    const at = f.messages.findIndex(find);
+    const entry = f.messages[at];
+    if (!entry) return;
+    const id = getEntryId(entry);
+    const before = f.messages[at - 1];
+    const fallback = before ? getEntryId(before) : null;
+    if (f.lastSeenEntryId === id) f.lastSeenEntryId = fallback;
+    if (f.dividerAtEntryId === id) f.dividerAtEntryId = fallback;
+    f.messages.splice(at, 1);
+    removed = id;
   });
+  if (removed && historyViews[broadcasterId]) {
+    setHistoryViews(broadcasterId, "entries", (entries) =>
+      entries.filter((e) => getEntryId(e) !== removed),
+    );
+  }
+  return removed;
 }
 
 export function setAutomodHoldStatus(

@@ -28,7 +28,6 @@ import {
   markAllMessagesDeleted,
   markMessageDeleted,
   markUserMessagesDeleted,
-  releaseHeldMessage,
   setAutomodHoldStatus,
   setSuspicious,
 } from "../store/index.ts";
@@ -218,10 +217,6 @@ export function start(): () => void {
       "channel.chat.user_message_update",
       (e) => {
         const p = e.event;
-        if (p.status === "approved") {
-          releaseHeldMessage(p.broadcaster_user_id, p.message_id);
-          return;
-        }
         setAutomodHoldStatus(
           p.broadcaster_user_id,
           p.message_id,

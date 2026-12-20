@@ -4,6 +4,7 @@ import {
   feedlogAround,
   feedlogClear,
   feedlogPage,
+  feedlogRemove,
   feedlogSearch,
 } from "../../../platform/feedLog.ts";
 import { requeueUnlogged, takeUnlogged } from "../store/index.ts";
@@ -66,6 +67,11 @@ export async function page(
   await flush();
   const lines = await feedlogPage({ broadcasterId, cursor, limit });
   return fromLog(lines);
+}
+
+export async function remove(broadcasterId: string, id: string): Promise<void> {
+  await flush();
+  await feedlogRemove({ broadcasterId, id });
 }
 
 export type SearchResult = { broadcasterId: string; message: FeedMessage };

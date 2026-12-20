@@ -1,6 +1,6 @@
 use super::{
     AppendParams, AroundParams, ChattedChannel, ChattedParams, FeedlogHit, FeedlogSearchParams,
-    PageParams,
+    PageParams, RemoveParams,
 };
 use crate::platform::db;
 use crate::platform::error::Result;
@@ -60,6 +60,16 @@ pub async fn feedlog_chatted_channels(
         super::chatted_channels(db, &me, params)
     })
     .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn feedlog_remove(
+    app: tauri::AppHandle,
+    twitch: State<'_, Twitch>,
+    params: RemoveParams,
+) -> Result<()> {
+    db::run(app, twitch.viewer().await?, |db| super::remove(db, params)).await
 }
 
 #[tauri::command]

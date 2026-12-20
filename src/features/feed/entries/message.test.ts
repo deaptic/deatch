@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import type { FeedMessage } from "../types.ts";
-import { textOf, withoutReplyMention } from "./message.ts";
+import { isHeldCopyOf, textOf, withoutReplyMention } from "./message.ts";
 
 const reply = (fragments: FeedMessage["fragments"]): FeedMessage =>
   ({ fragments, reply: { parent_user_login: "viewer1" } }) as FeedMessage;
@@ -32,4 +32,35 @@ test("withoutReplyMention keeps mentions of someone else", () => {
   ]);
   expect(withoutReplyMention(msg)).toStrictEqual(msg.fragments);
   expect(withoutReplyMention(reply([]))).toStrictEqual([]);
+});
+
+const held = (
+  status: "pending" | "approved" | "denied",
+  text = "hello",
+): FeedMessage =>
+  ({
+    kind: "message",
+    chatter_user_id: "me",
+    fragments: [{ type: "text", text }],
+    automod_hold: { status, mine: true },
+  }) as FeedMessage;
+
+const sent = {
+  kind: "message",
+  chatter_user_id: "me",
+  fragments: [{ type: "text", text: "hello" }],
+} as FeedMessage;
+
+test("a held message is replaced by the same text once it is posted", () => {
+  expect(isHeldCopyOf(held("pending"), sent)).toBe(true);
+  expect(isHeldCopyOf(held("approved"), sent)).toBe(true);
+});
+
+test("a denied hold, other text, or someone else's message stays", () => {
+  expect(isHeldCopyOf(held("denied"), sent)).toBe(false);
+  expect(isHeldCopyOf(held("pending", "bye"), sent)).toBe(false);
+  expect(isHeldCopyOf({ ...held("pending"), chatter_user_id: "x" }, sent)).toBe(
+    false,
+  );
+  expect(isHeldCopyOf(sent, sent)).toBe(false);
 });

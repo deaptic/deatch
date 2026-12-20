@@ -7,6 +7,7 @@ import type {
   FeedlogHit,
   FeedlogSearchParams,
   PageParams,
+  RemoveParams,
 } from "../shared/types/index.ts";
 import { invokeCommand } from "./invoke.ts";
 
@@ -36,4 +37,8 @@ export function feedlogAround(params: AroundParams): Promise<string[] | null> {
 
 export async function feedlogClear(): Promise<void> {
   await invokeCommand(commands.feedlogClear, []);
+}
+
+export async function feedlogRemove(params: RemoveParams): Promise<void> {
+  await invokeCommand(commands.feedlogRemove, [params]);
 }

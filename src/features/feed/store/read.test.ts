@@ -13,7 +13,8 @@ import {
   isFeedEntryVisible,
   markSeen,
 } from "./read.ts";
-import { setPaused } from "./mutate.ts";
+import { removeFirst, setPaused } from "./mutate.ts";
+import { getEntryId } from "./entryId.ts";
 import * as blocks from "../../blocks/index.ts";
 
 vi.mock("../../../platform/twitch/blocks.ts", () => ({
@@ -116,4 +117,18 @@ test("the open channel counts only visible messages that arrived while paused", 
   expect(unseenCount("u9")).toBe(2);
   markSeen("u9");
   expect(unseenCount("u9")).toBe(0);
+});
+
+test("removing the last seen row keeps the unread count to what came after", () => {
+  ensureFeed("u4");
+  appendItem("u4", message("a"));
+  appendItem("u4", message("held"));
+  appendItem("u4", message("b"));
+  setFeeds("u4", "lastSeenEntryId", "held");
+  setFeeds("u4", "dividerAtEntryId", "held");
+
+  expect(removeFirst("u4", (e) => getEntryId(e) === "held")).toBe("held");
+
+  expect(unseenCount("u4")).toBe(1);
+  expect(removeFirst("u4", (e) => getEntryId(e) === "held")).toBe(null);
 });
